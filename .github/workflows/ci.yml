@@ -26,6 +26,8 @@ jobs:
       - run: npm run lint
       - run: npm run check
       - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --trace off
       - run: node scripts/ambil-ffmpeg.mjs
       - run: npm run build
       - run: cargo test --manifest-path src-tauri/Cargo.toml
