@@ -9,7 +9,7 @@ import { validasiEfek } from '../efek/format';
 import { buatResep, pasangBerkas, type UjiShader } from '../efek/pasang';
 import { cekPengganti, keTeksProyek } from '../inti/simpan';
 import {
-  aturBalok, aturKlip, bekukanFrame, gabung, gantiBahan, hapus, potongDi, Riwayat, trim, tambahBahan, tambahEfek, tambahKlip, tambahTeks, tambahTransisi, type Perintah,
+  aturBalok, aturKlip, aturMagnet, bekukanFrame, gabung, gantiBahan, hapus, potongDi, Riwayat, trim, tambahBahan, tambahEfek, tambahKlip, tambahTeks, tambahTransisi, type Perintah,
 } from '../inti/perintah';
 import { akhirItem, akhirProyek, klipBaris } from '../inti/timeline';
 import { argsFrameFoto, argsGelombang } from '../media/ffmpeg-args';
@@ -143,7 +143,7 @@ export class Editor {
   async gantiDenganFile() {
     const pil = this.pilihan;
     if (pil?.jenis !== 'klip' || pil.ids.length !== 1) {
-      this.beritahu('Pilih satu klip dulu, lalu tekan R untuk mengganti filenya.', true);
+      this.beritahu('Pilih satu klip dulu, lalu tekan G untuk mengganti filenya.', true);
       return;
     }
     const paths = await this.backend.dialogBuka({ judul: 'Ganti file klip', filter: FILTER_MEDIA.filter((f) => !f.ekstensi.includes('efek')) });
@@ -153,7 +153,7 @@ export class Editor {
     if (b) this.gantiKlip(pil.ids[0], b.id);
   }
 
-  /** Q/W: pangkas awal atau akhir semua yang dipilih sampai playhead (satu langkah urung). */
+  /** A/U: pangkas awal atau akhir semua yang dipilih sampai playhead (satu langkah urung). */
   pangkasKePlayhead(sisi: 'awal' | 'akhir') {
     const pil = this.pilihan;
     if (!pil || pil.jenis === 'transisi') return;
@@ -167,7 +167,13 @@ export class Editor {
     this.lakukan(gabung('Pangkas', kena.map((x) => trim(x.id, sisi, f))));
   }
 
-  /** M: bisukan / bunyikan klip terpilih. */
+  /** R: Rapat (tutup celah Video 1) nyala/mati. */
+  aturRapat() {
+    this.lakukan(aturMagnet(!this.proyek.magnet));
+    this.beritahu(this.proyek.magnet ? 'Rapat nyala: klip Video 1 dirapatkan.' : 'Rapat mati.');
+  }
+
+  /** B: bisukan / bunyikan klip terpilih. */
   bisuTerpilih() {
     const pil = this.pilihan;
     if (pil?.jenis !== 'klip') return;

@@ -12,13 +12,13 @@ First version.
 - Effect and text blocks that overlap in time are stacked so each one stays visible and clickable.
 - Clip settings: speed 0.25×–4×, volume, mute, fades, fit mode, blend mode, opacity, freeze frame, crop (up to 45 % per side).
 - Replace a clip's file (R, or Ctrl + drag a file onto the clip). Position, length and settings stay.
-- Keyboard shortcuts for split, trim to playhead, mute, crop, replace, jump to start/end, timeline zoom, gallery and export. Press ? or F1 for the list.
+- Keyboard shortcuts with Indonesian letters that fit a 60 % keyboard (no arrows, F-keys, Home or End needed): P split, H delete, A/U trim to playhead, B mute, T crop, G replace, R close gaps, `,` `.` step, `[` `]` start/end, Ctrl+K type an effect. Press ? for the list.
 - Undo and redo for every change.
 
 ### Effects
 - 132 built-in effects: 21 motion, 33 colour, 22 texture and film, 12 focus and blur, 26 transitions, 17 text styles.
 - Effects sit on their own row and apply to everything below them.
-- "Type an effect" search (Ctrl+F) with typo tolerance and synonyms.
+- "Type an effect" search (Ctrl+K) with typo tolerance and synonyms.
 - Gallery with animated previews, tabs, search and favourites.
 - Install `.efek` and `.cube` files; save tweaked effects as your own.
 

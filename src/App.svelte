@@ -168,7 +168,9 @@
     if (await editor?.simpan()) tutup(true);
   }
 
-  // Pintasan keyboard. Saat mengetik di kotak teks, hanya Ctrl+S dan Ctrl+F yang aktif.
+  // Pintasan keyboard (huruf dari kata Indonesia, cocok untuk keyboard 60 % tanpa panah/F1/Home/End).
+  // Daftar resmi ada di PINTASAN (teks-ui.ts). Tombol lama (S, Ctrl+F, panah, Delete, Home/End, F1) tetap jalan sebagai cadangan.
+  // Saat mengetik di kotak teks, hanya Ctrl+S, Ctrl+K/F, Ctrl+E, dan Ctrl+G yang aktif.
   function tombol(e: KeyboardEvent) {
     const ed = editor;
     if (!ed || layar !== 'editor' || bukaEkspor) return;
@@ -187,7 +189,7 @@
       void ed.simpan(e.shiftKey);
       return;
     }
-    if (ctrl && k === 'f') {
+    if (ctrl && (k === 'k' || k === 'f')) {
       e.preventDefault();
       bilah?.fokusKetik();
       return;
@@ -214,30 +216,34 @@
     else if (ctrl && k === 'b') ed.potong();
     else if (ctrl || e.altKey) return;
     else if (e.key === ' ') ed.mainJeda();
-    else if (k === 's') ed.potong();
-    else if (k === 'q') ed.pangkasKePlayhead('awal');
-    else if (k === 'w') ed.pangkasKePlayhead('akhir');
-    else if (k === 'm') ed.bisuTerpilih();
-    else if (k === 'r') void ed.gantiDenganFile();
-    else if (k === 'c') aturCrop(ed);
-    else if (e.key === '?') bukaPintasan = !bukaPintasan;
+    else if (e.key === '?' || (e.code === 'Slash' && e.shiftKey)) bukaPintasan = !bukaPintasan;
+    else if (e.code === 'Comma' || e.code === 'Period') {
+      const langkah = (e.shiftKey ? ed.proyek.fps : 1) * (e.code === 'Comma' ? -1 : 1);
+      void ed.keFrame(ed.playhead + langkah);
+    } else if (e.code === 'BracketLeft' || e.key === 'Home') void ed.keFrame(0);
+    else if (e.code === 'BracketRight' || e.key === 'End') void ed.keFrame(Infinity);
     else if (e.key === '=' || e.key === '+') void timeline?.ubahZoom(1.5);
     else if (e.key === '-' || e.key === '_') void timeline?.ubahZoom(1 / 1.5);
-    else if (e.key === 'Home') void ed.keFrame(0);
-    else if (e.key === 'End') void ed.keFrame(Infinity);
-    else if (e.key === 'Delete' || e.key === 'Backspace') ed.hapusPilihan();
+    else if (e.shiftKey) return;
+    else if (k === 'p' || k === 's') ed.potong();
+    else if (k === 'h' || e.key === 'Delete' || e.key === 'Backspace') ed.hapusPilihan();
+    else if (k === 'a') ed.pangkasKePlayhead('awal');
+    else if (k === 'u') ed.pangkasKePlayhead('akhir');
+    else if (k === 'b') ed.bisuTerpilih();
+    else if (k === 't') aturCrop(ed);
+    else if (k === 'g') void ed.gantiDenganFile();
+    else if (k === 'r') ed.aturRapat();
     else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !(t instanceof HTMLInputElement && t.type === 'range')) {
-      const langkah = (e.shiftKey ? ed.proyek.fps : 1) * (e.key === 'ArrowLeft' ? -1 : 1);
-      void ed.keFrame(ed.playhead + langkah);
+      void ed.keFrame(ed.playhead + (e.key === 'ArrowLeft' ? -1 : 1));
     } else return;
     e.preventDefault();
   }
 
-  /** C: lompat ke pengaturan crop klip terpilih. */
+  /** T (potong Tepi): lompat ke pengaturan crop klip terpilih. */
   function aturCrop(ed: NonNullable<typeof editor>) {
     const kotak = document.querySelector<HTMLInputElement>('[data-uji=crop-kiri]');
     if (!kotak) {
-      ed.beritahu('Pilih klip video atau foto dulu, lalu tekan C untuk crop.', true);
+      ed.beritahu('Pilih klip video atau foto dulu, lalu tekan T untuk crop.', true);
       return;
     }
     kotak.scrollIntoView({ block: 'center' });

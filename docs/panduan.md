@@ -46,8 +46,8 @@ Proyek baru punya tujuh baris, dari atas ke bawah:
   - Tahan **Alt** saat melepas: masuk ke Overlay.
 - **Menggeser:** seret klip ke kiri atau kanan. Klip menempel ke tepi klip lain dan ke playhead.
 - **Memendekkan:** seret ujung kiri atau kanan klip.
-- **Memotong:** letakkan playhead (garis merah), lalu tekan **S**.
-- **Menghapus:** pilih, lalu tekan **Delete**.
+- **Memotong:** letakkan playhead (garis merah), lalu tekan **P**.
+- **Menghapus:** pilih, lalu tekan **H** atau **Backspace**.
 - **🧲 Rapat:** menutup celah kosong di Video 1.
 - **Memperbesar timeline:** tahan **Ctrl** sambil memutar roda mouse.
 - **👁 / 🔊** di kiri baris: sembunyikan baris atau bisukan suara.
@@ -70,7 +70,7 @@ Butuh lapisan lebih banyak? Klik **＋ Baris ▾** di atas timeline, lalu pilih:
 
 ## 5. Memakai efek
 
-**Cara cepat:** tekan **Ctrl+F**, ketik nama efek (misalnya `zoom pelan`, `hangat`, `glitch`), lalu tekan **Enter**. Salah ketik sedikit tetap ketemu. Bahasa Inggris juga bisa.
+**Cara cepat:** tekan **Ctrl+K**, ketik nama efek (misalnya `zoom pelan`, `hangat`, `glitch`), lalu tekan **Enter**. Salah ketik sedikit tetap ketemu. Bahasa Inggris juga bisa.
 
 **Lewat galeri:** klik **Galeri efek**.
 
@@ -110,10 +110,10 @@ Pilih klip, lalu di panel Pengaturan:
 - **Volume** dan **Bisu**.
 - **Muncul / hilang perlahan:** fade di awal dan akhir klip.
 - **Ukuran di layar:** isi penuh, utuh dengan latar blur, atau utuh dengan latar hitam.
-- **Crop:** buang tepi gambar dari kiri, kanan, atas, dan bawah (masing-masing paling banyak 45 %). Sisa gambar lalu dipaskan ke layar sesuai **Ukuran di layar**. Tekan **C** untuk langsung ke isian crop. **Reset crop** mengembalikan gambar utuh.
+- **Crop:** buang tepi gambar dari kiri, kanan, atas, dan bawah (masing-masing paling banyak 45 %). Sisa gambar lalu dipaskan ke layar sesuai **Ukuran di layar**. Tekan **T** (potong **T**epi) untuk langsung ke isian crop. **Reset crop** mengembalikan gambar utuh.
 - **Cara bercampur** dan **Opasitas** (untuk overlay).
 - **❄ Bekukan frame di sini:** menyisipkan gambar diam 3 detik dari posisi playhead.
-- **🔁 Ganti file… (R):** ganti isi klip dengan file lain. Posisi, panjang, volume, fade, dan pengaturan lain tetap. File baru diputar dari awal. Bila file baru lebih pendek, klip ikut memendek. Crop lama dihapus karena gambarnya berbeda.
+- **🔁 Ganti file… (G):** ganti isi klip dengan file lain. Posisi, panjang, volume, fade, dan pengaturan lain tetap. File baru diputar dari awal. Bila file baru lebih pendek, klip ikut memendek. Crop lama dihapus karena gambarnya berbeda.
   - Cara lain: tahan **Ctrl** sambil menyeret bahan dari panel Bahan ke atas klip.
   - Klip video atau foto hanya bisa diganti video atau foto. Klip suara hanya bisa diganti file suara.
 
@@ -135,31 +135,33 @@ Hasilnya MP4 (H.264 + AAC) 1080p, siap diunggah ke YouTube, Instagram, atau TikT
 
 ## Pintasan keyboard
 
-Tekan **?** atau **F1** (atau tombol **⌨** di atas) untuk melihat daftar ini di dalam aplikasi.
+Hurufnya diambil dari kata Indonesia (**P**otong, **H**apus, **B**isu, …) dan semuanya ada di keyboard 60 % (tanpa tombol panah, F1, Home, atau End). Tekan **?** atau tombol **⌨** di atas untuk melihat daftar ini di dalam aplikasi.
 
 | Tombol | Fungsi |
 |---|---|
 | Spasi | putar / jeda |
-| S atau Ctrl+B | potong klip di playhead |
-| Delete | hapus yang dipilih |
-| Q | pangkas awal yang dipilih sampai playhead |
-| W | pangkas akhir yang dipilih sampai playhead |
-| M | bisukan / bunyikan klip terpilih |
-| C | atur crop klip terpilih |
-| R | ganti file klip terpilih |
-| Ctrl + seret bahan ke klip | ganti file klip itu |
-| ← / → | mundur / maju 1 frame |
-| Shift + ← / → | mundur / maju 1 detik |
-| Home / End | ke awal / akhir video |
+| P | potong klip di playhead |
+| H atau Backspace | hapus yang dipilih |
+| A | pangkas **a**wal yang dipilih sampai playhead |
+| U | pangkas **u**jung yang dipilih sampai playhead |
+| B | **b**isukan / bunyikan klip terpilih |
+| T | crop (potong **t**epi) klip terpilih |
+| G | **g**anti file klip terpilih |
+| R | **R**apat nyala / mati |
+| , / . | mundur / maju 1 frame |
+| Shift + , / . | mundur / maju 1 detik |
+| [ / ] | ke awal / akhir video |
 | = / - | perbesar / perkecil timeline |
-| Ctrl+F | ketik efek |
-| Ctrl+G | galeri efek |
-| Ctrl+Z | urungkan |
-| Ctrl+Y | ulangi |
-| Ctrl+S | simpan |
+| Ctrl+K | **k**etik efek |
+| Ctrl+G | **g**aleri efek |
+| Ctrl+S | **s**impan |
 | Ctrl+Shift+S | simpan dengan nama lain |
-| Ctrl+E | ekspor MP4 |
-| ? atau F1 | daftar pintasan |
+| Ctrl+E | **e**kspor MP4 |
+| Ctrl+Z / Ctrl+Y | urungkan / ulangi |
+| ? | daftar pintasan |
+| Ctrl + seret bahan ke klip | ganti file klip itu |
+
+Tombol lama tetap bisa dipakai bila keyboard-mu punya: S (potong), Delete, panah, Home/End, Ctrl+F, F1.
 
 ## Membersihkan ruang disk
 

@@ -107,7 +107,7 @@
         <button onclick={() => editor.bekukanFrameDiSini()} title="Sisipkan gambar diam 3 detik dari frame di playhead">❄ Bekukan frame di sini</button>
       {/if}
       {#if pil.ids.length === 1}
-        <button onclick={() => editor.gantiDenganFile()} title="Ganti file klip ini; posisi dan panjangnya tetap (R)">🔁 Ganti file… (R)</button>
+        <button onclick={() => editor.gantiDenganFile()} title="Ganti file klip ini; posisi dan panjangnya tetap (G)">🔁 Ganti file… (G)</button>
       {/if}
       <button onclick={() => editor.hapusPilihan()}>{T.hapus}</button>
     </div>

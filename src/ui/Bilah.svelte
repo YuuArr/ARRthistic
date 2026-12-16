@@ -56,7 +56,7 @@
       bind:value={kueri}
       oninput={() => (sorot = 0)}
       onkeydown={tombol}
-      placeholder={`${T.ketikEfek} (Ctrl+F)`}
+      placeholder={`${T.ketikEfek} (Ctrl+K)`}
       aria-label="Ketik efek"
       data-uji="ketik-efek"
     />
@@ -69,7 +69,7 @@
     {/if}
   </div>
   {#if onGaleri}<button onclick={onGaleri} title="Ctrl+G">{T.galeri}</button>{/if}
-  {#if onPintasan}<button onclick={onPintasan} title="Daftar pintasan keyboard (? atau F1)" aria-label="Pintasan keyboard">⌨</button>{/if}
+  {#if onPintasan}<button onclick={onPintasan} title="Daftar pintasan keyboard (?)" aria-label="Pintasan keyboard">⌨</button>{/if}
   <span class="nama">{editor.proyek.nama}{editor.adaPerubahan ? ' •' : ''}</span>
   <button onclick={() => editor.simpan()}>{T.simpan}</button>
   <button class="utama" onclick={onEkspor} title="Ctrl+E">{T.ekspor}</button>

@@ -23,7 +23,7 @@ Isi kolom **Hasil** dengan ✓ atau ✗. Tulis apa yang terjadi di **Catatan**, 
 | 6 | Susun klip di Video 1, narasi di Narasi, lagu di Musik | Klip menempel berurutan | | |
 | 7 | Potong (S), hapus (Delete), geser, pendekkan ujung klip | Semua bekerja; Ctrl+Z membatalkan | | |
 | 8 | Pakai 10 efek dari galeri | Pratinjau berubah sesuai efek | | |
-| 9 | Pakai 5 efek lewat Ctrl+F (coba 1 dengan salah ketik) | Efek ketemu dan terpasang | | |
+| 9 | Pakai 5 efek lewat Ctrl+K (coba 1 dengan salah ketik) | Efek ketemu dan terpasang | | |
 | 10 | Pasang 3 transisi di sambungan klip | Transisi terlihat saat diputar | | |
 | 11 | Tambah 2 teks (1 gaya ketik, 1 lower-third) | Teks terbaca, animasi jalan | | |
 | 12 | Bekukan frame di tengah satu klip | Gambar diam 3 detik tersisip, sisa klip bergeser | | |
@@ -45,9 +45,9 @@ Isi kolom **Hasil** dengan ✓ atau ✗. Tulis apa yang terjadi di **Catatan**, 
 | 28 | ＋ Baris ▾ → Video 3, taruh foto di Video 3 di atas klip Video 1 | Foto menutupi Video 1 di pratinjau dan hasil ekspor | | |
 | 29 | ＋ Baris efek, taruh efek hitam-putih di Efek 2, pindahkan dengan ▼ sampai di bawah Video 3 | Hanya Video 1–2 yang hitam-putih, Video 3 tetap berwarna | | |
 | 30 | Pasang 2 efek di waktu yang sama, lalu hapus baris Video 3 dan tekan Ctrl+Z | Kedua balok efek terlihat bersusun; baris Video 3 kembali beserta isinya | | |
-| 31 | Pilih klip video HP, tekan C, crop kiri 20 % dan bawah 10 %, lalu ekspor | Tepi terbuang sama di pratinjau dan hasil ekspor; gambar tidak gepeng | | |
-| 32 | Pilih klip, tekan R, pilih video lain | Klip berganti di tempat yang sama; Ctrl+Z mengembalikan | | |
-| 33 | Tekan ? lalu coba Q, W, M, Home, End, =, - | Daftar pintasan muncul; tiap tombol bekerja sesuai daftar | | |
+| 31 | Pilih klip video HP, tekan T, crop kiri 20 % dan bawah 10 %, lalu ekspor | Tepi terbuang sama di pratinjau dan hasil ekspor; gambar tidak gepeng | | |
+| 32 | Pilih klip, tekan G, pilih video lain | Klip berganti di tempat yang sama; Ctrl+Z mengembalikan | | |
+| 33 | Tekan ? lalu coba P, H, A, U, B, R, `,` `.` `[` `]`, =, - di keyboard 60 % | Daftar pintasan muncul; tiap tombol bekerja sesuai daftar | | |
 
 ## Bila ada ✗
 

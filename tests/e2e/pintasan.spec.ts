@@ -11,9 +11,9 @@ async function satuKlip(page: Page) {
   await page.locator('[data-uji=klip]').click();
 }
 
-test('crop_lewat_panel_dan_tombol_C', async ({ page }) => {
+test('crop_lewat_panel_dan_tombol_T', async ({ page }) => {
   await satuKlip(page);
-  await page.keyboard.press('c');
+  await page.keyboard.press('t');
   const kiri = page.locator('[data-uji=crop-kiri]');
   await expect(kiri).toBeFocused();
   await kiri.fill('20');
@@ -23,11 +23,11 @@ test('crop_lewat_panel_dan_tombol_C', async ({ page }) => {
   expect((await proyek(page)).klip[0].crop).toBeUndefined();
 });
 
-test('ganti_file_dengan_tombol_R_posisi_tetap', async ({ page }) => {
+test('ganti_file_dengan_tombol_G_posisi_tetap', async ({ page }) => {
   await satuKlip(page);
   const lama = (await proyek(page)).klip[0];
   await page.evaluate(() => window.ARRT_UJI.backend.jawabanBuka.push(['C:/b.png']));
-  await page.keyboard.press('r');
+  await page.keyboard.press('g');
   await expect.poll(async () => (await proyek(page)).bahan.length).toBe(2);
   const p = await proyek(page);
   const k = p.klip[0];
@@ -54,23 +54,37 @@ test('ganti_dengan_ctrl_seret_ke_klip', async ({ page }) => {
   expect(p.bahan.find((x) => x.id === p.klip[0].bahanId)?.path).toBe('C:/b.png');
 });
 
-test('pintasan_potong_bisu_pangkas_lompat', async ({ page }) => {
+test('pintasan_bahasa_indonesia_tanpa_panah', async ({ page }) => {
   await satuKlip(page); // foto 3 detik = 90 frame
-  await page.keyboard.press('End');
-  await expect.poll(() => page.evaluate(() => window.ARRT_UJI.editor!.playhead)).toBe(90);
-  await page.keyboard.press('Home');
-  await expect.poll(() => page.evaluate(() => window.ARRT_UJI.editor!.playhead)).toBe(0);
-  for (let i = 0; i < 2; i++) await page.keyboard.press('Shift+ArrowRight'); // 60
-  await page.keyboard.press('m');
+  const playhead = () => page.evaluate(() => window.ARRT_UJI.editor!.playhead);
+  await page.keyboard.press(']');
+  await expect.poll(playhead).toBe(90);
+  await page.keyboard.press('[');
+  await expect.poll(playhead).toBe(0);
+  await page.keyboard.press('.');
+  await expect.poll(playhead).toBe(1);
+  await page.keyboard.press(',');
+  await expect.poll(playhead).toBe(0);
+  for (let i = 0; i < 2; i++) await page.keyboard.press('Shift+.'); // 60
+  await expect.poll(playhead).toBe(60);
+  await page.keyboard.press('b');
   expect((await proyek(page)).klip[0].bisu).toBe(true);
-  await page.keyboard.press('w'); // pangkas akhir ke playhead
+  await page.keyboard.press('u'); // pangkas ujung ke playhead
   expect((await proyek(page)).klip[0].durasi).toBe(60);
-  await page.keyboard.press('Shift+ArrowLeft'); // 30
-  await page.keyboard.press('q'); // pangkas awal ke playhead
+  await page.keyboard.press('Shift+,'); // 30
+  await page.keyboard.press('a'); // pangkas awal ke playhead
   expect((await proyek(page)).klip[0]).toMatchObject({ mulai: 30, durasi: 30 });
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('Control+b');
+  await page.keyboard.press('.');
+  await page.keyboard.press('p');
   expect((await proyek(page)).klip).toHaveLength(2);
+  const magnet = (await proyek(page)).magnet;
+  await page.keyboard.press('r');
+  expect((await proyek(page)).magnet).toBe(!magnet);
+  await page.locator('[data-uji=klip]').first().click();
+  await page.keyboard.press('h');
+  expect((await proyek(page)).klip).toHaveLength(1);
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('[data-uji=ketik-efek]')).toBeFocused();
 });
 
 test('pintasan_zoom_galeri_ekspor_dan_daftar', async ({ page }) => {
@@ -88,10 +102,11 @@ test('pintasan_zoom_galeri_ekspor_dan_daftar', async ({ page }) => {
   await page.keyboard.press('Shift+?');
   const daftar = page.getByRole('dialog', { name: 'Pintasan keyboard' });
   await expect(daftar).toContainText('Ganti file klip');
-  await expect(daftar).toContainText('Ctrl+B');
+  await expect(daftar).toContainText('Ctrl+K');
+  await expect(daftar).not.toContainText('F1');
   await page.keyboard.press('Escape');
   await expect(daftar).toHaveCount(0);
-  await page.keyboard.press('F1');
+  await page.getByRole('button', { name: 'Pintasan keyboard' }).click();
   await expect(daftar).toBeVisible();
   await page.getByRole('button', { name: 'Tutup daftar pintasan' }).click();
   await page.keyboard.press('Control+e');
