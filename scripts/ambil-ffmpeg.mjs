@@ -6,7 +6,28 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const TUJUAN = join(import.meta.dirname, '..', 'src-tauri', 'binaries');
-const URL_WIN = 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-win64-lgpl-8.1.zip';
+// Repo BtbN/FFmpeg-Builds pindah ke FFmpeg-Builds/FFmpeg-Builds (Desember 2026).
+const REPO = 'FFmpeg-Builds/FFmpeg-Builds';
+const ASET = 'ffmpeg-n8.1-latest-win64-lgpl-8.1.zip';
+const POLA_ASET = /^ffmpeg-n8\.1-.*-win64-lgpl-8\.1\.zip$/;
+
+/** URL arsip: rilis "latest" bila asetnya ada; bila tidak (sedang diganti), rilis harian terbaru yang punya aset LGPL 8.1. */
+async function cariUrlWin() {
+  const tetap = `https://github.com/${REPO}/releases/download/latest/${ASET}`;
+  if ((await fetch(tetap, { method: 'HEAD' })).ok) return tetap;
+  const kepala = { Accept: 'application/vnd.github+json' };
+  if (process.env.GITHUB_TOKEN) kepala.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=15`, { headers: kepala });
+  if (!res.ok) throw new Error(`Daftar rilis FFmpeg gagal: HTTP ${res.status}`);
+  for (const rilis of await res.json()) {
+    const aset = rilis.assets.find((a) => POLA_ASET.test(a.name));
+    if (aset) {
+      console.log(`FFmpeg: memakai ${rilis.tag_name}/${aset.name}`);
+      return aset.browser_download_url;
+    }
+  }
+  throw new Error('Tidak ada rilis FFmpeg LGPL 8.1 untuk Windows');
+}
 mkdirSync(TUJUAN, { recursive: true });
 
 function cariBerkas(folder, nama) {
@@ -23,7 +44,7 @@ function cariBerkas(folder, nama) {
 if (process.platform === 'win32') {
   const sementara = mkdtempSync(join(tmpdir(), 'ffmpeg-'));
   const zip = join(sementara, 'ffmpeg.zip');
-  const res = await fetch(URL_WIN);
+  const res = await fetch(await cariUrlWin());
   if (!res.ok) throw new Error(`Unduh FFmpeg gagal: HTTP ${res.status}`);
   writeFileSync(zip, Buffer.from(await res.arrayBuffer()));
   execFileSync('tar', ['-xf', zip, '-C', sementara]);

@@ -89,7 +89,7 @@ npm run ffmpeg
 npx tauri dev
 ```
 
-`npm run ffmpeg` downloads the BtbN LGPL FFmpeg build on Windows, or links the system `ffmpeg` on Linux.
+`npm run ffmpeg` downloads the LGPL FFmpeg 8.1 build from FFmpeg-Builds (formerly BtbN) on Windows, or links the system `ffmpeg` on Linux.
 
 ## Tests
 

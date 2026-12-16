@@ -5,9 +5,9 @@ ARRthistic is MIT-licensed. The installer also ships or bundles the components b
 ## FFmpeg and FFprobe
 
 - **What:** command-line tools used to probe media, make preview proxies, mix audio and mux the final MP4.
-- **Build:** [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds), `ffmpeg-n8.1-latest-win64-lgpl-8.1`. This is the **LGPL** variant: it contains no GPL-only parts such as libx264.
+- **Build:** [FFmpeg-Builds/FFmpeg-Builds](https://github.com/FFmpeg-Builds/FFmpeg-Builds) (formerly BtbN/FFmpeg-Builds), `ffmpeg-n8.1-*-win64-lgpl-8.1`. This is the **LGPL** variant: it contains no GPL-only parts such as libx264.
 - **Licence:** GNU Lesser General Public License v2.1 or later. See <https://ffmpeg.org/legal.html>.
-- **Source:** FFmpeg source is at <https://github.com/FFmpeg/FFmpeg> (tag `n8.1`). The build scripts that produce these binaries are at <https://github.com/BtbN/FFmpeg-Builds>.
+- **Source:** FFmpeg source is at <https://github.com/FFmpeg/FFmpeg> (tag `n8.1`). The build scripts that produce these binaries are at <https://github.com/FFmpeg-Builds/FFmpeg-Builds>.
 - **How it is used:** FFmpeg runs as a separate program (Tauri sidecar) and is not linked into ARRthistic. You can replace `ffmpeg.exe` and `ffprobe.exe` in the install folder with your own build.
 - `scripts/ambil-ffmpeg.mjs` downloads the exact build used.
 
