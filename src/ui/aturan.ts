@@ -1,4 +1,5 @@
 // Aturan antarmuka yang murni (diuji tanpa tampilan).
+import { jenisBaris } from '../inti/baris';
 import type { Bahan, Baris, JenisBahan, Proyek } from '../inti/model';
 import { akhirItem, klipBaris, rentangKlip } from '../inti/timeline';
 import { keFrame } from '../inti/waktu';
@@ -9,11 +10,8 @@ export interface Pilihan {
   ids: string[];
 }
 
-const BARIS_GAMBAR: Baris[] = ['video1', 'video2', 'overlay'];
-const BARIS_SUARA: Baris[] = ['narasi', 'musik'];
-
 export const bolehDiBaris = (jenis: JenisBahan, baris: Baris): boolean =>
-  jenis === 'audio' ? BARIS_SUARA.includes(baris) : BARIS_GAMBAR.includes(baris);
+  jenisBaris(baris) === (jenis === 'audio' ? 'suara' : 'video');
 
 /** Baris tujuan saat bahan diseret ke timeline. */
 export function barisUntukBahan(p: Proyek, b: Bahan, frame: number, mod: { shift: boolean; alt: boolean }, diminta?: Baris): Baris {
@@ -37,7 +35,8 @@ export function sasaranEfek(p: Proyek, pilihan: Pilihan | null, playhead: number
   return { mulai: playhead, durasi: keFrame(3, p.fps) };
 }
 
-export function barisTransisi(p: Proyek, pilihan: Pilihan | null): 'video1' | 'video2' {
-  if (pilihan?.jenis === 'klip' && p.klip.some((k) => pilihan.ids.includes(k.id) && k.baris === 'video2')) return 'video2';
-  return 'video1';
+/** Baris transisi: baris video klip terpilih (bukan Overlay), selain itu Video 1. */
+export function barisTransisi(p: Proyek, pilihan: Pilihan | null): Baris {
+  const k = pilihan?.jenis === 'klip' ? p.klip.find((x) => pilihan.ids.includes(x.id) && /^video\d+$/.test(x.baris)) : undefined;
+  return k?.baris ?? 'video1';
 }

@@ -27,6 +27,18 @@ const proyek = (ubah: Partial<Proyek>): Proyek => ({ ...buatProyek('uji', '9:16'
 const jenis = (p: Proyek, f: number) => rencanaFrame(p, f, pustaka).map((l) => (l.jenis === 'klip' ? `klip:${l.klip.id}` : `${l.jenis}`));
 
 describe('rencanaFrame', () => {
+  it('baris_tambahan_ikut_urutan_dan_efek_hanya_kena_bawahnya', () => {
+    const p = proyek({
+      baris: ['teks', 'efek', 'overlay', 'video3', 'efek2', 'video2', 'video1', 'musik', 'narasi'],
+      klip: [klip('o', 'overlay', 0, 30), klip('v1', 'video1', 0, 30), klip('v2', 'video2', 0, 30), klip('v3', 'video3', 0, 30)],
+      efek: [balok('utama', 'a', 0, 30), balok('bawah', 'b', 0, 30, { baris: 'efek2' })],
+    });
+    const urut = rencanaFrame(p, 10, pustaka).map((l) => (l.jenis === 'klip' ? l.klip.id : l.jenis === 'efek' ? l.balok.id : l.jenis));
+    expect(urut).toEqual(['v1', 'v2', 'bawah', 'v3', 'o', 'utama']);
+    expect(rencanaFrame({ ...p, barisMati: ['efek2'] }, 10, pustaka).map((l) => (l.jenis === 'efek' ? l.balok.id : l.jenis)))
+      .toEqual(['klip', 'klip', 'klip', 'klip', 'utama']);
+  });
+
   it('urutan baris bawah ke atas: video1, video2, overlay, efek, teks', () => {
     const p = proyek({
       klip: [klip('o', 'overlay', 0, 30), klip('v1', 'video1', 0, 30), klip('v2', 'video2', 0, 30), klip('m', 'musik', 0, 30)],

@@ -42,6 +42,9 @@ Isi kolom **Hasil** dengan ✓ atau ✗. Tulis apa yang terjadi di **Catatan**, 
 | 25 | Proyek baru 16:9, masukkan 2 klip, ekspor 10 detik | Hasil 1920×1080 benar | | |
 | 26 | Seret satu berkas `.cube` ke jendela | Terpasang sebagai efek warna | | |
 | 27 | Bersihkan salinan kecil di layar awal, buka proyek lagi | Salinan dibuat ulang, proyek tetap bisa diedit | | |
+| 28 | ＋ Baris ▾ → Video 3, taruh foto di Video 3 di atas klip Video 1 | Foto menutupi Video 1 di pratinjau dan hasil ekspor | | |
+| 29 | ＋ Baris efek, taruh efek hitam-putih di Efek 2, pindahkan dengan ▼ sampai di bawah Video 3 | Hanya Video 1–2 yang hitam-putih, Video 3 tetap berwarna | | |
+| 30 | Pasang 2 efek di waktu yang sama, lalu hapus baris Video 3 dan tekan Ctrl+Z | Kedua balok efek terlihat bersusun; baris Video 3 kembali beserta isinya | | |
 
 ## Bila ada ✗
 

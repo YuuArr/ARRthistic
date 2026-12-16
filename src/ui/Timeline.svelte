@@ -1,21 +1,23 @@
 <script lang="ts">
-  // Timeline: 7 baris (atas→bawah), penggaris, playhead, balok berwarna per jenis.
+  // Timeline: 7 baris tetap + baris tambahan (atas→bawah), penggaris, playhead, balok berwarna per jenis.
   // Tarik balok = geser (satu langkah urung saat dilepas), tarik tepi = pangkas, Ctrl+gulir = zoom.
+  // Balok efek/teks yang bertumpuk waktunya ditaruh di lajur kecil bersusun agar semuanya terlihat.
   import { tick } from 'svelte';
-  import { URUTAN_BARIS, type Baris } from '../inti/model';
-  import { aturBaris, aturMagnet, gabung, geser, trim } from '../inti/perintah';
+  import { BATAS_BARIS_TAMBAHAN, barisTambahan, jenisBaris, labelBaris, susunLajur, urutanBaris } from '../inti/baris';
+  import type { BalokEfek, BalokTeks, Baris } from '../inti/model';
+  import { aturBaris, aturMagnet, gabung, geser, hapusBaris, pindahBaris, tambahBaris, trim } from '../inti/perintah';
   import { akhirItem, akhirProyek } from '../inti/timeline';
   import { timecode } from '../inti/waktu';
   import { bolehDiBaris, type JenisPilihan } from './aturan';
   import type { Editor } from './editor.svelte';
   import { namaBerkas } from './editor.svelte';
-  import { LABEL_BARIS, T } from './teks-ui';
+  import { T } from './teks-ui';
   import { AMBANG_TEMPEL_PX, frameDariX, jepitZoom, langkahPenggaris, tempelkan, xDariFrame } from './timeline-geometri';
 
   let { editor }: { editor: Editor } = $props();
 
-  const LEBAR_LABEL = 90;
-  const BARIS_SUARA: Baris[] = ['musik', 'narasi'];
+  const LEBAR_LABEL = 132;
+  const TINGGI_LAJUR = 28;
   let zoom = $state(60); // piksel per detik
   let lebarTampak = $state(800);
   let gulir: HTMLDivElement;
@@ -33,6 +35,7 @@
     bergerak: boolean;
   };
   let tarik = $state<Tarik | null>(null);
+  let menuBaris = $state(false);
 
   const p = $derived(editor.proyek);
   const lebar = $derived(Math.max(lebarTampak - LEBAR_LABEL, xDariFrame(akhirProyek(p), zoom, p.fps) + zoom * 10));
@@ -57,7 +60,27 @@
     return { mulai: r.mulai, durasi: Math.max(1, t.frame - r.mulai) };
   }
 
-  const barisTampil = (k: { id: string; baris: Baris }) => (tarik?.bergerak && tarik.baris && tarik.ids.includes(k.id) ? tarik.baris : k.baris);
+  const barisTampil = (k: { id: string; baris?: Baris }, asal: Baris) =>
+    tarik?.bergerak && tarik.baris && tarik.ids.includes(k.id) ? tarik.baris : (k.baris ?? asal);
+
+  const daftarBaris = $derived(urutanBaris(p));
+  const jumlahTambahan = (j: 'video' | 'suara' | 'efek') => daftarBaris.filter((b) => jenisBaris(b) === j && barisTambahan(b)).length;
+
+  /** Balok efek/teks per baris, lengkap dengan lajur kecilnya. */
+  const balokBaris = $derived.by(() => {
+    const peta: Partial<Record<Baris, { bl: BalokEfek | BalokTeks; jenis: 'efek' | 'teks'; lajur: number }[]>> = {};
+    for (const baris of daftarBaris) {
+      const j = jenisBaris(baris);
+      if (j !== 'teks' && j !== 'efek') continue;
+      const isi = j === 'teks' ? p.teks.filter((t) => barisTampil(t, 'teks') === baris) : p.efek.filter((e) => barisTampil(e, 'efek') === baris);
+      const lajur = susunLajur(isi);
+      peta[baris] = isi.map((bl, i) => ({ bl, jenis: j, lajur: lajur[i] }));
+    }
+    return peta;
+  });
+  const tinggiBaris = (baris: Baris) => Math.max(1, ...(balokBaris[baris] ?? []).map((x) => x.lajur + 1)) * TINGGI_LAJUR + 6;
+  const bisaNaik = (baris: Baris) => daftarBaris.indexOf(baris) - 1 > daftarBaris.indexOf('efek');
+  const bisaTurun = (baris: Baris) => daftarBaris.indexOf(baris) + 1 < daftarBaris.indexOf('video1');
 
   function frameDiLajur(e: PointerEvent | MouseEvent) {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
@@ -114,11 +137,16 @@
       let m = Math.max(0, r.mulai + df);
       const m1 = tempel(m);
       m = m1 !== m ? m1 : tempel(m + r.durasi) - r.durasi;
-      if (t.jenis === 'klip' && t.ids.length === 1) {
+      if ((t.jenis === 'klip' || t.jenis === 'efek') && t.ids.length === 1) {
         const lajur = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-lajur]')?.dataset.lajur as Baris | undefined;
-        const k = p.klip.find((x) => x.id === t.id);
-        const b = k && bahanDari(k.bahanId);
-        if (lajur && b && bolehDiBaris(b.jenis, lajur)) baris = lajur === k.baris ? null : lajur;
+        if (t.jenis === 'klip') {
+          const k = p.klip.find((x) => x.id === t.id);
+          const b = k && bahanDari(k.bahanId);
+          if (lajur && b && bolehDiBaris(b.jenis, lajur)) baris = lajur === k.baris ? null : lajur;
+        } else if (lajur && jenisBaris(lajur) === 'efek') {
+          const asal = p.efek.find((x) => x.id === t.id)?.baris ?? 'efek';
+          baris = lajur === asal ? null : lajur;
+        }
       }
       tarik = { ...t, bergerak: true, delta: Math.max(0, m) - r.mulai, baris };
     } else {
@@ -174,13 +202,14 @@
   }
 
   function labelMata(baris: Baris, mati: boolean) {
-    const nama = LABEL_BARIS[baris];
-    if (BARIS_SUARA.includes(baris)) return mati ? `Bunyikan baris ${nama}` : `Bisukan baris ${nama}`;
+    const nama = labelBaris(baris);
+    if (jenisBaris(baris) === 'suara') return mati ? `Bunyikan baris ${nama}` : `Bisukan baris ${nama}`;
     return mati ? `Tampilkan baris ${nama}` : `Sembunyikan baris ${nama}`;
   }
 </script>
 
-<svelte:window onpointermove={gerak} onpointerup={lepas} />
+<svelte:window onpointermove={gerak} onpointerup={lepas}
+  onpointerdown={(e) => { if (menuBaris && !(e.target as Element).closest?.('.menu-baris')) menuBaris = false; }} />
 
 <section class="timeline" data-uji="timeline">
   <div class="alat">
@@ -189,6 +218,17 @@
     <button class:aktif={p.magnet} onclick={() => editor.lakukan(aturMagnet(!p.magnet))} title="Klip di Video 1 selalu rapat tanpa celah">{T.rapat}</button>
     <button onclick={() => editor.urungkan()} disabled={!editor.bisaUrungkan}>{T.urungkan}</button>
     <button onclick={() => editor.ulangi()} disabled={!editor.bisaUlangi}>{T.ulangi}</button>
+    <span class="menu-baris">
+      <button onclick={() => (menuBaris = !menuBaris)} aria-expanded={menuBaris} title="Tambah baris seperti track di Premiere">{T.tambahBaris}</button>
+      {#if menuBaris}
+        <span class="pilihan-baris" role="menu">
+          {#each [['video', T.barisVideo, 'di atas baris video tertinggi'], ['suara', T.barisSuara, 'di paling bawah'], ['efek', T.barisEfek, 'hanya mengubah baris di bawahnya']] as const as [j, teks, ket] (j)}
+            <button role="menuitem" disabled={jumlahTambahan(j) >= BATAS_BARIS_TAMBAHAN} title="Paling banyak {BATAS_BARIS_TAMBAHAN} baris tambahan; {ket}"
+              onclick={() => { menuBaris = false; editor.lakukan(tambahBaris(j)); }}>{teks}</button>
+          {/each}
+        </span>
+      {/if}
+    </span>
     <span class="waktu">{timecode(editor.playhead, p.fps)} / {timecode(akhirProyek(p), p.fps)}</span>
     <span class="isi"></span>
     <span class="redup">Ctrl + gulir mouse untuk memperbesar</span>
@@ -198,29 +238,37 @@
   <div class="gulir" bind:this={gulir} bind:clientWidth={lebarTampak}>
     <div class="isi-gulir" style:width="{lebar + LEBAR_LABEL}px">
       <div class="baris-penggaris">
-        <div class="label"></div>
+        <div class="label" style:width="{LEBAR_LABEL}px"></div>
         <div class="penggaris" role="presentation" onclick={klikLajur}>
           {#each tanda as d (d)}
             <span class="tanda" style:left="{d * zoom}px">{timecode(Math.round(d * p.fps), p.fps).slice(0, 5)}</span>
           {/each}
         </div>
       </div>
-      {#each URUTAN_BARIS as baris (baris)}
+      {#each daftarBaris as baris (baris)}
         {@const mati = p.barisMati.includes(baris)}
-        <div class="baris" class:mati>
-          <div class="label">
-            <span>{LABEL_BARIS[baris]}</span>
+        {@const jb = jenisBaris(baris)}
+        {@const nama = labelBaris(baris)}
+        <div class="baris" class:mati style:height="{tinggiBaris(baris)}px">
+          <div class="label" style:width="{LEBAR_LABEL}px">
+            <span class="nama-baris">{nama}</span>
+            {#if barisTambahan(baris) && jb === 'efek'}
+              <button class="kecil" onclick={() => editor.lakukan(pindahBaris(baris, -1))} disabled={!bisaNaik(baris)} aria-label="Naikkan baris {nama}" title="Naikkan baris">▲</button>
+              <button class="kecil" onclick={() => editor.lakukan(pindahBaris(baris, 1))} disabled={!bisaTurun(baris)} aria-label="Turunkan baris {nama}" title="Turunkan baris">▼</button>
+            {/if}
+            {#if barisTambahan(baris)}
+              <button class="kecil" onclick={() => editor.lakukan(hapusBaris(baris))} aria-label="Hapus baris {nama}" title="Hapus baris beserta isinya (bisa diurungkan)">✕</button>
+            {/if}
             <button class="mata" onclick={() => editor.lakukan(aturBaris(baris, !mati))} aria-label={labelMata(baris, mati)} title={labelMata(baris, mati)}>
-              {BARIS_SUARA.includes(baris) ? (mati ? '🔇' : '🔊') : mati ? '🚫' : '👁'}
+              {jb === 'suara' ? (mati ? '🔇' : '🔊') : mati ? '🚫' : '👁'}
             </button>
           </div>
           <div class="lajur" data-uji="baris-{baris}" data-lajur={baris} role="presentation" onpointerup={(e) => lepasDiLajur(e, baris)} onclick={klikLajur}>
-            {#if baris === 'teks' || baris === 'efek'}
-              {#each baris === 'teks' ? p.teks : p.efek as bl (bl.id)}
+            {#if jb === 'teks' || jb === 'efek'}
+              {#each balokBaris[baris] ?? [] as { bl, jenis, lajur } (bl.id)}
                 {@const r = tampil(bl.id, bl)}
-                {@const jenis = baris === 'teks' ? 'teks' : 'efek'}
-                <div class="balok {jenis}" class:pilih={terpilih(bl.id)} class:padam={!bl.aktif} data-uji="balok-{jenis}" role="button" tabindex="-1"
-                  style:left="{x(r.mulai)}px" style:width="{x(r.durasi)}px"
+                <div class="balok {jenis}" class:pilih={terpilih(bl.id)} class:padam={!bl.aktif} data-uji="balok-{jenis}" data-id={bl.id} data-tumpuk={lajur} role="button" tabindex="-1"
+                  style:left="{x(r.mulai)}px" style:width="{x(r.durasi)}px" style:top="{3 + lajur * TINGGI_LAJUR}px" style:height="{TINGGI_LAJUR - 2}px"
                   onpointerdown={(e) => mulaiTarik(e, jenis, bl.id, 'geser')} onclick={(e) => e.stopPropagation()} onkeydown={() => {}}>
                   <span class="tepi kiri" role="presentation" onpointerdown={(e) => mulaiTarik(e, jenis, bl.id, 'awal')}></span>
                   <span class="nama">{'isi' in bl ? bl.isi : namaEfek(bl.efekId)}</span>
@@ -228,7 +276,7 @@
                 </div>
               {/each}
             {:else}
-              {#each p.klip.filter((k) => barisTampil(k) === baris) as k (k.id)}
+              {#each p.klip.filter((k) => barisTampil(k, k.baris) === baris) as k (k.id)}
                 {@const r = tampil(k.id, k)}
                 {@const b = bahanDari(k.bahanId)}
                 <div class="balok {baris === 'overlay' ? 'overlay' : (b?.jenis ?? 'video')}" class:pilih={terpilih(k.id)} class:hilang={b?.hilang}
@@ -265,14 +313,23 @@
   .waktu { font-variant-numeric: tabular-nums; color: var(--redup); margin-left: 8px; }
   .redup { color: var(--redup); font-size: 12px; }
   .aktif { background: var(--aksen); border-color: var(--aksen); color: #fff; }
+  .menu-baris { position: relative; }
+  .pilihan-baris {
+    position: absolute; top: 100%; left: 0; z-index: 10; display: flex; flex-direction: column; gap: 2px; padding: 4px; margin-top: 2px;
+    background: var(--panel); border: 1px solid var(--garis); border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+  .pilihan-baris button { text-align: left; white-space: nowrap; }
   .gulir { overflow: auto; flex: 1; min-height: 0; }
   .isi-gulir { position: relative; }
   .baris, .baris-penggaris { display: flex; height: 34px; }
-  .baris-penggaris { height: 22px; }
+  .baris-penggaris { height: 22px; position: sticky; top: 0; z-index: 5; background: var(--latar); }
   .label {
-    position: sticky; left: 0; z-index: 4; width: 90px; flex: none; padding: 0 4px 0 8px; box-sizing: border-box; gap: 4px;
+    position: sticky; left: 0; z-index: 4; flex: none; padding: 0 4px 0 8px; box-sizing: border-box; gap: 2px;
     display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--redup); background: var(--panel); border-right: 1px solid var(--garis);
   }
+  .nama-baris { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kecil { min-height: 22px; padding: 0 3px; border: none; background: none; font-size: 11px; color: var(--redup); }
+  .kecil:disabled { opacity: 0.3; }
   .mata { min-height: 22px; padding: 0 4px; border: none; background: none; font-size: 12px; }
   .lajur, .penggaris { position: relative; flex: 1; border-bottom: 1px solid #2a2a33; }
   .penggaris { cursor: pointer; }

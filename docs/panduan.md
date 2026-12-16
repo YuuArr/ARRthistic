@@ -29,7 +29,7 @@ Untuk membuka proyek lama, klik **Buka proyek** lalu pilih berkas `.arrt`.
 
 ## 4. Menyusun timeline
 
-Timeline punya tujuh baris, dari atas ke bawah:
+Proyek baru punya tujuh baris, dari atas ke bawah:
 
 | Baris | Isi |
 |---|---|
@@ -52,6 +52,22 @@ Timeline punya tujuh baris, dari atas ke bawah:
 - **Memperbesar timeline:** tahan **Ctrl** sambil memutar roda mouse.
 - **👁 / 🔊** di kiri baris: sembunyikan baris atau bisukan suara.
 
+### Menambah baris
+
+Butuh lapisan lebih banyak? Klik **＋ Baris ▾** di atas timeline, lalu pilih:
+
+| Pilihan | Baris baru | Letaknya |
+|---|---|---|
+| ＋ Baris video | Video 3, Video 4, … | di atas baris video tertinggi (tetap di bawah Overlay) |
+| ＋ Baris suara | Suara 1, Suara 2, … | di paling bawah |
+| ＋ Baris efek | Efek 2, Efek 3, … | tepat di bawah Overlay |
+
+- Tiap jenis bisa ditambah paling banyak 6 baris.
+- Baris video yang lebih atas menutupi yang di bawahnya.
+- Baris efek tambahan hanya mengenai baris **di bawahnya**. Contoh: taruh Efek 2 di antara Video 3 dan Video 2, maka Video 3 tidak ikut kena. Pakai **▲ ▼** untuk memindahkannya.
+- **✕** menghapus baris tambahan beserta isinya. Salah hapus? Tekan **Ctrl+Z**.
+- Baris tetap (Teks, Efek, Overlay, Video 1–2, Musik, Narasi) tidak bisa dihapus.
+
 ## 5. Memakai efek
 
 **Cara cepat:** tekan **Ctrl+F**, ketik nama efek (misalnya `zoom pelan`, `hangat`, `glitch`), lalu tekan **Enter**. Salah ketik sedikit tetap ketemu. Bahasa Inggris juga bisa.
@@ -65,6 +81,8 @@ Timeline punya tujuh baris, dari atas ke bawah:
 - Klik ☆ untuk menjadikan favorit. Favorit naik ke atas.
 
 Efek dipasang sebagai balok di baris **Efek**, di posisi playhead. Balok efek mengenai semua yang ada di bawahnya. Panjangkan baloknya untuk mengenai lebih banyak klip.
+
+Beberapa efek boleh tumpang tindih waktunya. Balok yang bertumpuk ditaruh bersusun di baris yang sama, jadi semuanya tetap terlihat dan bisa diklik. Seret balok efek ke atas atau ke bawah untuk memindahkannya ke baris efek lain.
 
 Pilih balok efek untuk mengatur nilainya di panel **Pengaturan** (kanan). **Matikan** menyembunyikan efek sementara tanpa menghapusnya.
 

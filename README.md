@@ -12,7 +12,7 @@ I edit narrated story videos on a mid-range laptop (Core i5-11300H, Iris Xe, 8 G
 
 ## What ARRthistic does
 
-- **Effects live on their own layer.** An effect is a block on the *Efek* row above your clips. Stretch it, and everything under it gets the effect. You never need to copy effects from clip to clip.
+- **Effects live on their own layer.** An effect is a block on the *Efek* row above your clips. Stretch it, and everything under it gets the effect. You never need to copy effects from clip to clip. Need more layers? Add extra video, audio or effect rows (up to 6 of each); an extra effect row only changes the rows below it.
 - **Type to find an effect.** Press `Ctrl+F` and type in Indonesian or English (`zoom pelan`, `warm`, `glitch`). Search allows typos and synonyms. Press Enter to apply.
 - **132 built-in effects** in six groups, each with an animated preview in the gallery:
 

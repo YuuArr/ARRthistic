@@ -1,7 +1,10 @@
 // Model data proyek ARRthistic. Murni: tanpa DOM, tanpa Tauri.
 
-export type Baris = 'teks' | 'efek' | 'overlay' | 'video2' | 'video1' | 'musik' | 'narasi';
-export const URUTAN_BARIS: Baris[] = ['teks', 'efek', 'overlay', 'video2', 'video1', 'musik', 'narasi']; // atas→bawah
+export type BarisTetap = 'teks' | 'efek' | 'overlay' | 'video2' | 'video1' | 'musik' | 'narasi';
+// Baris tambahan seperti track Premiere: video3…, suara1…, efek2…
+export type Baris = BarisTetap | `video${number}` | `suara${number}` | `efek${number}`;
+export const URUTAN_BARIS: BarisTetap[] = ['teks', 'efek', 'overlay', 'video2', 'video1', 'musik', 'narasi']; // atas→bawah
+export const POLA_BARIS = /^(teks|efek|overlay|musik|narasi|video[1-9]|suara[1-9]|efek[2-9])$/;
 export type JenisBahan = 'video' | 'audio' | 'foto';
 
 export interface InfoMedia {
@@ -57,12 +60,13 @@ export interface BalokEfek {
   nilai: Record<string, NilaiParam>;
   aktif: boolean;
   seed: number;
+  baris?: Baris; // baris efek; kosong = baris Efek utama
 }
 
 export interface Transisi {
   id: string;
   efekId: string;
-  baris: 'video1' | 'video2';
+  baris: Baris; // baris video
   potonganDi: number;
   durasi: number;
   nilai: Record<string, NilaiParam>;
@@ -92,6 +96,7 @@ export interface Proyek {
   teks: BalokTeks[];
   barisMati: Baris[];
   magnet: boolean;
+  baris?: Baris[]; // urutan semua baris atas→bawah; kosong = URUTAN_BARIS
 }
 
 export const EKSTENSI_PROYEK = '.arrt';
@@ -150,6 +155,23 @@ function cekNilai(x: unknown, nama: string) {
   }
 }
 
+// Jenis baris (salinan kecil dari inti/baris agar model tidak bergantung ke sana).
+const jenisDari = (b: Baris) => (b === 'teks' ? 'teks' : b.startsWith('efek') ? 'efek' : b === 'musik' || b === 'narasi' || b.startsWith('suara') ? 'suara' : 'video');
+
+function cekDaftarBaris(x: unknown): Baris[] {
+  if (x === undefined) return URUTAN_BARIS;
+  const d = daftar(x, 'baris').map((b, i) => {
+    const t = teks(b, `baris[${i}]`);
+    return POLA_BARIS.test(t) ? (t as Baris) : gagal(`baris[${i}] tidak dikenal: ${t}`);
+  });
+  if (new Set(d).size !== d.length) gagal('baris ganda');
+  for (const b of URUTAN_BARIS) if (!d.includes(b)) gagal(`baris ${b} tidak ada`);
+  for (const j of ['video', 'suara', 'efek']) {
+    if (d.filter((b) => jenisDari(b) === j && !(URUTAN_BARIS as string[]).includes(b)).length > 6) gagal(`baris ${j} tambahan lebih dari 6`);
+  }
+  return d;
+}
+
 function cekProyek(x: unknown): Proyek {
   const p = objek(x, 'proyek');
   if (p.format !== 1) gagal(`Berkas proyek versi ${String(p.format)} tidak didukung versi aplikasi ini`);
@@ -158,7 +180,12 @@ function cekProyek(x: unknown): Proyek {
   bulat(p.tinggi, 'tinggi', 16);
   salahSatu(p.fps, [24, 25, 30] as const, 'fps');
   benar(p.magnet, 'magnet');
-  daftar(p.barisMati, 'barisMati').forEach((b, i) => salahSatu(b, URUTAN_BARIS, `barisMati[${i}]`));
+  const semuaBaris = cekDaftarBaris(p.baris);
+  daftar(p.barisMati, 'barisMati').forEach((b, i) => salahSatu(b, semuaBaris, `barisMati[${i}]`));
+  const barisJenis = (x: unknown, jenis: string, nama: string) => {
+    const b = salahSatu(x, semuaBaris, nama);
+    if (jenisDari(b) !== jenis) gagal(`${nama} bukan baris ${jenis}: ${b}`);
+  };
 
   const bahan = daftar(p.bahan, 'bahan').map((b, i) => {
     const o = objek(b, `bahan[${i}]`);
@@ -183,7 +210,8 @@ function cekProyek(x: unknown): Proyek {
     const o = objek(k, n);
     teks(o.id, `${n}.id`);
     if (!bahan.includes(teks(o.bahanId, `${n}.bahanId`))) gagal(`${n} memakai bahan yang tidak ada`);
-    salahSatu(o.baris, URUTAN_BARIS, `${n}.baris`);
+    const jb = jenisDari(salahSatu(o.baris, semuaBaris, `${n}.baris`));
+    if (jb !== 'video' && jb !== 'suara') gagal(`${n}.baris harus baris video atau suara`);
     cekRentang(o, n);
     angka(o.masuk, `${n}.masuk`, 0);
     angka(o.kecepatan, `${n}.kecepatan`, 0.25, 4);
@@ -206,6 +234,7 @@ function cekProyek(x: unknown): Proyek {
     cekNilai(o.nilai, `${n}.nilai`);
     benar(o.aktif, `${n}.aktif`);
     angka(o.seed, `${n}.seed`);
+    if (o.baris !== undefined) barisJenis(o.baris, 'efek', `${n}.baris`);
     return teks(o.id, `${n}.id`);
   });
 
@@ -213,7 +242,7 @@ function cekProyek(x: unknown): Proyek {
     const n = `transisi[${i}]`;
     const o = objek(t, n);
     teks(o.efekId, `${n}.efekId`);
-    salahSatu(o.baris, ['video1', 'video2'] as const, `${n}.baris`);
+    barisJenis(o.baris, 'video', `${n}.baris`);
     bulat(o.potonganDi, `${n}.potonganDi`);
     bulat(o.durasi, `${n}.durasi`, 1);
     cekNilai(o.nilai, `${n}.nilai`);

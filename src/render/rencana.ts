@@ -3,6 +3,7 @@ import type { DefEfek } from '../efek/format';
 import type { Pustaka } from '../efek/pustaka';
 import { jabarkanResep, type LangkahEfek } from '../efek/resep';
 import type { Bahan, BalokEfek, BalokTeks, Baris, Klip, Proyek, Transisi } from '../inti/model';
+import { jenisBaris, urutanBaris } from '../inti/baris';
 import { akhirItem, klipBaris } from '../inti/timeline';
 import { detikSumber } from '../inti/waktu';
 
@@ -18,7 +19,6 @@ export type Lapisan =
   | { jenis: 'efek'; balok: BalokEfek; langkah: LangkahEfek[]; progres: number; waktu: number }
   | { jenis: 'teks'; balok: BalokTeks; def: DefEfek; progres: number; durasiDetik: number };
 
-const BARIS_GAMBAR: Baris[] = ['video1', 'video2', 'overlay'];
 const aktifDi = (x: { mulai: number; durasi: number }, f: number) => f >= x.mulai && f < akhirItem(x);
 const jepit = (x: number) => Math.min(1, Math.max(0, x));
 
@@ -41,34 +41,22 @@ export function rencanaFrame(p: Proyek, frame: number, pustaka: Pustaka): Lapisa
   const hidup = (b: Baris) => !p.barisMati.includes(b);
   const hasil: Lapisan[] = [];
 
-  for (const baris of BARIS_GAMBAR) {
+  // Baris dibaca dari bawah ke atas: baris video menumpuk klip, baris efek mengubah semua yang ada di bawahnya.
+  for (const baris of [...urutanBaris(p)].reverse()) {
     if (!hidup(baris)) continue;
-    const daftar = klipBaris(p, baris);
-    const tr = transisiDi(p, baris, daftar, frame, pustaka, sumber);
-    if (tr) {
-      hasil.push(tr);
-      continue;
-    }
-    const k = daftar.find((x) => aktifDi(x, frame));
-    const s = k && sumber(k, frame);
-    if (k && s) hasil.push({ jenis: 'klip', ...s, alfa: alfaKlip(k, frame) });
-  }
-
-  if (hidup('efek')) {
-    const efek = p.efek
-      .map((b, i) => ({ b, i }))
-      .filter(({ b }) => b.aktif && aktifDi(b, frame))
-      .sort((x, y) => x.b.mulai - y.b.mulai || x.i - y.i);
-    for (const { b } of efek) {
-      const def = pustaka.dapat(b.efekId);
-      if (!def || def.jenis !== 'efek') continue;
-      let langkah: LangkahEfek[];
-      try {
-        langkah = def.resep ? jabarkanResep(def, pustaka) : [{ def, nilai: b.nilai }];
-      } catch {
-        continue; // resep rusak: lewati, jangan hentikan pratinjau
+    const jenis = jenisBaris(baris);
+    if (jenis === 'video') {
+      const daftar = klipBaris(p, baris);
+      const tr = transisiDi(p, baris, daftar, frame, pustaka, sumber);
+      if (tr) {
+        hasil.push(tr);
+        continue;
       }
-      hasil.push({ jenis: 'efek', balok: b, langkah, progres: kemajuan(frame - b.mulai, b.durasi), waktu: (frame - b.mulai) / p.fps });
+      const k = daftar.find((x) => aktifDi(x, frame));
+      const s = k && sumber(k, frame);
+      if (k && s) hasil.push({ jenis: 'klip', ...s, alfa: alfaKlip(k, frame) });
+    } else if (jenis === 'efek') {
+      hasil.push(...lapisanEfek(p, baris, frame, pustaka));
     }
   }
 
@@ -79,6 +67,26 @@ export function rencanaFrame(p: Proyek, frame: number, pustaka: Pustaka): Lapisa
       if (!def?.teks) continue;
       hasil.push({ jenis: 'teks', balok: b, def, progres: kemajuan(frame - b.mulai, b.durasi), durasiDetik: b.durasi / p.fps });
     }
+  }
+  return hasil;
+}
+
+function lapisanEfek(p: Proyek, baris: Baris, frame: number, pustaka: Pustaka): Lapisan[] {
+  const hasil: Lapisan[] = [];
+  const efek = p.efek
+    .map((b, i) => ({ b, i }))
+    .filter(({ b }) => (b.baris ?? 'efek') === baris && b.aktif && aktifDi(b, frame))
+    .sort((x, y) => x.b.mulai - y.b.mulai || x.i - y.i);
+  for (const { b } of efek) {
+    const def = pustaka.dapat(b.efekId);
+    if (!def || def.jenis !== 'efek') continue;
+    let langkah: LangkahEfek[];
+    try {
+      langkah = def.resep ? jabarkanResep(def, pustaka) : [{ def, nilai: b.nilai }];
+    } catch {
+      continue; // resep rusak: lewati, jangan hentikan pratinjau
+    }
+    hasil.push({ jenis: 'efek', balok: b, langkah, progres: kemajuan(frame - b.mulai, b.durasi), waktu: (frame - b.mulai) / p.fps });
   }
   return hasil;
 }

@@ -2,13 +2,12 @@
 import type { Baris, Klip, Proyek } from './model';
 
 export const akhirItem = (x: { mulai: number; durasi: number }) => x.mulai + x.durasi;
-export const BARIS_KLIP: Baris[] = ['overlay', 'video2', 'video1', 'musik', 'narasi'];
 
 export function itemDi(p: Proyek, frame: number): { baris: Baris; id: string }[] {
   const kena = (x: { mulai: number; durasi: number }) => frame >= x.mulai && frame < akhirItem(x);
   return [
     ...p.klip.filter(kena).map((k) => ({ baris: k.baris, id: k.id })),
-    ...p.efek.filter(kena).map((e) => ({ baris: 'efek' as const, id: e.id })),
+    ...p.efek.filter(kena).map((e) => ({ baris: e.baris ?? ('efek' as const), id: e.id })),
     ...p.teks.filter(kena).map((t) => ({ baris: 'teks' as const, id: t.id })),
   ];
 }

@@ -71,3 +71,61 @@ test('pesan_tidak_menghalangi_timeline', async ({ page }) => {
   for (const x of [0.05, 0.3, 0.5, 0.7]) await seretKeBaris(page, '[data-uji=bahan] >> nth=0', 'video1', x);
   await expect(page.locator('[data-uji=klip]')).toHaveCount(4);
 });
+
+test('tambah_baris_video_lalu_hapus_bisa_diurungkan', async ({ page }) => {
+  await proyekBaru(page);
+  await page.getByRole('button', { name: '＋ Baris ▾' }).click();
+  await page.getByRole('menuitem', { name: '＋ Baris video' }).click();
+  await expect(page.locator('[data-uji=baris-video3]')).toBeVisible();
+  await impor(page, ['C:/a.png']);
+  await seretKeBaris(page, '[data-uji=bahan]', 'video3', 0.02);
+  expect((await klip0(page)).baris).toBe('video3');
+  await page.getByRole('button', { name: 'Hapus baris Video 3' }).click();
+  await expect(page.locator('[data-uji=baris-video3]')).toHaveCount(0);
+  await expect(page.locator('[data-uji=klip]')).toHaveCount(0);
+  await page.keyboard.press('Control+z');
+  await expect(page.locator('[data-uji=klip][data-baris=video3]')).toHaveCount(1);
+});
+
+async function tambahEfekLewatKetik(page: Page) {
+  await page.keyboard.press('Control+f');
+  await page.keyboard.type('zoom pelan');
+  await expect(page.locator('[data-uji=saran-efek]')).toContainText('Zoom pelan');
+  await page.keyboard.press('Enter');
+}
+
+test('balok_efek_bertumpuk_terlihat_dan_bisa_dipindah_ke_baris_efek_lain', async ({ page }) => {
+  await proyekBaru(page);
+  await tambahEfekLewatKetik(page);
+  await tambahEfekLewatKetik(page);
+  const balok = page.locator('[data-uji=balok-efek]');
+  await expect(balok).toHaveCount(2);
+  const [a, b] = [(await balok.nth(0).boundingBox())!, (await balok.nth(1).boundingBox())!];
+  expect(Math.abs(a.y - b.y)).toBeGreaterThanOrEqual(a.height); // tidak saling menutupi
+  const id2 = await balok.nth(1).getAttribute('data-id');
+  await balok.nth(1).click();
+  expect(await page.evaluate(() => window.ARRT_UJI.editor!.pilihan?.ids)).toEqual([id2]);
+
+  await page.getByRole('button', { name: '＋ Baris ▾' }).click();
+  await page.getByRole('menuitem', { name: '＋ Baris efek' }).click();
+  const sasaran = (await page.locator('[data-uji=baris-efek2]').boundingBox())!;
+  const asal = (await balok.nth(1).boundingBox())!;
+  await page.mouse.move(asal.x + asal.width / 2, asal.y + asal.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(asal.x + asal.width / 2 + 5, sasaran.y + sasaran.height / 2, { steps: 10 });
+  await page.mouse.up();
+  const baris = await page.evaluate((id) => window.ARRT_UJI.editor!.proyek.efek.find((e) => e.id === id)?.baris, id2);
+  expect(baris).toBe('efek2');
+  await expect(page.locator('[data-uji=baris-efek2] [data-uji=balok-efek]')).toHaveCount(1);
+});
+
+test('penggaris_sejajar_dengan_lajur_dan_menu_baris_menutup', async ({ page }) => {
+  await proyekBaru(page);
+  const penggaris = (await page.locator('.penggaris').boundingBox())!;
+  const lajur = (await page.locator('[data-uji=baris-video1]').boundingBox())!;
+  expect(Math.abs(penggaris.x - lajur.x)).toBeLessThan(1);
+  await page.getByRole('button', { name: '＋ Baris ▾' }).click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await page.locator('[data-uji=baris-video1]').click();
+  await expect(page.getByRole('menu')).toHaveCount(0);
+});

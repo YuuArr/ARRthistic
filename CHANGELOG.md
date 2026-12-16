@@ -8,6 +8,8 @@ First version.
 - Projects in 9:16 or 16:9 at 24, 25 or 30 fps, saved as `.arrt`.
 - Import video, photos and audio by button or drag and drop. Phone video gets a 540p preview copy in the background.
 - Timeline with Text, Effect, Overlay, Video 1, Video 2, Music and Narration rows. Drag, trim, split, delete, snap, close gaps, zoom, hide and mute rows.
+- Add up to 6 extra video, audio and effect rows each, like tracks in other editors. Extra effect rows only change the rows below them and can be moved up or down. Removing a row can be undone.
+- Effect and text blocks that overlap in time are stacked so each one stays visible and clickable.
 - Clip settings: speed 0.25×–4×, volume, mute, fades, fit mode, blend mode, opacity, freeze frame.
 - Undo and redo for every change.
 

@@ -8,7 +8,8 @@ import { detikSumber } from '../inti/waktu';
 import type { Rotasi, SumberFrame } from './compositor';
 import { rencanaFrame, type SumberKlip } from './rencana';
 
-const MAKS_VIDEO = 6;
+// Cukup untuk 9 baris video (3 tetap + 6 tambahan) plus beberapa transisi di frame yang sama.
+const MAKS_VIDEO = 12;
 const BATAS_TUNGGU_MS = 3000;
 
 function tunggu(el: HTMLMediaElement, acara: string): Promise<void> {

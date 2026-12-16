@@ -1,9 +1,5 @@
 // Semua label antarmuka di satu tempat (Bahasa Indonesia sehari-hari).
-import type { Baris, Campur, JenisBahan, Paskan } from '../inti/model';
-
-export const LABEL_BARIS: Record<Baris, string> = {
-  teks: 'Teks', efek: 'Efek', overlay: 'Overlay', video2: 'Video 2', video1: 'Video 1', musik: 'Musik', narasi: 'Narasi',
-};
+import type { Campur, JenisBahan, Paskan } from '../inti/model';
 
 export const IKON_JENIS: Record<JenisBahan, string> = { video: '🎬', foto: '🖼', audio: '🎙' };
 
@@ -15,6 +11,10 @@ export const LABEL_CAMPUR: Record<Campur, string> = {
 
 export const T = {
   masukkanFile: '＋ Masukkan file',
+  tambahBaris: '＋ Baris ▾',
+  barisVideo: '＋ Baris video',
+  barisSuara: '＋ Baris suara',
+  barisEfek: '＋ Baris efek',
   ketikEfek: 'Ketik efek…',
   galeri: 'Galeri efek',
   urungkan: '↶ Urungkan (Ctrl+Z)',

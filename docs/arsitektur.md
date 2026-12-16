@@ -19,7 +19,7 @@ ARRthistic adalah aplikasi Tauri 2. Hampir semua logika ada di WebView (Svelte 5
 
 ## Model dan perintah
 
-`Proyek` berisi bahan, klip (Video 1, Video 2, Overlay, Musik, Narasi), balok efek, balok teks, transisi, dan baris yang dimatikan. Waktu disimpan dalam **frame** (bilangan bulat) agar tidak ada galat pembulatan.
+`Proyek` berisi bahan, klip (Video 1, Video 2, Overlay, Musik, Narasi, serta baris tambahan Video 3–8 dan Suara 1–6), balok efek, balok teks, transisi, dan baris yang dimatikan. Daftar `baris` (opsional) menyimpan urutan baris bila ada baris tambahan; proyek lama tanpa daftar ini memakai tujuh baris tetap. `rencanaFrame` membaca baris dari bawah ke atas, jadi balok di baris efek tambahan (Efek 2–7) hanya mengenai baris di bawahnya. Waktu disimpan dalam **frame** (bilangan bulat) agar tidak ada galat pembulatan.
 
 Setiap ubahan adalah `Perintah`: fungsi murni `Proyek → Proyek`. `Riwayat` menyimpan keadaan sebelum dan sesudah, sehingga urungkan/ulangi hanya menukar keadaan. Beberapa perintah bisa digabung jadi satu langkah (`gabung`), misalnya menggeser banyak item sekaligus. Ubahan di luar kendali pengguna (proxy selesai, bahan disambung ulang) diterapkan ke semua langkah riwayat dengan `perbaruiSemua`.
 

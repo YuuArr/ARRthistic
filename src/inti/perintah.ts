@@ -1,7 +1,8 @@
 // Perintah murni atas proyek + riwayat urungkan/ulangi.
 // Aturan: klip di baris yang sama tidak boleh bertumpuk; balok efek dan teks boleh bertumpuk.
 import type { Bahan, BalokEfek, BalokTeks, Baris, Klip, NilaiParam, Proyek, Transisi } from './model';
-import { akhirItem, BARIS_KLIP, daftarPotongan, klipBaris, potonganTerdekat, tetangga } from './timeline';
+import { BATAS_BARIS_TAMBAHAN, barisTambahan, jenisBaris, urutanBaris } from './baris';
+import { akhirItem, daftarPotongan, klipBaris, potonganTerdekat, tetangga } from './timeline';
 import { keFrame } from './waktu';
 
 export interface Perintah {
@@ -131,8 +132,9 @@ function dorong(p: Proyek, baris: Baris, dari: number, geser: number, kecuali: s
 
 // Buang transisi yang potongannya sudah tidak ada.
 function rapikanTransisi(p: Proyek): Proyek {
-  const ada = { video1: daftarPotongan(p, 'video1'), video2: daftarPotongan(p, 'video2') };
-  const transisi = p.transisi.filter((t) => ada[t.baris].includes(t.potonganDi));
+  const ada = new Map<Baris, number[]>();
+  const potongan = (b: Baris) => ada.get(b) ?? ada.set(b, daftarPotongan(p, b)).get(b)!;
+  const transisi = p.transisi.filter((t) => potongan(t.baris).includes(t.potonganDi));
   return transisi.length === p.transisi.length ? p : { ...p, transisi };
 }
 
@@ -169,10 +171,9 @@ function belah(p: Proyek, k: Klip, frame: number): [Klip, Klip] {
 // Potong klip di baris yang dipilih (balok efek/teks tidak ikut dipotong).
 export const potongDi = (frame: number, baris: Baris[] | 'semua') =>
   perintah('Potong', (p) => {
-    const sasaran = baris === 'semua' ? BARIS_KLIP : baris;
     const klip: Klip[] = [];
     for (const k of p.klip) {
-      if (sasaran.includes(k.baris) && frame > k.mulai && frame < akhirItem(k)) klip.push(...belah(p, k, frame));
+      if ((baris === 'semua' || baris.includes(k.baris)) && frame > k.mulai && frame < akhirItem(k)) klip.push(...belah(p, k, frame));
       else klip.push(k);
     }
     return { ...p, klip };
@@ -201,7 +202,11 @@ export const hapus = (ids: string[]) =>
 export const geser = (id: string, mulaiBaru: number, barisBaru?: Baris) =>
   perintah('Geser', (p) => {
     const efek = p.efek.find((e) => e.id === id);
-    if (efek) return { ...p, efek: p.efek.map((e) => (e.id === id ? { ...e, mulai: Math.max(0, mulaiBaru) } : e)) };
+    if (efek) {
+      const pindah = barisBaru && jenisBaris(barisBaru) === 'efek' && urutanBaris(p).includes(barisBaru);
+      const baris = pindah ? (barisBaru === 'efek' ? undefined : barisBaru) : efek.baris;
+      return { ...p, efek: p.efek.map((e) => (e.id === id ? { ...e, mulai: Math.max(0, mulaiBaru), baris } : e)) };
+    }
     const teks = p.teks.find((t) => t.id === id);
     if (teks) return { ...p, teks: p.teks.map((t) => (t.id === id ? { ...t, mulai: Math.max(0, mulaiBaru) } : t)) };
     const k = cariKlip(p, id);
@@ -290,7 +295,7 @@ export const aturBalok = (id: string, ubah: { nilai?: Record<string, NilaiParam>
   }));
 
 // Transisi hanya di potongan (dua klip bersentuhan) paling jauh 1 detik dari frame.
-export const tambahTransisi = (def: DefEfekMinimal, baris: 'video1' | 'video2', frame: number) =>
+export const tambahTransisi = (def: DefEfekMinimal, baris: Baris, frame: number) =>
   perintah('Tambah transisi', (p) => {
     const cut = potonganTerdekat(p, baris, frame, keFrame(1, p.fps));
     if (cut === null) throw new Error('Tidak ada potongan klip dalam 1 detik dari playhead. Geser playhead ke potongan.');
@@ -318,6 +323,56 @@ export const aturBaris = (baris: Baris, mati: boolean) =>
   perintah(mati ? 'Matikan baris' : 'Nyalakan baris', (p) => ({
     ...p, barisMati: mati ? [...new Set([...p.barisMati, baris])] : p.barisMati.filter((b) => b !== baris),
   }));
+
+// ---- Baris tambahan (seperti track Premiere) ----
+
+const NAMA_JENIS = { video: 'video', suara: 'suara', efek: 'efek' } as const;
+const AWAL_NOMOR = { video: 3, suara: 1, efek: 2 } as const;
+
+export const tambahBaris = (jenis: 'video' | 'suara' | 'efek') =>
+  perintah(`Tambah baris ${jenis}`, (p) => {
+    const urut = [...urutanBaris(p)];
+    const tambahan = urut.filter((b) => jenisBaris(b) === jenis && barisTambahan(b));
+    if (tambahan.length >= BATAS_BARIS_TAMBAHAN) throw new Error(`Baris ${jenis} tambahan paling banyak ${BATAS_BARIS_TAMBAHAN}.`);
+    let nomor: number = AWAL_NOMOR[jenis];
+    while (urut.includes(`${NAMA_JENIS[jenis]}${nomor}` as Baris)) nomor++;
+    const baru = `${NAMA_JENIS[jenis]}${nomor}` as Baris;
+    if (jenis === 'video') {
+      // Di atas baris video tertinggi (Overlay tetap paling atas).
+      urut.splice(urut.findIndex((b) => /^video\d+$/.test(b)), 0, baru);
+    } else if (jenis === 'suara') {
+      const akhir = urut.reduce((i, b, j) => (jenisBaris(b) === 'suara' ? j : i), -1);
+      urut.splice(akhir + 1, 0, baru);
+    } else {
+      urut.splice(urut.indexOf('overlay') + 1, 0, baru);
+    }
+    return { ...p, baris: urut };
+  });
+
+export const hapusBaris = (baris: Baris) =>
+  perintah('Hapus baris', (p) => {
+    if (!barisTambahan(baris) || !urutanBaris(p).includes(baris)) throw new Error('Hanya baris tambahan yang bisa dihapus.');
+    return {
+      ...p,
+      baris: urutanBaris(p).filter((b) => b !== baris),
+      klip: p.klip.filter((k) => k.baris !== baris),
+      efek: p.efek.filter((e) => e.baris !== baris),
+      transisi: p.transisi.filter((t) => t.baris !== baris),
+      barisMati: p.barisMati.filter((b) => b !== baris),
+    };
+  });
+
+/** Pindahkan baris efek tambahan naik (−1) atau turun (+1): tetap di bawah Efek utama dan di atas Video 1. */
+export const pindahBaris = (baris: Baris, arah: -1 | 1) =>
+  perintah('Pindah baris', (p) => {
+    if (jenisBaris(baris) !== 'efek' || !barisTambahan(baris)) throw new Error('Hanya baris efek tambahan yang bisa dipindah.');
+    const urut = [...urutanBaris(p)];
+    const i = urut.indexOf(baris);
+    const j = i + arah;
+    if (i < 0 || j <= urut.indexOf('efek') || j >= urut.indexOf('video1')) return p;
+    [urut[i], urut[j]] = [urut[j], urut[i]];
+    return { ...p, baris: urut };
+  });
 
 /** Beberapa perintah sebagai satu langkah riwayat. */
 export const gabung = (nama: string, daftar: Perintah[]): Perintah => ({
