@@ -1,5 +1,6 @@
-// Jembatan ke backend Rust (Tauri). Diperluas di tugas berikutnya; tes memakai implementasi palsu.
+// Jembatan ke backend Rust (Tauri). Di luar Tauri (tes, browser biasa) dipakai backend palsu di memori.
 import { invoke } from '@tauri-apps/api/core';
+import { BackendPalsu } from './backend-palsu';
 
 export interface HasilSidecar {
   kode: number;
@@ -9,12 +10,57 @@ export interface HasilSidecar {
 
 export interface Backend {
   jalankanSidecar(nama: 'ffmpeg' | 'ffprobe', args: string[]): Promise<HasilSidecar>;
+  simpanProyek(path: string, isi: string): Promise<void>;
+  bacaProyek(path: string): Promise<string>;
+  simpanPemulihan(isi: string): Promise<void>;
+  bacaPemulihan(): Promise<string | null>;
+  hapusPemulihan(): Promise<void>;
+  folderCache(): Promise<string>;
+  ukuranCache(): Promise<number>;
+  /** Mengembalikan jumlah byte yang dihapus. */
+  bersihkanCache(): Promise<number>;
+  ruangKosong(path: string): Promise<number>;
+  adaBerkas(paths: string[]): Promise<boolean[]>;
+  tulisMulai(path: string): Promise<number>;
+  tulisTambah(id: number, data: Uint8Array): Promise<void>;
+  tulisSelesai(id: number): Promise<void>;
+  /** Menutup dan menghapus berkas setengah jadi. */
+  tulisBatal(id: number): Promise<void>;
+  daftarEfekPengguna(): Promise<string[]>;
+  simpanEfekPengguna(id: string, isi: string): Promise<void>;
+  hapusEfekPengguna(id: string): Promise<void>;
 }
 
 export const backendTauri: Backend = {
   jalankanSidecar: (nama, args) => invoke<HasilSidecar>('jalankan_sidecar', { nama, args }),
+  simpanProyek: (path, isi) => invoke('simpan_proyek', { path, isi }),
+  bacaProyek: (path) => invoke<string>('baca_proyek', { path }),
+  simpanPemulihan: (isi) => invoke('simpan_pemulihan', { isi }),
+  bacaPemulihan: () => invoke<string | null>('baca_pemulihan'),
+  hapusPemulihan: () => invoke('hapus_pemulihan'),
+  folderCache: () => invoke<string>('folder_cache'),
+  ukuranCache: () => invoke<number>('ukuran_cache'),
+  bersihkanCache: () => invoke<number>('bersihkan_cache'),
+  ruangKosong: (path) => invoke<number>('ruang_kosong', { path }),
+  adaBerkas: (paths) => invoke<boolean[]>('ada_berkas', { paths }),
+  tulisMulai: (path) => invoke<number>('tulis_mulai', { path }),
+  // Byte mentah, bukan JSON: jauh lebih cepat untuk data video.
+  tulisTambah: (id, data) => invoke('tulis_tambah', data, { headers: { 'x-id': String(id) } }),
+  tulisSelesai: (id) => invoke('tulis_selesai', { id }),
+  tulisBatal: (id) => invoke('tulis_batal', { id }),
+  daftarEfekPengguna: () => invoke<string[]>('daftar_efek_pengguna'),
+  simpanEfekPengguna: (id, isi) => invoke('simpan_efek_pengguna', { id, isi }),
+  hapusEfekPengguna: (id) => invoke('hapus_efek_pengguna', { id }),
 };
 
 export function adaTauri(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+}
+
+let palsu: BackendPalsu | null = null;
+
+export function dapatBackend(): Backend {
+  if (adaTauri()) return backendTauri;
+  palsu ??= new BackendPalsu();
+  return palsu;
 }

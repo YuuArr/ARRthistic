@@ -1,7 +1,12 @@
 // Menyembunyikan jendela konsol di Windows saat rilis.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod berkas;
+mod cache;
+mod efek;
 mod ffmpeg;
+mod perintah;
+mod proyek;
 
 use tauri::{AppHandle, Manager};
 
@@ -21,7 +26,28 @@ fn simpan_laporan(app: AppHandle, isi: String) -> Result<String, String> {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
-        .invoke_handler(tauri::generate_handler![ffmpeg::jalankan_sidecar, simpan_laporan])
+        .manage(berkas::PenulisBerkas::default())
+        .invoke_handler(tauri::generate_handler![
+            ffmpeg::jalankan_sidecar,
+            simpan_laporan,
+            perintah::simpan_proyek,
+            perintah::baca_proyek,
+            perintah::simpan_pemulihan,
+            perintah::baca_pemulihan,
+            perintah::hapus_pemulihan,
+            perintah::folder_cache,
+            perintah::ukuran_cache,
+            perintah::bersihkan_cache,
+            perintah::ruang_kosong,
+            perintah::ada_berkas,
+            perintah::tulis_mulai,
+            perintah::tulis_tambah,
+            perintah::tulis_selesai,
+            perintah::tulis_batal,
+            perintah::daftar_efek_pengguna,
+            perintah::simpan_efek_pengguna,
+            perintah::hapus_efek_pengguna,
+        ])
         .run(tauri::generate_context!())
         .expect("ARRthistic gagal dijalankan");
 }
