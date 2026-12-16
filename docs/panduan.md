@@ -12,12 +12,14 @@ ARRthistic adalah editor video ringan untuk Windows. Panduan ini menjelaskan car
 
 ![Layar awal](gambar/awal.png)
 
-1. Klik **Proyek baru**.
-2. Isi nama video, pilih bentuk layar: **9:16** (Shorts, Reels, TikTok) atau **16:9** (YouTube biasa).
+1. Klik kartu **Proyek baru**.
+2. Isi nama video, lalu klik kartu bentuk layar: **Tegak 9:16** (Shorts, Reels, TikTok) atau **Mendatar 16:9** (YouTube biasa).
 3. Pilih kecepatan gambar: 24, 25, atau 30 fps. Bila ragu, pilih 30.
 4. Klik **Buat proyek**.
 
 Untuk membuka proyek lama, klik **Buka proyek** lalu pilih berkas `.arrt`.
+
+Proyek yang sudah pernah disimpan atau dibuka muncul di **Proyek terakhir** (paling banyak 6). Klik namanya untuk langsung membukanya. Tombol ✕ di sebelahnya hanya menghapus dari daftar; berkasnya tidak ikut terhapus. Bila berkas sudah dipindah atau dihapus, akan muncul pesan galat; hapus saja dari daftar lalu buka lewat **Buka proyek**.
 
 ## 3. Memasukkan bahan
 

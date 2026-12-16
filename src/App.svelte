@@ -11,9 +11,10 @@
   import { siapkanFont } from './render/font';
   import Galeri from './ui/Galeri.svelte';
   import { buatAlatEkspor } from './ekspor/alat-nyata';
-  import { buatProyek, type Proyek } from './inti/model';
+  import type { Proyek } from './inti/model';
   import { dariTeksProyek, PenyimpanOtomatis, tandaiHilang, tawaranPemulihan } from './inti/simpan';
   import Bahan from './ui/Bahan.svelte';
+  import Beranda from './ui/Beranda.svelte';
   import Bilah from './ui/Bilah.svelte';
   import { Editor, namaBerkas } from './ui/editor.svelte';
   import Ekspor from './ui/Ekspor.svelte';
@@ -22,9 +23,10 @@
   import Pratinjau from './ui/Pratinjau.svelte';
   import { FILTER_PROYEK, PINTASAN } from './ui/teks-ui';
   import Timeline from './ui/Timeline.svelte';
+  import { catatTerakhir } from './ui/terakhir';
   import { pasangPintuUji, terapkanAwalUji } from './ui/uji';
 
-  type Layar = 'awal' | 'baru' | 'editor' | 'cek';
+  type Layar = 'awal' | 'editor' | 'cek';
   const backend = dapatBackend();
   const diAplikasi = adaTauri();
   const pustaka = new Pustaka();
@@ -45,10 +47,6 @@
   let timeline = $state<ReturnType<typeof Timeline>>();
   let bukaPintasan = $state(false);
 
-  // Formulir proyek baru.
-  let nama = $state('Video baru');
-  let rasio = $state<'9:16' | '16:9'>('9:16');
-  let fps = $state<24 | 25 | 30>(30);
 
   if (!diAplikasi) {
     terapkanAwalUji(backend as BackendPalsu);
@@ -65,6 +63,13 @@
     const ed = editor;
     if (!ed || ed.versi === ed.tersimpanDiVersi) return;
     penyimpan.ubah(ed.proyek, ed.pathProyek, ed.pathProyek ? ed.versi : -1);
+  });
+
+  // Proyek yang punya berkas masuk daftar "Proyek terakhir" di layar awal.
+  $effect(() => {
+    const ed = editor;
+    const path = ed?.pathProyek;
+    if (ed && path) catatTerakhir({ path, nama: ed.proyek.nama, rasio: ed.proyek.tinggi > ed.proyek.lebar ? '9:16' : '16:9' });
   });
 
   let pemulihan = $state.raw<{ proyek: Proyek; path: string | null } | null>(null);
@@ -362,73 +367,32 @@
     <div class="pesan" class:galat={pesanTampak.galat} role="status" data-uji="pesan">{pesanTampak.teks}</div>
   {/if}
 {:else}
-  <main>
-    {#if layar === 'awal'}
-      <h1>ARRthistic</h1>
-      <p class="redup">Editor video sederhana untuk Shorts dan YouTube.</p>
-      <div class="tombol">
-        <button class="utama" onclick={() => (layar = 'baru')}>Proyek baru</button>
-        <button onclick={() => buka()} disabled={!!sibuk}>Buka proyek</button>
-        <button onclick={() => (layar = 'cek')}>Cek kemampuan laptop</button>
-      </div>
-      {#if pemulihan}
-        <div class="pulih" data-uji="pemulihan">
-          <p>Pekerjaan terakhir belum tersimpan: <b>{pemulihan.proyek.nama}</b>. Pulihkan?</p>
-          <div class="tombol">
-            <button class="utama" onclick={pulihkan}>Pulihkan</button>
-            <button onclick={buangPemulihan}>Buang</button>
-          </div>
-        </div>
-      {/if}
-      {#if sibuk}<p class="redup">{sibuk}</p>{/if}
-      {#if galatAwal}<p class="galat">{galatAwal}</p>{/if}
-      {#if infoAwal}<p class="redup">{infoAwal}</p>{/if}
-      {#if ukuranCache}
-        <p class="redup">
-          Salinan kecil video (untuk pratinjau lancar) memakai {mb(ukuranCache)}.
-          <button onclick={bersihkanCache}>Bersihkan salinan kecil</button>
-        </p>
-      {/if}
-    {:else if layar === 'baru'}
-      <h1>Proyek baru</h1>
-      <label class="kolom">
-        <span>Nama proyek</span>
-        <input type="text" bind:value={nama} maxlength="80" />
-      </label>
-      <span class="sub">Bentuk video</span>
-      <div class="tombol">
-        <button class:aktif={rasio === '9:16'} onclick={() => (rasio = '9:16')}>9:16 — tegak (Shorts, Reels, TikTok)</button>
-        <button class:aktif={rasio === '16:9'} onclick={() => (rasio = '16:9')}>16:9 — mendatar (YouTube)</button>
-      </div>
-      <span class="sub">Gambar per detik</span>
-      <div class="tombol">
-        {#each [24, 25, 30] as const as f (f)}
-          <button class:aktif={fps === f} onclick={() => (fps = f)}>{f} fps</button>
-        {/each}
-      </div>
-      <p class="redup">Ukuran hasil: {rasio === '9:16' ? '1080 × 1920' : '1920 × 1080'}, {fps} fps.</p>
-      <div class="tombol">
-        <button class="utama" disabled={!!sibuk} onclick={() => mulaiEditor(buatProyek(nama.trim() || 'Video baru', rasio, fps), null)}>Buat proyek</button>
-        <button onclick={() => (layar = 'awal')}>Kembali</button>
-      </div>
-      {#if sibuk}<p class="redup">{sibuk}</p>{/if}
-    {:else}
+  {#if layar === 'awal'}
+    <Beranda
+      {sibuk}
+      galat={galatAwal}
+      info={infoAwal}
+      infoCache={ukuranCache ? `Salinan kecil video (untuk pratinjau lancar) memakai ${mb(ukuranCache)}.` : null}
+      pemulihan={pemulihan?.proyek.nama ?? null}
+      onBaru={(p) => mulaiEditor(p, null)}
+      onBuka={(path) => buka(path)}
+      onCek={() => (layar = 'cek')}
+      onPulihkan={pulihkan}
+      onBuangPemulihan={buangPemulihan}
+      onBersihkanCache={bersihkanCache}
+    />
+  {:else}
+    <main>
       <button onclick={() => (layar = 'awal')}>← Kembali</button>
       <CekKemampuan />
-    {/if}
-  </main>
+    </main>
+  {/if}
 {/if}
 
 <style>
   main { max-width: 720px; margin: 0 auto; padding: 32px 24px; }
-  h1 { margin: 0 0 8px; font-size: 28px; }
-  .redup { color: var(--redup); margin: 8px 0 16px; }
   .galat { color: var(--galat); }
   .tombol { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-  .kolom { display: flex; flex-direction: column; gap: 4px; margin: 16px 0; max-width: 360px; color: var(--redup); }
-  .kolom input { min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--garis); background: var(--panel); color: var(--teks); font: inherit; }
-  .sub { display: block; color: var(--redup); margin: 8px 0 6px; }
-  .aktif { background: var(--aksen); border-color: var(--aksen); color: #fff; }
   .editor { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) minmax(220px, 34vh); height: 100vh; overflow: hidden; }
   .editor.menyeret { cursor: grabbing; user-select: none; }
   .tengah { display: grid; grid-template-columns: 220px minmax(0, 1fr) 280px; min-height: 0; }
@@ -438,7 +402,6 @@
   .pesan { position: fixed; z-index: 60; left: 50%; top: 56px; pointer-events: none; transform: translateX(-50%); max-width: 70vw; padding: 10px 16px; border-radius: 8px; background: #2c3e2f; border: 1px solid var(--ok); }
   .pesan.galat { background: #3e2c2c; border-color: var(--galat); }
   .lapis { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); }
-  .pulih { padding: 12px 16px; margin: 16px 0; border: 1px solid var(--aksen); border-radius: 8px; background: var(--panel); }
   .pintasan { max-width: 520px; max-height: 85vh; overflow-y: auto; }
   .pintasan h2 { margin: 0 0 10px; font-size: 16px; }
   .pintasan table { border-collapse: collapse; width: 100%; font-size: 13px; }

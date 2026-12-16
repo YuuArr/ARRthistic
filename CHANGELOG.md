@@ -19,6 +19,12 @@ First version.
 - Keyboard shortcuts with Indonesian letters that fit a 60 % keyboard (no arrows, F-keys, Home or End needed): P split, H delete, A/U trim to playhead, B mute, T crop, G replace, R close gaps, `,` `.` step, `[` `]` start/end, Ctrl+K type an effect. Press ? for the list.
 - Undo and redo for every change.
 
+### Start screen and logo
+- New logo: a play button with the letters "ART" carved into it. Used for the app icon, installer and window.
+- Redesigned start screen with large cards for New project, Open project and Check laptop.
+- "Recent projects" list (up to 6) to reopen a project in one click. Removing an entry never deletes the file.
+- New project form uses picture cards for 9:16 and 16:9.
+
 ### Effects
 - 132 built-in effects: 21 motion, 33 colour, 22 texture and film, 12 focus and blur, 26 transitions, 17 text styles.
 - Effects sit on their own row and apply to everything below them.

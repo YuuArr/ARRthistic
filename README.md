@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="ARRthistic logo" width="96" />
+
 # ARRthistic
 
 A lightweight video editor for Windows, built for beginners who make short story videos (Shorts, Reels, TikTok and long 16:9 videos). The interface is in Indonesian.
