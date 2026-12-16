@@ -56,3 +56,18 @@ test('mata_baris: sembunyikan baris masuk riwayat', async ({ page }) => {
   await page.keyboard.press('Control+z');
   expect(await page.evaluate(() => window.ARRT_UJI.editor!.proyek.barisMati)).toEqual([]);
 });
+
+test('pesan_tidak_menghalangi_timeline', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await proyekBaru(page);
+  await impor(page, ['/contoh.png', '/contoh-b.png']);
+  const pesan = page.locator('[data-uji=pesan]');
+  await expect(pesan).toBeVisible();
+  // Pesan tidak boleh menutupi timeline, dan tidak menelan klik/seret.
+  const p = (await pesan.boundingBox())!;
+  const t = (await page.locator('[data-uji=timeline]').boundingBox())!;
+  expect(p.y + p.height <= t.y || p.y >= t.y + t.height).toBe(true);
+  expect(await pesan.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe('none');
+  for (const x of [0.05, 0.3, 0.5, 0.7]) await seretKeBaris(page, '[data-uji=bahan] >> nth=0', 'video1', x);
+  await expect(page.locator('[data-uji=klip]')).toHaveCount(4);
+});

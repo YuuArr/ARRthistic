@@ -364,7 +364,7 @@
   .layar { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; background: #000; }
   .kendali { display: flex; justify-content: center; padding: 6px; background: var(--latar); }
   .hantu { position: fixed; z-index: 50; pointer-events: none; padding: 4px 8px; border-radius: 6px; background: var(--aksen); color: #fff; font-size: 12px; }
-  .pesan { position: fixed; z-index: 60; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 70vw; padding: 10px 16px; border-radius: 8px; background: #2c3e2f; border: 1px solid var(--ok); }
+  .pesan { position: fixed; z-index: 60; left: 50%; top: 56px; pointer-events: none; transform: translateX(-50%); max-width: 70vw; padding: 10px 16px; border-radius: 8px; background: #2c3e2f; border: 1px solid var(--ok); }
   .pesan.galat { background: #3e2c2c; border-color: var(--galat); }
   .lapis { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); }
   .pulih { padding: 12px 16px; margin: 16px 0; border: 1px solid var(--aksen); border-radius: 8px; background: var(--panel); }
