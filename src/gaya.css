@@ -1,0 +1,28 @@
+:root {
+  color-scheme: dark;
+  --latar: #17171c;
+  --panel: #22222a;
+  --garis: #34343f;
+  --teks: #ececf1;
+  --redup: #9a9aa8;
+  --aksen: #6c8cff;
+  --galat: #ff7a7a;
+  --ok: #7ad49a;
+  font-family: 'Segoe UI', Inter, system-ui, sans-serif;
+  font-size: 14px;
+  background: var(--latar);
+  color: var(--teks);
+}
+body { margin: 0; }
+button {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--garis);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--teks);
+  font: inherit;
+  cursor: pointer;
+}
+button.utama { background: var(--aksen); border-color: var(--aksen); color: #fff; }
+button:disabled { opacity: 0.5; cursor: default; }
