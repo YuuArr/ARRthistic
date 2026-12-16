@@ -6,6 +6,8 @@
   import { timecode } from '../inti/waktu';
   import { akhirProyek } from '../inti/timeline';
   import { eksporProyek, type AlatEkspor } from '../ekspor/ekspor';
+  import { UKURAN_EKSPOR, ukuranKeluaran, type UkuranEkspor } from '../ekspor/ukuran';
+  import { dukungEnkode4k } from '../cek/cek';
 
   interface Props {
     proyek: Proyek;
@@ -16,7 +18,6 @@
   }
   let { proyek, pustaka, backend, buatAlat, onTutup }: Props = $props();
 
-  const BITRATE_1080P = 12_000_000;
   let path = $state('');
   let berjalan = $state(false);
   let persen = $state(0);
@@ -27,7 +28,14 @@
   let pengendali: AbortController | null = null;
 
   const durasi = $derived(timecode(akhirProyek(proyek), proyek.fps));
-  const bitrate = $derived(Math.round((BITRATE_1080P * (proyek.lebar * proyek.tinggi)) / (1920 * 1080)));
+  let ukuran = $state<UkuranEkspor>('1080p');
+  const keluar = $derived(ukuranKeluaran(proyek, ukuran));
+  // 4K hanya bisa dipilih bila encoder laptop sanggup (dicek sekali saat dialog dibuka).
+  let bisa4k = $state<boolean | null>(null);
+  $effect(() => {
+    const k = ukuranKeluaran(proyek, '4k');
+    void dukungEnkode4k(k.lebar, k.tinggi).then((ya) => (bisa4k = ya));
+  });
 
   async function pilih() {
     const hasil = await backend.dialogSimpan({
@@ -46,7 +54,7 @@
     pesan = '';
     persen = 0;
     pengendali = new AbortController();
-    const h = await eksporProyek(proyek, pustaka, { path, bitrate, samakanVolume }, buatAlat(), (p, s) => {
+    const h = await eksporProyek(proyek, pustaka, { path, ukuran, samakanVolume }, buatAlat(), (p, s) => {
       persen = p;
       sisa = s;
     }, pengendali.signal);
@@ -61,7 +69,18 @@
 <div class="latar" role="presentation">
   <div class="dialog" role="dialog" aria-label="Ekspor video">
     <h2>Ekspor video</h2>
-    <p class="info">{proyek.lebar}×{proyek.tinggi} · {proyek.fps} fps · durasi {durasi} · MP4 (H.264 + AAC)</p>
+    <p class="info">{keluar.lebar}×{keluar.tinggi} · {proyek.fps} fps · durasi {durasi} · MP4 (H.264 + AAC)</p>
+    <fieldset class="ukuran" disabled={berjalan}>
+      <legend>Ukuran hasil</legend>
+      {#each UKURAN_EKSPOR as u (u.id)}
+        {@const mati = u.id === '4k' && bisa4k !== true}
+        <label class:mati>
+          <input type="radio" name="ukuran" value={u.id} bind:group={ukuran} disabled={mati} data-uji="ukuran-{u.id}" />
+          <b>{u.label}</b>
+          <span>{mati ? (bisa4k === null ? 'memeriksa laptop…' : 'laptop ini tidak sanggup encode 4K') : u.ket}</span>
+        </label>
+      {/each}
+    </fieldset>
     <div class="baris">
       <input readonly value={path} placeholder="Belum dipilih" aria-label="Lokasi berkas" />
       <button onclick={pilih} disabled={berjalan}>Pilih lokasi…</button>
@@ -107,6 +126,32 @@
   .info {
     opacity: 0.8;
     margin: 0 0 14px;
+  }
+  .ukuran {
+    display: grid;
+    gap: 4px;
+    margin: 0 0 14px;
+    padding: 8px 12px;
+    border: 1px solid var(--garis, #34343f);
+    border-radius: 8px;
+  }
+  .ukuran legend {
+    padding: 0 4px;
+    font-size: 13px;
+    opacity: 0.8;
+  }
+  .ukuran label {
+    display: grid;
+    grid-template-columns: auto 52px 1fr;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .ukuran label span {
+    opacity: 0.75;
+  }
+  .ukuran label.mati {
+    opacity: 0.5;
   }
   .centang {
     display: flex;

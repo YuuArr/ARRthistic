@@ -37,4 +37,5 @@ First version.
 - Missing media is marked and can be relinked.
 
 ### Export
+- Choose the output size when exporting: 720p, 1080p (default) or 4K. 4K is offered only when the laptop can encode it.
 - MP4 (H.264 + AAC) at 1080p, rendered with the same engine as the preview.

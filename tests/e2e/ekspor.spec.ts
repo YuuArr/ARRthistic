@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { proyekBaru } from './bantu';
 
 test('ekspor sungguhan: dekode WebM, render, encode, tulis MP4 bertahap', async ({ page }) => {
   await page.goto('/tests/gl/halaman.html');
@@ -26,7 +27,7 @@ test('ekspor sungguhan: dekode WebM, render, encode, tulis MP4 bertahap', async 
       klip: [A.klip('k', 'v', 'video1', { durasi: 30, masuk: 0.5, paskan: 'muat-blur' })],
     };
     const progres: number[] = [];
-    const h = await A.eksporProyek(proyek, new A.Pustaka(), { path: '/keluar/hasil.mp4', bitrate: 2_000_000 },
+    const h = await A.eksporProyek(proyek, new A.Pustaka(), { path: '/keluar/hasil.mp4' },
       A.buatAlatEkspor(b, (p) => p, codec), (p) => progres.push(p), new AbortController().signal);
     const v = videoSementara as Uint8Array | null;
     const teks = v ? new TextDecoder('latin1').decode(v) : '';
@@ -50,4 +51,16 @@ test('ekspor sungguhan: dekode WebM, render, encode, tulis MP4 bertahap', async 
     const info = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-count_frames', '-print_format', 'json', '-show_streams', berkas]).toString());
     expect(info.streams[0]).toMatchObject({ width: 360, height: 640, nb_read_frames: '30' });
   }
+});
+
+test('ekspor_pilih_ukuran_hasil', async ({ page }) => {
+  await proyekBaru(page);
+  await page.keyboard.press('Control+e');
+  const dialog = page.getByRole('dialog', { name: 'Ekspor video' });
+  await expect(dialog).toContainText('1080×1920');
+  await expect(page.locator('[data-uji=ukuran-1080p]')).toBeChecked();
+  await page.locator('[data-uji=ukuran-720p]').check();
+  await expect(dialog).toContainText('720×1280');
+  // 4K bergantung encoder; di peramban uji cukup dipastikan tidak macet di "memeriksa".
+  await expect(dialog).not.toContainText('memeriksa laptop…');
 });

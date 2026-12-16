@@ -43,7 +43,7 @@ test('proyek_baru_pilih_bentuk_mendatar', async ({ page }) => {
   await page.getByRole('button', { name: 'Proyek baru' }).click();
   await page.getByRole('button', { name: /Mendatar 16:9/ }).click();
   await expect(page.getByRole('button', { name: /Mendatar 16:9/ })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText('1920 × 1080, 30 fps')).toBeVisible();
+  await expect(page.getByText(/1920 × 1080, 30 fps/)).toBeVisible();
   await page.getByRole('button', { name: '← Kembali' }).click();
   await expect(page.getByRole('button', { name: 'Cek laptop' })).toBeVisible();
 });

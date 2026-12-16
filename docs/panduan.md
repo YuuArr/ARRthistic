@@ -147,12 +147,13 @@ Tekan **F** atau klik **📷 Simpan gambar (F)** di bawah pratinjau. Frame di pl
 ## 10. Ekspor
 
 1. Klik **Ekspor MP4**.
-2. Pilih lokasi dan nama file.
-3. Klik **Mulai ekspor**. Kemajuan tampil dalam persen. Ekspor bisa dibatalkan.
+2. Pilih **Ukuran hasil**: **720p** (file kecil), **1080p** (disarankan), atau **4K** (paling tajam, sekitar 4× lebih lama). 4K hanya bisa dipilih bila laptop sanggup meng-encode 4K.
+3. Pilih lokasi dan nama file.
+4. Klik **Mulai ekspor**. Kemajuan tampil dalam persen. Ekspor bisa dibatalkan.
 
 **Samakan kerasnya suara** (bawaan nyala) membuat kerasnya suara hasil ekspor setara standar YouTube dan TikTok (−14 LUFS). Suara tidak terlalu pelan dan tidak pecah. Pratinjau tidak ikut berubah, jadi hasil ekspor bisa terdengar sedikit lebih keras atau lebih pelan dari pratinjau.
 
-Hasilnya MP4 (H.264 + AAC) 1080p, siap diunggah ke YouTube, Instagram, atau TikTok.
+Hasilnya MP4 (H.264 + AAC), siap diunggah ke YouTube, Instagram, atau TikTok.
 
 ## Pintasan keyboard
 

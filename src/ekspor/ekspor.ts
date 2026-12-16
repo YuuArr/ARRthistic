@@ -9,10 +9,12 @@ import { argsAudio, argsMux } from '../media/ffmpeg-args';
 import type { gambarFrame, Rotasi, SumberFrame } from '../render/compositor';
 import type { Penggambar } from '../render/gl';
 import { rencanaFrame, type SumberKlip } from '../render/rencana';
+import { ukuranKeluaran, type UkuranEkspor } from './ukuran';
 
 export interface OpsiEkspor {
   path: string;
-  bitrate: number; // bawaan 12_000_000 untuk 1080p
+  /** Ukuran hasil; bawaan 1080p. Bitrate mengikuti ukuran. */
+  ukuran?: UkuranEkspor;
   /** Samakan kerasnya suara ke −14 LUFS. */
   samakanVolume?: boolean;
 }
@@ -68,6 +70,7 @@ export async function eksporProyek(
   const akhir = akhirProyek(p);
   if (akhir === 0) return { ok: false, pesan: 'Proyek masih kosong.' };
   const durasi = akhir / p.fps;
+  const keluar = ukuranKeluaran(p, opsi.ukuran ?? '1080p');
 
   // Bahan yang benar-benar terpakai (baris yang tidak dimatikan).
   const dipakai = new Map<string, Bahan>();
@@ -82,7 +85,7 @@ export async function eksporProyek(
   if (hilang.length) return { ok: false, pesan: `File berikut tidak ditemukan: ${hilang.join(', ')}` };
 
   const folder = opsi.path.replace(/[\\/][^\\/]*$/, '') || opsi.path;
-  const perlu = durasi * (opsi.bitrate / 8) * 1.5 + durasi * (192_000 / 8) * 3;
+  const perlu = durasi * (keluar.bitrate / 8) * 1.5 + durasi * (192_000 / 8) * 3;
   if ((await backend.ruangKosong(folder)) < perlu) {
     const gb = (perlu / 1024 ** 3).toLocaleString('id-ID', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
     return { ok: false, pesan: `Ruang disk kurang: butuh sekitar ${gb} GB kosong di folder tujuan.` };
@@ -116,8 +119,8 @@ export async function eksporProyek(
     lapor(0);
     idTulis = await backend.tulisMulai(pathVideo);
     const id = idTulis;
-    const { penggambar, kanvas } = alat.buatPenggambar(p.lebar, p.tinggi);
-    enkoder = await alat.buatEnkoder({ kanvas, lebar: p.lebar, tinggi: p.tinggi, fps: p.fps, bitrate: opsi.bitrate, tulis: (d) => backend.tulisTambah(id, d) });
+    const { penggambar, kanvas } = alat.buatPenggambar(keluar.lebar, keluar.tinggi);
+    enkoder = await alat.buatEnkoder({ kanvas, lebar: keluar.lebar, tinggi: keluar.tinggi, fps: p.fps, bitrate: keluar.bitrate, tulis: (d) => backend.tulisTambah(id, d) });
 
     for (let f = 0; f < akhir; f++) {
       cek();
@@ -151,7 +154,7 @@ export async function eksporProyek(
             return fr ? { gambar: fr.gambar, rotasi: fr.rotasi } : null;
           },
         };
-        alat.gambar(penggambar, p, f, sumber, pustaka, 1);
+        alat.gambar(penggambar, p, f, sumber, pustaka, keluar.skala);
         await enkoder.tambah(f / p.fps, 1 / p.fps);
       } finally {
         for (const fr of dibuka) fr.tutup();

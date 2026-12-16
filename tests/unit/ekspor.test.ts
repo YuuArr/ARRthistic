@@ -58,7 +58,7 @@ function siapkan(o: { batalDi?: number; ruang?: number } = {}) {
   return { b, alat, log, pengendali };
 }
 
-const opsi = { path: 'C:/hasil/video.mp4', bitrate: 12_000_000 };
+const opsi = { path: 'C:/hasil/video.mp4' };
 
 describe('eksporProyek', () => {
   it('ekspor_jumlah_frame dan hasil akhir', async () => {
@@ -145,5 +145,21 @@ describe('eksporProyek', () => {
     const h = await eksporProyek(proyek(), new Pustaka(), opsi, alat, () => {}, pengendali.signal);
     expect(h).toEqual({ ok: false, pesan: 'Ekspor gagal: FFmpeg gagal: rusak' });
     expect([...b.berkas.keys()].filter((k) => k.includes('.arrtmp.'))).toEqual([]);
+  });
+
+  it('ekspor_720p_memakai_ukuran_dan_skala_keluaran', async () => {
+    const { alat, pengendali } = siapkan();
+    const dipakai: { penggambar?: [number, number]; enkoder?: [number, number, number]; skala?: number[] } = { skala: [] };
+    const asliPenggambar = alat.buatPenggambar;
+    alat.buatPenggambar = (l, t) => ((dipakai.penggambar = [l, t]), asliPenggambar(l, t));
+    const asliEnkoder = alat.buatEnkoder;
+    alat.buatEnkoder = (o) => ((dipakai.enkoder = [o.lebar, o.tinggi, o.bitrate]), asliEnkoder(o));
+    alat.gambar = (_g, _p, _f, _s, _pu, skala) => (dipakai.skala!.push(skala), []);
+    const h = await eksporProyek(proyek(), new Pustaka(), { path: 'C:/hasil/v.mp4', ukuran: '720p' }, alat, () => {}, pengendali.signal);
+    expect(h.ok).toBe(true);
+    expect(dipakai.penggambar).toEqual([720, 1280]);
+    expect(dipakai.enkoder?.slice(0, 2)).toEqual([720, 1280]);
+    expect(dipakai.enkoder![2]).toBeLessThan(12_000_000);
+    expect(new Set(dipakai.skala)).toEqual(new Set([2 / 3]));
   });
 });

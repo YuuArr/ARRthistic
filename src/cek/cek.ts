@@ -64,6 +64,17 @@ function configEncode(hw: boolean): VideoEncoderConfig {
   };
 }
 
+/** Apakah laptop bisa meng-encode H.264 4K (level 5.1) untuk ukuran ini. */
+export async function dukungEnkode4k(lebar: number, tinggi: number): Promise<boolean> {
+  if (typeof VideoEncoder === 'undefined') return false;
+  try {
+    const c: VideoEncoderConfig = { codec: 'avc1.640033', width: lebar, height: tinggi, bitrate: 40_000_000, framerate: 30 };
+    return (await VideoEncoder.isConfigSupported(c)).supported === true;
+  } catch {
+    return false;
+  }
+}
+
 async function dukungEncode(hw: boolean): Promise<boolean> {
   if (typeof VideoEncoder === 'undefined') return false;
   try {

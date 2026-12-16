@@ -125,7 +125,7 @@
           <button class:aktif={fps === f} aria-pressed={fps === f} onclick={() => (fps = f)}>{f} fps</button>
         {/each}
       </div>
-      <p class="redup">Ukuran hasil: {rasio === '9:16' ? '1080 × 1920' : '1920 × 1080'}, {fps} fps.</p>
+      <p class="redup">Ukuran kerja: {rasio === '9:16' ? '1080 × 1920' : '1920 × 1080'}, {fps} fps. Ukuran hasil (720p, 1080p, atau 4K) dipilih saat ekspor.</p>
       <button class="utama besar" disabled={!!sibuk} onclick={() => onBaru(buatProyek(nama.trim() || 'Video baru', rasio, fps))}>Buat proyek</button>
       {#if sibuk}<p class="redup">{sibuk}</p>{/if}
     </section>
