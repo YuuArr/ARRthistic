@@ -3,6 +3,8 @@ import '../../src/font.css';
 import { Penggambar } from '../../src/render/gl';
 import { gambarFrame, SHADER_LUT, type Rotasi, type SumberFrame } from '../../src/render/compositor';
 import { siapkanFont } from '../../src/render/font';
+import { Pemutar } from '../../src/render/pemutar';
+import { SumberPratinjau } from '../../src/render/sumber-pratinjau';
 import { Pustaka } from '../../src/efek/pustaka';
 import type { DefEfek } from '../../src/efek/format';
 import { buatProyek, type Bahan, type Klip, type Proyek } from '../../src/inti/model';
@@ -51,7 +53,7 @@ function render(o: {
   return { piksel: (x: number, y: number) => Array.from(g.bacaPiksel(x, y, 1, 1)), masalah, g };
 }
 
-const ARR = { Penggambar, render, kanvas, bahan, klip, efek, SHADER_LUT, siapkanFont };
+const ARR = { Penggambar, render, kanvas, bahan, klip, efek, SHADER_LUT, siapkanFont, Pemutar, SumberPratinjau, Pustaka, gambarFrame, buatProyek };
 declare global {
   interface Window {
     ARR: typeof ARR;

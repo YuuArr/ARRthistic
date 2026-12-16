@@ -1,0 +1,134 @@
+<script lang="ts">
+  // Kanvas pratinjau 540p: menggambar frame playhead, memutar video dan suara.
+  import { onDestroy, onMount } from 'svelte';
+  import type { Pustaka } from '../efek/pustaka';
+  import type { Proyek } from '../inti/model';
+  import { gambarFrame } from '../render/compositor';
+  import { siapkanFont } from '../render/font';
+  import { Penggambar } from '../render/gl';
+  import { Pemutar } from '../render/pemutar';
+  import { SumberPratinjau } from '../render/sumber-pratinjau';
+
+  interface Props {
+    proyek: Proyek;
+    pustaka: Pustaka;
+    urlDari: (path: string) => string;
+    modeCek?: boolean;
+    pemutar?: Pemutar;
+    onFrame?: (frame: number) => void;
+    onKlikTitik?: (x: number, y: number) => void;
+  }
+  let { proyek, pustaka, urlDari, modeCek = false, pemutar = $bindable(), onFrame, onKlikTitik }: Props = $props();
+
+  const SISI_PENDEK = 540;
+  let kanvas: HTMLCanvasElement;
+  let penggambar: Penggambar | null = null;
+  let sumber: SumberPratinjau | null = null;
+  let masalah = $state<string[]>([]);
+  let fps = $state(0);
+  let galat = $state('');
+
+  const ukuran = (p: Proyek) => {
+    const skala = SISI_PENDEK / Math.min(p.lebar, p.tinggi);
+    return { skala, lebar: Math.round(p.lebar * skala), tinggi: Math.round(p.tinggi * skala) };
+  };
+
+  async function gambar(frame: number, berjalan: boolean) {
+    if (!penggambar || !sumber) return;
+    const p = proyek;
+    const u = ukuran(p);
+    penggambar.ubahUkuran(u.lebar, u.tinggi);
+    if (berjalan) sumber.sinkron(p, frame);
+    else await sumber.siapkan(p, frame);
+    masalah = gambarFrame(penggambar, p, frame, sumber, pustaka, u.skala);
+    fps = pemutar?.fpsTerukur ?? 0;
+  }
+
+  onMount(() => {
+    try {
+      const u = ukuran(proyek);
+      penggambar = new Penggambar(kanvas, u.lebar, u.tinggi);
+    } catch (e) {
+      galat = e instanceof Error ? e.message : String(e);
+      return;
+    }
+    sumber = new SumberPratinjau(urlDari, pustaka);
+    const p = new Pemutar(() => proyek, gambar);
+    p.onFrame = (f) => onFrame?.(f);
+    p.onBerhenti = () => sumber?.hentikan();
+    pemutar = p;
+    void siapkanFont().then(() => p.ke(p.frame));
+  });
+
+  // Proyek berubah (edit/undo) saat diam → gambar ulang frame sekarang.
+  $effect(() => {
+    void proyek;
+    if (pemutar && !pemutar.berjalan) void pemutar.ke(pemutar.frame);
+  });
+
+  onDestroy(() => {
+    pemutar?.jeda();
+    sumber?.hapus();
+    penggambar?.hapus();
+  });
+
+  function klik(e: MouseEvent) {
+    if (!onKlikTitik) return;
+    const r = kanvas.getBoundingClientRect();
+    onKlikTitik((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+  }
+</script>
+
+<div class="pratinjau">
+  {#if galat}
+    <p class="galat">Pratinjau tidak bisa dibuat: {galat}</p>
+  {/if}
+  <canvas bind:this={kanvas} onclick={klik} data-uji="kanvas-pratinjau"></canvas>
+  {#if modeCek}<span class="fps">{fps} fps</span>{/if}
+  {#if masalah.length}
+    <ul class="masalah" title="Efek yang dilewati">
+      {#each masalah as m (m)}<li>{m}</li>{/each}
+    </ul>
+  {/if}
+</div>
+
+<style>
+  .pratinjau {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    background: #000;
+  }
+  canvas {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .fps {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    font-size: 11px;
+    color: #9f9;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 1px 4px;
+  }
+  .masalah {
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    margin: 0;
+    padding: 4px 8px;
+    list-style: none;
+    font-size: 11px;
+    color: #ffb4a8;
+    background: rgba(0, 0, 0, 0.7);
+  }
+  .galat {
+    color: #ffb4a8;
+  }
+</style>
