@@ -1,0 +1,315 @@
+// Perintah murni atas proyek + riwayat urungkan/ulangi.
+// Aturan: klip di baris yang sama tidak boleh bertumpuk; balok efek dan teks boleh bertumpuk.
+import type { Bahan, BalokEfek, BalokTeks, Baris, Klip, NilaiParam, Proyek, Transisi } from './model';
+import { akhirItem, BARIS_KLIP, daftarPotongan, klipBaris, potonganTerdekat, tetangga } from './timeline';
+import { keFrame } from './waktu';
+
+export interface Perintah {
+  nama: string;
+  jalankan(p: Proyek): Proyek;
+}
+
+// Bagian DefEfek (Tugas 4) yang dibutuhkan perintah.
+export interface DefEfekMinimal {
+  id: string;
+  versi: number;
+  parameter: { id: string; bawaan: number | number[] | string }[];
+}
+
+let pembuatId: () => string = () => crypto.randomUUID();
+let acak: () => number = () => Math.random();
+export function aturPembuatId(fn: () => string, fnAcak: () => number = () => 0.5) {
+  pembuatId = fn;
+  acak = fnAcak;
+}
+
+export class Riwayat {
+  private lalu: Proyek[] = [];
+  private nanti: Proyek[] = [];
+  private _sekarang: Proyek;
+  berubah: (p: Proyek) => void = () => {};
+
+  constructor(awal: Proyek) {
+    this._sekarang = awal;
+  }
+
+  get sekarang() {
+    return this._sekarang;
+  }
+  get bisaUrungkan() {
+    return this.lalu.length > 0;
+  }
+  get bisaUlangi() {
+    return this.nanti.length > 0;
+  }
+
+  // Bila perintah melempar galat, proyek tidak berubah dan galat diteruskan ke pemanggil.
+  lakukan(c: Perintah) {
+    const baru = c.jalankan(this._sekarang);
+    this.lalu.push(this._sekarang);
+    this.nanti = [];
+    this.ganti(baru);
+  }
+
+  urungkan(): boolean {
+    const p = this.lalu.pop();
+    if (!p) return false;
+    this.nanti.push(this._sekarang);
+    this.ganti(p);
+    return true;
+  }
+
+  ulangi(): boolean {
+    const p = this.nanti.pop();
+    if (!p) return false;
+    this.lalu.push(this._sekarang);
+    this.ganti(p);
+    return true;
+  }
+
+  private ganti(p: Proyek) {
+    this._sekarang = p;
+    this.berubah(p);
+  }
+}
+
+// ---- Bantuan ----
+
+const perintah = (nama: string, jalankan: (p: Proyek) => Proyek): Perintah => ({ nama, jalankan });
+
+function cariKlip(p: Proyek, id: string): Klip {
+  const k = p.klip.find((x) => x.id === id);
+  if (!k) throw new Error('Klip tidak ditemukan');
+  return k;
+}
+
+const bahanDari = (p: Proyek, k: Klip): Bahan => {
+  const b = p.bahan.find((x) => x.id === k.bahanId);
+  if (!b) throw new Error('Bahan klip tidak ditemukan');
+  return b;
+};
+
+// Frame timeline maksimum yang bisa dipakai klip dari posisi masuknya (foto: tak terbatas).
+function durasiMaks(p: Proyek, k: Klip): number {
+  const b = bahanDari(p, k);
+  if (b.jenis === 'foto') return Infinity;
+  return Math.floor(((b.info.durasi - k.masuk) / k.kecepatan) * p.fps + 1e-6);
+}
+
+const nilaiBawaan = (def: DefEfekMinimal): Record<string, NilaiParam> =>
+  Object.fromEntries(def.parameter.map((par) => [par.id, Array.isArray(par.bawaan) ? [...par.bawaan] : par.bawaan]));
+
+const tumpuk = (a: { mulai: number; durasi: number }, b: { mulai: number; durasi: number }) =>
+  a.mulai < akhirItem(b) && b.mulai < akhirItem(a);
+
+// Posisi bebas terdekat dari `ingin` untuk item sepanjang `durasi` di baris (tanpa item `kecuali`).
+function posisiBebas(p: Proyek, baris: Baris, ingin: number, durasi: number, kecuali: string): number | null {
+  const lain = klipBaris(p, baris).filter((k) => k.id !== kecuali);
+  const muat = (m: number) => m >= 0 && !lain.some((k) => tumpuk(k, { mulai: m, durasi }));
+  if (muat(ingin)) return ingin;
+  const calon = lain.flatMap((k) => [akhirItem(k), k.mulai - durasi]).filter(muat);
+  if (!calon.length) return null;
+  return calon.reduce((a, b) => (Math.abs(b - ingin) < Math.abs(a - ingin) ? b : a));
+}
+
+// Geser klip di baris (dan transisinya) yang mulai pada/sesudah `dari` sebanyak `geser` frame.
+function dorong(p: Proyek, baris: Baris, dari: number, geser: number, kecuali: string[] = []): Proyek {
+  if (geser === 0) return p;
+  return {
+    ...p,
+    klip: p.klip.map((k) => (k.baris === baris && k.mulai >= dari && !kecuali.includes(k.id) ? { ...k, mulai: k.mulai + geser } : k)),
+    transisi: p.transisi.map((t) => (t.baris === baris && t.potonganDi >= dari ? { ...t, potonganDi: t.potonganDi + geser } : t)),
+  };
+}
+
+// Buang transisi yang potongannya sudah tidak ada.
+function rapikanTransisi(p: Proyek): Proyek {
+  const ada = { video1: daftarPotongan(p, 'video1'), video2: daftarPotongan(p, 'video2') };
+  const transisi = p.transisi.filter((t) => ada[t.baris].includes(t.potonganDi));
+  return transisi.length === p.transisi.length ? p : { ...p, transisi };
+}
+
+const gantiKlip = (p: Proyek, k: Klip): Proyek => ({ ...p, klip: p.klip.map((x) => (x.id === k.id ? k : x)) });
+
+// ---- Perintah ----
+
+export const tambahBahan = (b: Bahan) => perintah('Tambah bahan', (p) => ({ ...p, bahan: [...p.bahan, b] }));
+
+export const tambahKlip = (bahanId: string, baris: Baris, mulai: number) =>
+  perintah('Tambah klip', (p) => {
+    const b = p.bahan.find((x) => x.id === bahanId);
+    if (!b) throw new Error('Bahan tidak ditemukan');
+    const durasi = b.jenis === 'foto' ? keFrame(3, p.fps) : Math.max(1, keFrame(b.info.durasi, p.fps));
+    const lain = klipBaris(p, baris);
+    const terisi = lain.some((k) => tumpuk(k, { mulai, durasi }));
+    const klip: Klip = {
+      id: pembuatId(), bahanId, baris, mulai: terisi ? Math.max(...lain.map(akhirItem)) : Math.max(0, mulai), durasi,
+      masuk: 0, kecepatan: 1, volume: 1, bisu: false, fadeMasuk: 0, fadeKeluar: 0, paskan: 'isi',
+      campur: baris === 'overlay' ? 'screen' : 'normal', opasitas: 1,
+    };
+    return { ...p, klip: [...p.klip, klip] };
+  });
+
+function belah(p: Proyek, k: Klip, frame: number): [Klip, Klip] {
+  const kiri = { ...k, durasi: frame - k.mulai, fadeKeluar: 0 };
+  const kanan = {
+    ...k, id: pembuatId(), mulai: frame, durasi: akhirItem(k) - frame, fadeMasuk: 0,
+    masuk: k.masuk + ((frame - k.mulai) / p.fps) * k.kecepatan,
+  };
+  return [kiri, kanan];
+}
+
+// Potong klip di baris yang dipilih (balok efek/teks tidak ikut dipotong).
+export const potongDi = (frame: number, baris: Baris[] | 'semua') =>
+  perintah('Potong', (p) => {
+    const sasaran = baris === 'semua' ? BARIS_KLIP : baris;
+    const klip: Klip[] = [];
+    for (const k of p.klip) {
+      if (sasaran.includes(k.baris) && frame > k.mulai && frame < akhirItem(k)) klip.push(...belah(p, k, frame));
+      else klip.push(k);
+    }
+    return { ...p, klip };
+  });
+
+export const hapus = (ids: string[]) =>
+  perintah('Hapus', (p) => {
+    const dihapus = p.klip.filter((k) => ids.includes(k.id));
+    let q: Proyek = {
+      ...p,
+      klip: p.klip.filter((k) => !ids.includes(k.id)),
+      efek: p.efek.filter((e) => !ids.includes(e.id)),
+      teks: p.teks.filter((t) => !ids.includes(t.id)),
+      transisi: p.transisi.filter((t) => !ids.includes(t.id)
+        && !dihapus.some((k) => k.baris === t.baris && (t.potonganDi === k.mulai || t.potonganDi === akhirItem(k)))),
+    };
+    // Magnet: tutup celah di Video 1, dari klip paling kanan supaya posisi tidak saling ganggu.
+    if (p.magnet) {
+      for (const k of dihapus.filter((x) => x.baris === 'video1').sort((a, b) => b.mulai - a.mulai)) {
+        q = dorong(q, 'video1', akhirItem(k), -k.durasi);
+      }
+    }
+    return rapikanTransisi(q);
+  });
+
+export const geser = (id: string, mulaiBaru: number, barisBaru?: Baris) =>
+  perintah('Geser', (p) => {
+    const efek = p.efek.find((e) => e.id === id);
+    if (efek) return { ...p, efek: p.efek.map((e) => (e.id === id ? { ...e, mulai: Math.max(0, mulaiBaru) } : e)) };
+    const teks = p.teks.find((t) => t.id === id);
+    if (teks) return { ...p, teks: p.teks.map((t) => (t.id === id ? { ...t, mulai: Math.max(0, mulaiBaru) } : t)) };
+    const k = cariKlip(p, id);
+    const baris = barisBaru ?? k.baris;
+    const mulai = posisiBebas(p, baris, Math.max(0, mulaiBaru), k.durasi, id);
+    if (mulai === null) return p;
+    return rapikanTransisi(gantiKlip(p, { ...k, baris, mulai }));
+  });
+
+type Rentang = { id: string; mulai: number; durasi: number };
+
+// Tarik ujung klip/balok. Klip dijepit oleh batas bahan dan tetangga; foto, efek, teks bebas.
+export const trim = (id: string, sisi: 'awal' | 'akhir', frameBaru: number) =>
+  perintah('Pangkas', (p) => {
+    const balok: Rentang | undefined = p.efek.find((e) => e.id === id) ?? p.teks.find((t) => t.id === id);
+    if (balok) {
+      const akhir = akhirItem(balok);
+      const ubah = sisi === 'awal'
+        ? { mulai: Math.min(Math.max(0, frameBaru), akhir - 1), durasi: akhir - Math.min(Math.max(0, frameBaru), akhir - 1) }
+        : { durasi: Math.max(1, frameBaru - balok.mulai) };
+      return {
+        ...p,
+        efek: p.efek.map((e) => (e.id === id ? { ...e, ...ubah } : e)),
+        teks: p.teks.map((t) => (t.id === id ? { ...t, ...ubah } : t)),
+      };
+    }
+    const k = cariKlip(p, id);
+    const { kiri, kanan } = tetangga(p, k.id);
+    if (sisi === 'akhir') {
+      const batas = Math.min(k.mulai + durasiMaks(p, k), kanan ? kanan.mulai : Infinity);
+      const akhir = Math.max(k.mulai + 1, Math.min(frameBaru, batas));
+      return rapikanTransisi(gantiKlip(p, { ...k, durasi: akhir - k.mulai }));
+    }
+    const b = bahanDari(p, k);
+    const akhir = akhirItem(k);
+    const batasBahan = b.jenis === 'foto' ? -Infinity : k.mulai - Math.floor((k.masuk / k.kecepatan) * p.fps + 1e-6);
+    const mulai = Math.min(akhir - 1, Math.max(frameBaru, batasBahan, kiri ? akhirItem(kiri) : 0));
+    const masuk = b.jenis === 'foto' ? 0 : Math.max(0, k.masuk + ((mulai - k.mulai) / p.fps) * k.kecepatan);
+    return rapikanTransisi(gantiKlip(p, { ...k, mulai, durasi: akhir - mulai, masuk }));
+  });
+
+// Ubah properti klip. Kecepatan mengubah durasi (rentang sumber tetap); bila jadi menumpuk,
+// Video 1 dengan magnet mendorong klip berikutnya, baris lain dipendekkan sampai tetangga.
+export const aturKlip = (id: string, ubah: Partial<Omit<Klip, 'id' | 'bahanId' | 'baris' | 'mulai'>>) =>
+  perintah('Ubah klip', (p) => {
+    const k = cariKlip(p, id);
+    let baru: Klip = { ...k, ...ubah };
+    let q = p;
+    if (ubah.kecepatan !== undefined && ubah.kecepatan !== k.kecepatan) {
+      const durasi = Math.max(1, Math.round((k.durasi * k.kecepatan) / ubah.kecepatan));
+      baru = { ...baru, durasi };
+      const { kanan } = tetangga(p, k.id);
+      if (kanan && k.mulai + durasi > kanan.mulai) {
+        if (k.baris === 'video1' && p.magnet) q = dorong(p, 'video1', akhirItem(k), k.mulai + durasi - kanan.mulai, [k.id]);
+        else baru = { ...baru, durasi: kanan.mulai - k.mulai };
+      }
+    }
+    return rapikanTransisi(gantiKlip(q, baru));
+  });
+
+export const tambahEfek = (def: DefEfekMinimal, mulai: number, durasi: number) =>
+  perintah('Tambah efek', (p) => {
+    const balok: BalokEfek = {
+      id: pembuatId(), efekId: def.id, versiEfek: def.versi, mulai: Math.max(0, mulai), durasi: Math.max(1, durasi),
+      nilai: nilaiBawaan(def), aktif: true, seed: Math.floor(acak() * 1e6),
+    };
+    return { ...p, efek: [...p.efek, balok] };
+  });
+
+export const tambahTeks = (def: DefEfekMinimal, mulai: number, durasi: number, isi: string, isiKecil: string) =>
+  perintah('Tambah teks', (p) => {
+    const balok: BalokTeks = {
+      id: pembuatId(), efekId: def.id, mulai: Math.max(0, mulai), durasi: Math.max(1, durasi), isi, isiKecil,
+      nilai: nilaiBawaan(def), aktif: true,
+    };
+    return { ...p, teks: [...p.teks, balok] };
+  });
+
+// Ubah nilai/aktif balok efek, balok teks, atau transisi.
+export const aturBalok = (id: string, ubah: { nilai?: Record<string, NilaiParam>; aktif?: boolean; durasi?: number; isi?: string; isiKecil?: string }) =>
+  perintah('Ubah efek', (p) => ({
+    ...p,
+    efek: p.efek.map((e) => (e.id === id ? { ...e, ...ubah, nilai: { ...e.nilai, ...ubah.nilai } } : e)),
+    teks: p.teks.map((t) => (t.id === id ? { ...t, ...ubah, nilai: { ...t.nilai, ...ubah.nilai } } : t)),
+    transisi: p.transisi.map((t) => (t.id === id ? { ...t, nilai: { ...t.nilai, ...ubah.nilai }, durasi: ubah.durasi ?? t.durasi } : t)),
+  }));
+
+// Transisi hanya di potongan (dua klip bersentuhan) paling jauh 1 detik dari frame.
+export const tambahTransisi = (def: DefEfekMinimal, baris: 'video1' | 'video2', frame: number) =>
+  perintah('Tambah transisi', (p) => {
+    const cut = potonganTerdekat(p, baris, frame, keFrame(1, p.fps));
+    if (cut === null) throw new Error('Tidak ada potongan klip dalam 1 detik dari playhead. Geser playhead ke potongan.');
+    const kiri = klipBaris(p, baris).find((k) => akhirItem(k) === cut)!;
+    const kanan = klipBaris(p, baris).find((k) => k.mulai === cut)!;
+    const durasi = Math.max(1, Math.min(keFrame(0.5, p.fps), kiri.durasi, kanan.durasi));
+    const t: Transisi = { id: pembuatId(), efekId: def.id, baris, potonganDi: cut, durasi, nilai: nilaiBawaan(def) };
+    return { ...p, transisi: [...p.transisi.filter((x) => !(x.baris === baris && x.potonganDi === cut)), t] };
+  });
+
+// Bekukan frame: belah klip, sisipkan foto 3 detik, dorong sisa baris ke kanan.
+export const bekukanFrame = (klipId: string, frame: number, bahanFoto: Bahan) =>
+  perintah('Bekukan frame', (p) => {
+    const k = cariKlip(p, klipId);
+    if (frame <= k.mulai || frame >= akhirItem(k)) throw new Error('Letakkan playhead di dalam klip yang dipilih.');
+    const durasi = keFrame(3, p.fps);
+    const [kiri, kanan] = belah(p, k, frame);
+    let q: Proyek = { ...p, bahan: [...p.bahan, bahanFoto], klip: p.klip.filter((x) => x.id !== k.id) };
+    q = dorong(q, k.baris, frame, durasi);
+    const foto: Klip = { ...kiri, id: pembuatId(), bahanId: bahanFoto.id, mulai: frame, durasi, masuk: 0, kecepatan: 1, fadeMasuk: 0, fadeKeluar: 0 };
+    return { ...q, klip: [...q.klip, kiri, foto, { ...kanan, mulai: frame + durasi }] };
+  });
+
+export const aturBaris = (baris: Baris, mati: boolean) =>
+  perintah(mati ? 'Matikan baris' : 'Nyalakan baris', (p) => ({
+    ...p, barisMati: mati ? [...new Set([...p.barisMati, baris])] : p.barisMati.filter((b) => b !== baris),
+  }));
+
+export const aturMagnet = (aktif: boolean) => perintah('Magnet', (p) => ({ ...p, magnet: aktif }));
