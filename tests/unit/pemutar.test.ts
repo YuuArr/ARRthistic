@@ -106,4 +106,23 @@ describe('Pemutar', () => {
     expect(maks).toBe(1);
     selesai();
   });
+
+  it('pemutar_gambar_lama_tidak_menimpa_frame_baru', async () => {
+    // Gambar frame 0 lambat (mis. gambar baru dimuat), lalu pengguna pindah ke 30.
+    const tunda: (() => void)[] = [];
+    const p = new Pemutar(
+      () => proyek(300),
+      (f) => (f === 0 ? new Promise<void>((r) => tunda.push(r)) : Promise.resolve()),
+      () => 0,
+      () => {},
+    );
+    const terlapor: number[] = [];
+    p.onFrame = (f) => terlapor.push(f);
+    const lama = p.ke(0);
+    await p.ke(30);
+    tunda.forEach((r) => r());
+    await lama;
+    expect(p.frame).toBe(30);
+    expect(terlapor.at(-1)).toBe(30);
+  });
 });

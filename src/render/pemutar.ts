@@ -92,6 +92,7 @@ export class Pemutar {
     const sekarang = this.jam();
     this.hitung = [...this.hitung.filter((t) => sekarang - t < 1000), sekarang];
     this.fpsTerukur = this.hitung.length;
-    this.onFrame(f);
+    // Gambar lama yang selesai belakangan tidak boleh menimpa posisi baru.
+    if (f === this._frame) this.onFrame(f);
   }
 }

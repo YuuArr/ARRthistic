@@ -30,6 +30,7 @@ test('penanda_pasang_lompat_hapus', async ({ page }) => {
   await proyekBaru(page);
   await impor(page, ['/contoh.png']);
   await seretKeBaris(page, '[data-uji=bahan]', 'video1', 0.02);
+  await expect(page.locator('[data-uji=klip]')).toHaveCount(1); // playhead dijepit ke akhir proyek
   await page.keyboard.press('Shift+.'); // 30
   await expect.poll(() => playhead(page)).toBe(30);
   await page.keyboard.press('n');
