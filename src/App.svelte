@@ -4,7 +4,12 @@
   import { adaTauri, dapatBackend } from './backend';
   import type { BackendPalsu } from './backend-palsu';
   import CekKemampuan from './cek/CekKemampuan.svelte';
+  import { muatBawaan } from './efek/bawaan';
+  import { muatEfekPengguna } from './efek/pasang';
+  import { PratinjauEfek } from './efek/pratinjau-efek';
   import { Pustaka } from './efek/pustaka';
+  import { siapkanFont } from './render/font';
+  import Galeri from './ui/Galeri.svelte';
   import { buatAlatEkspor } from './ekspor/alat-nyata';
   import { buatProyek, type Proyek } from './inti/model';
   import { dariTeksProyek } from './inti/simpan';
@@ -23,6 +28,12 @@
   const backend = dapatBackend();
   const diAplikasi = adaTauri();
   const pustaka = new Pustaka();
+  const bawaan = muatBawaan();
+  for (const d of bawaan.efek) pustaka.tambah(d, 'bawaan');
+  if (bawaan.galat.length) console.error('Efek bawaan rusak:', bawaan.galat);
+  let efekPenggunaDimuat = false;
+  let pratinjauEfek = $state.raw<PratinjauEfek | null>(null);
+  let bukaGaleri = $state(false);
 
   let layar: Layar = $state('awal');
   let editor = $state.raw<Editor | null>(null);
@@ -43,8 +54,25 @@
     sibuk = 'Menyiapkan editor…';
     try {
       const k = await muatKemampuan(backend, diAplikasi);
-      editor = new Editor(backend, pustaka, k, p, path);
+      let galatEfek: string[] = [];
+      if (!efekPenggunaDimuat) {
+        galatEfek = await muatEfekPengguna(backend, pustaka);
+        efekPenggunaDimuat = true;
+      }
+      if (!pratinjauEfek) {
+        try {
+          pratinjauEfek = new PratinjauEfek(pustaka);
+          await Promise.all([pratinjauEfek.siapkan(), siapkanFont()]);
+        } catch {
+          pratinjauEfek = null; // galeri tetap jalan tanpa gambar
+        }
+      }
+      const ed = new Editor(backend, pustaka, k, p, path);
+      const pe = pratinjauEfek;
+      if (pe) ed.ujiShader = (d) => pe.uji(d);
+      editor = ed;
       layar = 'editor';
+      if (galatEfek.length) ed.beritahu(`${galatEfek.length} efek saya rusak dan dilewati.`, true);
     } finally {
       sibuk = '';
     }
@@ -89,6 +117,10 @@
   function tombol(e: KeyboardEvent) {
     const ed = editor;
     if (!ed || layar !== 'editor' || bukaEkspor) return;
+    if (bukaGaleri && e.key === 'Escape') {
+      bukaGaleri = false;
+      return;
+    }
     const t = e.target as HTMLElement;
     const sedangMengetik = t instanceof HTMLTextAreaElement || t.isContentEditable
       || (t instanceof HTMLInputElement && !['checkbox', 'radio', 'range', 'button', 'color'].includes(t.type));
@@ -129,7 +161,12 @@
     void backend.onBerkasDijatuhkan((paths) => {
       const arrt = paths.find((p) => p.toLowerCase().endsWith('.arrt'));
       if (arrt && !editor) void buka(arrt);
-      else if (editor) void editor.impor(paths.filter((p) => !/\.(arrt|efek|cube)$/i.test(p)));
+      else if (editor) {
+        const efek = paths.filter((p) => /\.(efek|cube)$/i.test(p));
+        const media = paths.filter((p) => !/\.(arrt|efek|cube)$/i.test(p));
+        if (efek.length) void editor.pasang(efek);
+        if (media.length) void editor.impor(media);
+      }
     }).then((f) => (lepasJatuh = f));
   });
   onDestroy(() => lepasJatuh?.());
@@ -155,7 +192,7 @@
 
 {#if layar === 'editor' && editor}
   <div class="editor" class:menyeret={!!editor.seret}>
-    <Bilah bind:this={bilah} {editor} onEkspor={() => { editor?.pemutar?.jeda(); bukaEkspor = true; }} onTutup={() => tutup()} />
+    <Bilah bind:this={bilah} {editor} onGaleri={() => (bukaGaleri = !bukaGaleri)} onEkspor={() => { editor?.pemutar?.jeda(); bukaEkspor = true; }} onTutup={() => tutup()} />
     <div class="tengah">
       <Bahan {editor} />
       <div class="layar">
@@ -174,6 +211,9 @@
     </div>
     <Timeline {editor} />
   </div>
+  {#if bukaGaleri}
+    <Galeri {editor} pratinjau={pratinjauEfek} onTutup={() => (bukaGaleri = false)} />
+  {/if}
   {#if bukaEkspor}
     <Ekspor proyek={editor.proyek} {pustaka} {backend} buatAlat={() => buatAlatEkspor(backend, (p) => backend.urlDari(p))} onTutup={() => (bukaEkspor = false)} />
   {/if}

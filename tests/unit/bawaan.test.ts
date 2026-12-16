@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { muatBawaan } from '../../src/efek/bawaan';
+import { KELOMPOK } from '../../src/efek/format';
+
+describe('efek bawaan', () => {
+  const { efek, galat } = muatBawaan();
+
+  it('bawaan_valid_dan_unik', () => {
+    expect(galat).toEqual([]);
+    expect(efek.length).toBeGreaterThan(0);
+    expect(new Set(efek.map((e) => e.id)).size).toBe(efek.length);
+    expect(new Set(efek.map((e) => e.nama.toLowerCase())).size).toBe(efek.length);
+    for (const e of efek) expect(e.sinonim.length, e.id).toBeGreaterThanOrEqual(2);
+  });
+
+  it('resep_hanya_merujuk_efek_yang_ada', () => {
+    const ids = new Set(efek.map((e) => e.id));
+    for (const e of efek) for (const r of e.resep ?? []) expect(ids.has(r.efekId), `${e.id} → ${r.efekId}`).toBe(true);
+  });
+
+  it('berkas_di_folder_kelompoknya', () => {
+    for (const e of efek) expect(KELOMPOK).toContain(e.kelompok);
+  });
+});

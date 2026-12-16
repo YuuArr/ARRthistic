@@ -5,6 +5,8 @@ import type { Kemampuan } from '../cek/cek';
 import type { DefEfek } from '../efek/format';
 import type { Pustaka } from '../efek/pustaka';
 import type { Bahan, Baris, Proyek } from '../inti/model';
+import { validasiEfek } from '../efek/format';
+import { buatResep, pasangBerkas, type UjiShader } from '../efek/pasang';
 import { keTeksProyek } from '../inti/simpan';
 import {
   aturBalok, aturKlip, gabung, hapus, potongDi, Riwayat, tambahBahan, tambahEfek, tambahKlip, tambahTeks, tambahTransisi, type Perintah,
@@ -31,6 +33,10 @@ export class Editor {
   pemutar = $state.raw<Pemutar | undefined>(undefined);
   /** Gambar gelombang suara per bahan (path PNG di cache); tidak disimpan di proyek. */
   gelombang = $state.raw<Record<string, string>>({});
+  /** Naik tiap kali isi pustaka efek berubah (pasang, simpan resep, hapus). */
+  versiPustaka = $state(0);
+  /** Uji kompilasi shader (diisi App bila WebGL tersedia). */
+  ujiShader: UjiShader = () => null;
   /** Naik tiap kali proyek berubah lewat riwayat (untuk simpan otomatis & tombol urung). */
   versi = $state(0);
   tersimpanDiVersi = $state(0);
@@ -192,6 +198,52 @@ export class Editor {
     const pil = this.pilihan;
     if (!pil || pil.jenis === 'klip') return;
     this.lakukan(gabung('Ubah efek', pil.ids.map((id) => aturBalok(id, ubah))));
+  }
+
+  /** Pasang berkas .efek / .cube (dari dialog atau dijatuhkan dari Explorer). */
+  async pasang(paths: string[]) {
+    for (const path of paths) {
+      const h = await pasangBerkas(path, this.backend, this.pustaka, this.ujiShader);
+      if (h.ok) this.beritahu(`Efek "${h.def.nama}" dipasang. Ada di Galeri → Efek saya.`);
+      else this.beritahu(h.pesan, true);
+    }
+    this.versiPustaka++;
+  }
+
+  /** Simpan balok efek terpilih sebagai resep "Efek saya". */
+  async simpanResep(nama: string): Promise<boolean> {
+    const pil = this.pilihan;
+    if (pil?.jenis !== 'efek') return false;
+    const balok = this.proyek.efek.filter((e) => pil.ids.includes(e.id));
+    if (!balok.length) return false;
+    const def = buatResep(nama, balok, this.pustaka);
+    const isi = JSON.stringify(def, null, 2);
+    const h = validasiEfek(isi);
+    if (!h.ok) {
+      this.beritahu(h.pesan, true);
+      return false;
+    }
+    try {
+      await this.backend.simpanEfekPengguna(def.id, isi);
+    } catch (e) {
+      this.beritahu(`Gagal menyimpan efek: ${e instanceof Error ? e.message : String(e)}`, true);
+      return false;
+    }
+    this.pustaka.ganti(def, 'pengguna');
+    this.versiPustaka++;
+    this.beritahu(`"${def.nama}" disimpan di Galeri → Efek saya.`);
+    return true;
+  }
+
+  async hapusEfekSaya(id: string) {
+    if (this.pustaka.sumber(id) !== 'pengguna') return;
+    try {
+      await this.backend.hapusEfekPengguna(id);
+      this.pustaka.hapus(id);
+      this.versiPustaka++;
+    } catch (e) {
+      this.beritahu(`Gagal menghapus efek: ${e instanceof Error ? e.message : String(e)}`, true);
+    }
   }
 
   /** Simpan ke .arrt. Belum punya path (atau "simpan sebagai") → tanya lokasi. */

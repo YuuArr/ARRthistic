@@ -26,7 +26,7 @@ button {
 }
 button.utama { background: var(--aksen); border-color: var(--aksen); color: #fff; }
 button:disabled { opacity: 0.5; cursor: default; }
-input[type='text'], input[type='number'], textarea, select {
+input[type='text'], input[type='number'], input[type='search'], textarea, select {
   min-height: 28px;
   padding: 2px 8px;
   border: 1px solid var(--garis);

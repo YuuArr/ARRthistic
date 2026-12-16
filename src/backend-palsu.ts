@@ -64,6 +64,9 @@ export class BackendPalsu implements Backend {
     if (isi === undefined) throw new Error(`Berkas tidak ditemukan: ${path}`);
     return typeof isi === 'string' ? isi : new TextDecoder().decode(isi);
   }
+  bacaTeks(path: string): Promise<string> {
+    return this.bacaProyek(path);
+  }
   async simpanPemulihan(isi: string): Promise<void> {
     this.pemulihan = isi;
   }

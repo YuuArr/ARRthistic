@@ -23,6 +23,11 @@
   const teksBalok = $derived(pil?.jenis === 'teks' ? p.teks.find((x) => x.id === pil.ids[0]) : undefined);
   const aktif = $derived(balok && 'aktif' in balok ? balok.aktif : true);
 
+  let namaResep = $state<string | null>(null);
+  async function simpanResep() {
+    if (namaResep !== null && (await editor.simpanResep(namaResep))) namaResep = null;
+  }
+
   const nomor = (e: Event) => Number((e.currentTarget as HTMLInputElement).value);
   const PASKAN = Object.keys(LABEL_PASKAN) as Paskan[];
   const CAMPUR = Object.keys(LABEL_CAMPUR) as Campur[];
@@ -111,6 +116,22 @@
       {/if}
       <button onclick={() => editor.hapusPilihan()}>{T.hapus}</button>
     </div>
+    {#if pil.jenis === 'efek'}
+      <div class="resep">
+        {#if namaResep === null}
+          <button onclick={() => (namaResep = pil.ids.length > 1 ? 'Gaya saya' : (def?.nama ?? 'Efek saya'))}>💾 Simpan sebagai efek saya</button>
+        {:else}
+          <label class="kolom">
+            <span>Nama efek saya{pil.ids.length > 1 ? ` (gabungan ${pil.ids.length} efek)` : ''}</span>
+            <input type="text" maxlength="40" bind:value={namaResep} aria-label="Nama efek saya" />
+          </label>
+          <div class="aksi">
+            <button class="utama" onclick={simpanResep}>Simpan</button>
+            <button onclick={() => (namaResep = null)}>Kembali</button>
+          </div>
+        {/if}
+      </div>
+    {/if}
   {/if}
 </aside>
 
@@ -126,5 +147,6 @@
   .aktif { background: var(--aksen); border-color: var(--aksen); color: #fff; }
   .aksi { display: flex; gap: 6px; margin-top: 12px; }
   .angka { color: var(--teks); }
+  .resep { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--garis); }
   .redup { color: var(--redup); }
 </style>

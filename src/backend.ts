@@ -27,6 +27,8 @@ export interface Backend {
   batalFfmpeg(id: string): Promise<void>;
   simpanProyek(path: string, isi: string): Promise<void>;
   bacaProyek(path: string): Promise<string>;
+  /** Baca berkas teks apa pun (.efek, .cube). */
+  bacaTeks(path: string): Promise<string>;
   simpanPemulihan(isi: string): Promise<void>;
   bacaPemulihan(): Promise<string | null>;
   hapusPemulihan(): Promise<void>;
@@ -74,6 +76,7 @@ export const backendTauri: Backend = {
   batalFfmpeg: (id) => invoke('batal_ffmpeg', { id }),
   simpanProyek: (path, isi) => invoke('simpan_proyek', { path, isi }),
   bacaProyek: (path) => invoke<string>('baca_proyek', { path }),
+  bacaTeks: (path) => invoke<string>('baca_proyek', { path }),
   simpanPemulihan: (isi) => invoke('simpan_pemulihan', { isi }),
   bacaPemulihan: () => invoke<string | null>('baca_pemulihan'),
   hapusPemulihan: () => invoke('hapus_pemulihan'),
