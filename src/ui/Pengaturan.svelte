@@ -1,0 +1,130 @@
+<script lang="ts">
+  // Panel kanan: isi berubah sesuai yang dipilih (klip, balok efek, teks, transisi).
+  import type { Campur, Paskan } from '../inti/model';
+  import { keDetik, keFrame } from '../inti/waktu';
+  import type { Editor } from './editor.svelte';
+  import { namaBerkas } from './editor.svelte';
+  import KontrolParam from './KontrolParam.svelte';
+  import { LABEL_CAMPUR, LABEL_PASKAN, T } from './teks-ui';
+
+  let { editor }: { editor: Editor } = $props();
+
+  const p = $derived(editor.proyek);
+  const pil = $derived(editor.pilihan);
+  const klip = $derived(pil?.jenis === 'klip' ? p.klip.find((k) => k.id === pil.ids[0]) : undefined);
+  const bahan = $derived(klip ? p.bahan.find((b) => b.id === klip.bahanId) : undefined);
+  const balok = $derived(
+    pil?.jenis === 'efek' ? p.efek.find((x) => x.id === pil.ids[0])
+    : pil?.jenis === 'teks' ? p.teks.find((x) => x.id === pil.ids[0])
+    : pil?.jenis === 'transisi' ? p.transisi.find((x) => x.id === pil.ids[0])
+    : undefined,
+  );
+  const def = $derived(balok ? editor.pustaka.dapat(balok.efekId) : undefined);
+  const teksBalok = $derived(pil?.jenis === 'teks' ? p.teks.find((x) => x.id === pil.ids[0]) : undefined);
+  const aktif = $derived(balok && 'aktif' in balok ? balok.aktif : true);
+
+  const nomor = (e: Event) => Number((e.currentTarget as HTMLInputElement).value);
+  const PASKAN = Object.keys(LABEL_PASKAN) as Paskan[];
+  const CAMPUR = Object.keys(LABEL_CAMPUR) as Campur[];
+</script>
+
+<aside class="pengaturan" data-uji="pengaturan">
+  <h2>Pengaturan</h2>
+  {#if !pil}
+    <p class="redup">{T.pilihSesuatu}</p>
+  {:else if klip}
+    <p class="nama">{bahan ? namaBerkas(bahan.path) : 'Klip'}{pil.ids.length > 1 ? ` (+${pil.ids.length - 1} lainnya)` : ''}</p>
+    {#if bahan?.jenis !== 'foto'}
+      <label class="kolom">
+        <span>Kecepatan (×)</span>
+        <input type="number" min="0.25" max="4" step="0.25" value={klip.kecepatan}
+          onchange={(e) => { const v = nomor(e); if (v >= 0.25 && v <= 4) editor.aturKlipTerpilih({ kecepatan: v }); }} />
+      </label>
+    {/if}
+    {#if bahan?.jenis !== 'foto'}
+      <label class="kolom">
+        <span>Volume (%)</span>
+        <input type="range" min="0" max="200" step="5" value={Math.round(klip.volume * 100)}
+          onchange={(e) => editor.aturKlipTerpilih({ volume: nomor(e) / 100 })} />
+        <span class="angka">{Math.round(klip.volume * 100)} %</span>
+      </label>
+      <label class="centang">
+        <input type="checkbox" checked={klip.bisu} onchange={(e) => editor.aturKlipTerpilih({ bisu: (e.currentTarget as HTMLInputElement).checked })} />
+        Bisu
+      </label>
+    {/if}
+    <label class="kolom">
+      <span>Muncul perlahan (detik)</span>
+      <input type="number" min="0" max="5" step="0.1" value={keDetik(klip.fadeMasuk, p.fps)}
+        onchange={(e) => editor.aturKlipTerpilih({ fadeMasuk: Math.max(0, keFrame(nomor(e), p.fps)) })} />
+    </label>
+    <label class="kolom">
+      <span>Hilang perlahan (detik)</span>
+      <input type="number" min="0" max="5" step="0.1" value={keDetik(klip.fadeKeluar, p.fps)}
+        onchange={(e) => editor.aturKlipTerpilih({ fadeKeluar: Math.max(0, keFrame(nomor(e), p.fps)) })} />
+    </label>
+    {#if bahan?.jenis !== 'audio'}
+      <span class="sub">Ukuran di layar</span>
+      <div class="tombol">
+        {#each PASKAN as x (x)}
+          <button class:aktif={klip.paskan === x} onclick={() => editor.aturKlipTerpilih({ paskan: x })}>{LABEL_PASKAN[x]}</button>
+        {/each}
+      </div>
+      <span class="sub">Cara bercampur</span>
+      <div class="tombol">
+        {#each CAMPUR as x (x)}
+          <button class:aktif={klip.campur === x} onclick={() => editor.aturKlipTerpilih({ campur: x })}>{LABEL_CAMPUR[x]}</button>
+        {/each}
+      </div>
+      <label class="kolom">
+        <span>Opasitas (%)</span>
+        <input type="range" min="0" max="100" step="5" value={Math.round(klip.opasitas * 100)}
+          onchange={(e) => editor.aturKlipTerpilih({ opasitas: nomor(e) / 100 })} />
+      </label>
+    {/if}
+    <div class="aksi"><button onclick={() => editor.hapusPilihan()}>{T.hapus}</button></div>
+  {:else if balok}
+    <p class="nama">{def?.nama ?? `Efek tidak dikenal (${balok.efekId})`}</p>
+    {#if teksBalok}
+      <label class="kolom">
+        <span>Teks</span>
+        <textarea rows="3" value={teksBalok.isi} onchange={(e) => editor.aturBalokTerpilih({ isi: (e.currentTarget as HTMLTextAreaElement).value })}></textarea>
+      </label>
+      <label class="kolom">
+        <span>Teks kecil (boleh kosong)</span>
+        <input type="text" value={teksBalok.isiKecil} onchange={(e) => editor.aturBalokTerpilih({ isiKecil: (e.currentTarget as HTMLInputElement).value })} />
+      </label>
+    {/if}
+    {#if pil.jenis === 'transisi'}
+      <label class="kolom">
+        <span>Lama (detik)</span>
+        <input type="number" min="0.1" max="3" step="0.1" value={keDetik(balok.durasi, p.fps)}
+          onchange={(e) => editor.aturBalokTerpilih({ durasi: Math.max(1, keFrame(nomor(e), p.fps)) })} />
+      </label>
+    {/if}
+    {#each def?.parameter ?? [] as d (d.id)}
+      <KontrolParam def={d} nilai={balok.nilai[d.id]} onUbah={(v) => editor.aturBalokTerpilih({ nilai: { [d.id]: v } })} />
+    {/each}
+    <div class="aksi">
+      {#if pil.jenis !== 'transisi'}
+        <button onclick={() => editor.aturBalokTerpilih({ aktif: !aktif })}>{aktif ? 'Matikan' : 'Nyalakan'}</button>
+      {/if}
+      <button onclick={() => editor.hapusPilihan()}>{T.hapus}</button>
+    </div>
+  {/if}
+</aside>
+
+<style>
+  .pengaturan { padding: 10px 12px; overflow-y: auto; border-left: 1px solid var(--garis); background: var(--panel); }
+  h2 { font-size: 13px; margin: 0 0 10px; color: var(--redup); text-transform: uppercase; letter-spacing: 0.05em; }
+  .nama { font-weight: 600; margin: 0 0 10px; word-break: break-all; }
+  .kolom { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 12px; color: var(--redup); }
+  .kolom input[type='number'], .kolom input[type='text'], textarea { width: 100%; box-sizing: border-box; }
+  .centang { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
+  .sub { display: block; font-size: 12px; color: var(--redup); margin: 6px 0 4px; }
+  .tombol { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .aktif { background: var(--aksen); border-color: var(--aksen); color: #fff; }
+  .aksi { display: flex; gap: 6px; margin-top: 12px; }
+  .angka { color: var(--teks); }
+  .redup { color: var(--redup); }
+</style>

@@ -2,6 +2,7 @@
 import { convertFileSrc, invoke } from '@tauri-apps/api/core';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { listen } from '@tauri-apps/api/event';
+import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { BackendPalsu } from './backend-palsu';
 
 export interface HasilSidecar {
@@ -45,6 +46,8 @@ export interface Backend {
   daftarEfekPengguna(): Promise<string[]>;
   simpanEfekPengguna(id: string, isi: string): Promise<void>;
   hapusEfekPengguna(id: string): Promise<void>;
+  /** Berkas dari Windows Explorer dijatuhkan ke jendela. Mengembalikan fungsi pelepas. */
+  onBerkasDijatuhkan(cb: (paths: string[]) => void): Promise<() => void>;
 }
 
 const filterTauri = (f: FilterBerkas[]) => f.map((x) => ({ name: x.nama, extensions: x.ekstensi }));
@@ -88,6 +91,11 @@ export const backendTauri: Backend = {
   daftarEfekPengguna: () => invoke<string[]>('daftar_efek_pengguna'),
   simpanEfekPengguna: (id, isi) => invoke('simpan_efek_pengguna', { id, isi }),
   hapusEfekPengguna: (id) => invoke('hapus_efek_pengguna', { id }),
+  // Tauri menangkap seret-jatuh berkas dari OS (HTML5 drag-drop jadi mati; seret internal pakai pointer).
+  onBerkasDijatuhkan: (cb) =>
+    getCurrentWebview().onDragDropEvent((e) => {
+      if (e.payload.type === 'drop' && e.payload.paths.length) cb(e.payload.paths);
+    }),
 };
 
 export function adaTauri(): boolean {

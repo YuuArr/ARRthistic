@@ -67,6 +67,13 @@ export class Riwayat {
     return true;
   }
 
+  /** Ubahan di luar riwayat (mis. salinan kecil selesai dibuat): diterapkan ke semua langkah. */
+  perbaruiSemua(fn: (p: Proyek) => Proyek) {
+    this.lalu = this.lalu.map(fn);
+    this.nanti = this.nanti.map(fn);
+    this.ganti(fn(this._sekarang));
+  }
+
   private ganti(p: Proyek) {
     this._sekarang = p;
     this.berubah(p);
@@ -311,5 +318,11 @@ export const aturBaris = (baris: Baris, mati: boolean) =>
   perintah(mati ? 'Matikan baris' : 'Nyalakan baris', (p) => ({
     ...p, barisMati: mati ? [...new Set([...p.barisMati, baris])] : p.barisMati.filter((b) => b !== baris),
   }));
+
+/** Beberapa perintah sebagai satu langkah riwayat. */
+export const gabung = (nama: string, daftar: Perintah[]): Perintah => ({
+  nama,
+  jalankan: (p) => daftar.reduce((q, c) => c.jalankan(q), p),
+});
 
 export const aturMagnet = (aktif: boolean) => perintah('Magnet', (p) => ({ ...p, magnet: aktif }));

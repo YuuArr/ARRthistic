@@ -26,3 +26,14 @@ button {
 }
 button.utama { background: var(--aksen); border-color: var(--aksen); color: #fff; }
 button:disabled { opacity: 0.5; cursor: default; }
+input[type='text'], input[type='number'], textarea, select {
+  min-height: 28px;
+  padding: 2px 8px;
+  border: 1px solid var(--garis);
+  border-radius: 6px;
+  background: var(--latar);
+  color: var(--teks);
+  font: inherit;
+}
+input[type='range'] { accent-color: var(--aksen); }
+input[type='checkbox'] { accent-color: var(--aksen); width: 16px; height: 16px; }

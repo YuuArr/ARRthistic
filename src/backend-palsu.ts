@@ -24,6 +24,17 @@ export class BackendPalsu implements Backend {
   jawabanBuka: (string[] | null)[] = [];
   jawabanSimpan: (string | null)[] = [];
   ruang = 50 * 1024 ** 3;
+  private penjatuh: ((paths: string[]) => void)[] = [];
+  /** Tes: tiru berkas dijatuhkan dari Explorer. */
+  jatuhkan(paths: string[]) {
+    for (const cb of this.penjatuh) cb(paths);
+  }
+  async onBerkasDijatuhkan(cb: (paths: string[]) => void): Promise<() => void> {
+    this.penjatuh.push(cb);
+    return () => {
+      this.penjatuh = this.penjatuh.filter((x) => x !== cb);
+    };
+  }
   private terbuka = new Map<number, { path: string; potong: Uint8Array[] }>();
   private berikut = 0;
 

@@ -1,22 +1,260 @@
 <script lang="ts">
+  // Layar aplikasi: awal (proyek baru / buka / cek), formulir proyek baru, editor, cek kemampuan.
+  import { onDestroy, onMount } from 'svelte';
+  import { adaTauri, dapatBackend } from './backend';
+  import type { BackendPalsu } from './backend-palsu';
   import CekKemampuan from './cek/CekKemampuan.svelte';
+  import { Pustaka } from './efek/pustaka';
+  import { buatAlatEkspor } from './ekspor/alat-nyata';
+  import { buatProyek, type Proyek } from './inti/model';
+  import { dariTeksProyek } from './inti/simpan';
+  import Bahan from './ui/Bahan.svelte';
+  import Bilah from './ui/Bilah.svelte';
+  import { Editor, namaBerkas } from './ui/editor.svelte';
+  import Ekspor from './ui/Ekspor.svelte';
+  import { muatKemampuan } from './ui/kemampuan';
+  import Pengaturan from './ui/Pengaturan.svelte';
+  import Pratinjau from './ui/Pratinjau.svelte';
+  import { FILTER_PROYEK } from './ui/teks-ui';
+  import Timeline from './ui/Timeline.svelte';
+  import { pasangPintuUji } from './ui/uji';
 
-  let layar: 'awal' | 'cek' = $state('awal');
+  type Layar = 'awal' | 'baru' | 'editor' | 'cek';
+  const backend = dapatBackend();
+  const diAplikasi = adaTauri();
+  const pustaka = new Pustaka();
+
+  let layar: Layar = $state('awal');
+  let editor = $state.raw<Editor | null>(null);
+  let sibuk = $state('');
+  let galatAwal = $state('');
+  let bukaEkspor = $state(false);
+  let tanyaTutup = $state(false);
+  let bilah = $state<ReturnType<typeof Bilah>>();
+
+  // Formulir proyek baru.
+  let nama = $state('Video baru');
+  let rasio = $state<'9:16' | '16:9'>('9:16');
+  let fps = $state<24 | 25 | 30>(30);
+
+  if (!diAplikasi) pasangPintuUji(backend as BackendPalsu, () => editor);
+
+  async function mulaiEditor(p: Proyek, path: string | null) {
+    sibuk = 'Menyiapkan editor…';
+    try {
+      const k = await muatKemampuan(backend, diAplikasi);
+      editor = new Editor(backend, pustaka, k, p, path);
+      layar = 'editor';
+    } finally {
+      sibuk = '';
+    }
+  }
+
+  async function buka(path?: string) {
+    galatAwal = '';
+    const pilih = path ?? (await backend.dialogBuka({ judul: 'Buka proyek', filter: FILTER_PROYEK }))?.[0];
+    if (!pilih) return;
+    try {
+      const h = dariTeksProyek(await backend.bacaProyek(pilih), pilih);
+      if (!h.ok) {
+        galatAwal = h.pesan;
+        return;
+      }
+      const ada = await backend.adaBerkas(h.proyek.bahan.map((b) => b.path));
+      const p = { ...h.proyek, bahan: h.proyek.bahan.map((b, i) => ({ ...b, hilang: !ada[i] })) };
+      await mulaiEditor(p, pilih);
+      const hilang = p.bahan.filter((b) => b.hilang).length;
+      if (hilang) editor?.beritahu(`${hilang} file bahan tidak ditemukan (ditandai merah).`, true);
+    } catch (e) {
+      galatAwal = `Proyek tidak bisa dibuka: ${e instanceof Error ? e.message : String(e)}`;
+    }
+  }
+
+  function tutup(paksa = false) {
+    if (!paksa && editor?.adaPerubahan) {
+      tanyaTutup = true;
+      return;
+    }
+    editor?.pemutar?.jeda();
+    tanyaTutup = false;
+    editor = null;
+    layar = 'awal';
+  }
+
+  async function simpanLaluTutup() {
+    if (await editor?.simpan()) tutup(true);
+  }
+
+  // Pintasan keyboard. Saat mengetik di kotak teks, hanya Ctrl+S dan Ctrl+F yang aktif.
+  function tombol(e: KeyboardEvent) {
+    const ed = editor;
+    if (!ed || layar !== 'editor' || bukaEkspor) return;
+    const t = e.target as HTMLElement;
+    const sedangMengetik = t instanceof HTMLTextAreaElement || t.isContentEditable
+      || (t instanceof HTMLInputElement && !['checkbox', 'radio', 'range', 'button', 'color'].includes(t.type));
+    const ctrl = e.ctrlKey || e.metaKey;
+    const k = e.key.toLowerCase();
+    if (ctrl && k === 's') {
+      e.preventDefault();
+      void ed.simpan(e.shiftKey);
+      return;
+    }
+    if (ctrl && k === 'f') {
+      e.preventDefault();
+      bilah?.fokusKetik();
+      return;
+    }
+    if (sedangMengetik) return;
+    if (ctrl && k === 'z' && !e.shiftKey) ed.urungkan();
+    else if (ctrl && (k === 'y' || (k === 'z' && e.shiftKey))) ed.ulangi();
+    else if (ctrl) return;
+    else if (e.key === ' ') ed.mainJeda();
+    else if (k === 's') ed.potong();
+    else if (e.key === 'Delete' || e.key === 'Backspace') ed.hapusPilihan();
+    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !(t instanceof HTMLInputElement && t.type === 'range')) {
+      const langkah = (e.shiftKey ? ed.proyek.fps : 1) * (e.key === 'ArrowLeft' ? -1 : 1);
+      void ed.keFrame(ed.playhead + langkah);
+    } else return;
+    e.preventDefault();
+  }
+
+  // Seret bahan: label kecil mengikuti pointer.
+  function gerakPointer(e: PointerEvent) {
+    if (editor?.seret) editor.seret = { ...editor.seret, x: e.clientX, y: e.clientY };
+  }
+
+  // Berkas dari Explorer dijatuhkan ke jendela.
+  let lepasJatuh: (() => void) | null = null;
+  onMount(() => {
+    void backend.onBerkasDijatuhkan((paths) => {
+      const arrt = paths.find((p) => p.toLowerCase().endsWith('.arrt'));
+      if (arrt && !editor) void buka(arrt);
+      else if (editor) void editor.impor(paths.filter((p) => !/\.(arrt|efek|cube)$/i.test(p)));
+    }).then((f) => (lepasJatuh = f));
+  });
+  onDestroy(() => lepasJatuh?.());
+
+  // Pesan singkat hilang sendiri setelah 4 detik (galat 7 detik).
+  let pesanTampak = $state<{ teks: string; galat: boolean } | null>(null);
+  $effect(() => {
+    const m = editor?.pesan;
+    if (!m) return;
+    pesanTampak = m;
+    const t = setTimeout(() => (pesanTampak = null), m.galat ? 7000 : 4000);
+    return () => clearTimeout(t);
+  });
+
+  const namaSeret = $derived.by(() => {
+    const s = editor?.seret;
+    const b = s && editor?.proyek.bahan.find((x) => x.id === s.bahanId);
+    return b ? namaBerkas(b.path) : '';
+  });
 </script>
 
-<main>
-  {#if layar === 'awal'}
-    <h1>ARRthistic</h1>
-    <p class="redup">Editor video sederhana. Versi awal: alat cek kemampuan laptop.</p>
-    <button class="utama" onclick={() => (layar = 'cek')}>Cek kemampuan</button>
-  {:else}
-    <button onclick={() => (layar = 'awal')}>← Kembali</button>
-    <CekKemampuan />
+<svelte:window onkeydown={tombol} onpointermove={gerakPointer} />
+
+{#if layar === 'editor' && editor}
+  <div class="editor" class:menyeret={!!editor.seret}>
+    <Bilah bind:this={bilah} {editor} onEkspor={() => { editor?.pemutar?.jeda(); bukaEkspor = true; }} onTutup={() => tutup()} />
+    <div class="tengah">
+      <Bahan {editor} />
+      <div class="layar">
+        <Pratinjau
+          proyek={editor.proyek}
+          {pustaka}
+          urlDari={(p) => backend.urlDari(p)}
+          bind:pemutar={editor.pemutar}
+          onFrame={(f) => editor && (editor.playhead = f)}
+        />
+        <div class="kendali">
+          <button onclick={() => editor?.mainJeda()}>{editor.pemutar?.berjalan ? '⏸ Jeda (Spasi)' : '▶ Putar (Spasi)'}</button>
+        </div>
+      </div>
+      <Pengaturan {editor} />
+    </div>
+    <Timeline {editor} />
+  </div>
+  {#if bukaEkspor}
+    <Ekspor proyek={editor.proyek} {pustaka} {backend} buatAlat={() => buatAlatEkspor(backend, (p) => backend.urlDari(p))} onTutup={() => (bukaEkspor = false)} />
   {/if}
-</main>
+  {#if tanyaTutup}
+    <div class="lapis">
+      <div class="dialog" role="dialog" aria-label="Tutup proyek">
+        <p>Perubahan belum disimpan. Simpan dulu sebelum menutup?</p>
+        <div class="tombol">
+          <button class="utama" onclick={simpanLaluTutup}>Simpan lalu tutup</button>
+          <button onclick={() => tutup(true)}>Tutup tanpa menyimpan</button>
+          <button onclick={() => (tanyaTutup = false)}>Kembali</button>
+        </div>
+      </div>
+    </div>
+  {/if}
+  {#if editor.seret && namaSeret}
+    <div class="hantu" style:left="{editor.seret.x + 12}px" style:top="{editor.seret.y + 8}px">{namaSeret}</div>
+  {/if}
+  {#if pesanTampak}
+    <div class="pesan" class:galat={pesanTampak.galat} role="status" data-uji="pesan">{pesanTampak.teks}</div>
+  {/if}
+{:else}
+  <main>
+    {#if layar === 'awal'}
+      <h1>ARRthistic</h1>
+      <p class="redup">Editor video sederhana untuk Shorts dan YouTube.</p>
+      <div class="tombol">
+        <button class="utama" onclick={() => (layar = 'baru')}>Proyek baru</button>
+        <button onclick={() => buka()} disabled={!!sibuk}>Buka proyek</button>
+        <button onclick={() => (layar = 'cek')}>Cek kemampuan laptop</button>
+      </div>
+      {#if sibuk}<p class="redup">{sibuk}</p>{/if}
+      {#if galatAwal}<p class="galat">{galatAwal}</p>{/if}
+    {:else if layar === 'baru'}
+      <h1>Proyek baru</h1>
+      <label class="kolom">
+        <span>Nama proyek</span>
+        <input type="text" bind:value={nama} maxlength="80" />
+      </label>
+      <span class="sub">Bentuk video</span>
+      <div class="tombol">
+        <button class:aktif={rasio === '9:16'} onclick={() => (rasio = '9:16')}>9:16 — tegak (Shorts, Reels, TikTok)</button>
+        <button class:aktif={rasio === '16:9'} onclick={() => (rasio = '16:9')}>16:9 — mendatar (YouTube)</button>
+      </div>
+      <span class="sub">Gambar per detik</span>
+      <div class="tombol">
+        {#each [24, 25, 30] as const as f (f)}
+          <button class:aktif={fps === f} onclick={() => (fps = f)}>{f} fps</button>
+        {/each}
+      </div>
+      <p class="redup">Ukuran hasil: {rasio === '9:16' ? '1080 × 1920' : '1920 × 1080'}, {fps} fps.</p>
+      <div class="tombol">
+        <button class="utama" disabled={!!sibuk} onclick={() => mulaiEditor(buatProyek(nama.trim() || 'Video baru', rasio, fps), null)}>Buat proyek</button>
+        <button onclick={() => (layar = 'awal')}>Kembali</button>
+      </div>
+      {#if sibuk}<p class="redup">{sibuk}</p>{/if}
+    {:else}
+      <button onclick={() => (layar = 'awal')}>← Kembali</button>
+      <CekKemampuan />
+    {/if}
+  </main>
+{/if}
 
 <style>
   main { max-width: 720px; margin: 0 auto; padding: 32px 24px; }
   h1 { margin: 0 0 8px; font-size: 28px; }
-  .redup { color: var(--redup); margin: 0 0 24px; }
+  .redup { color: var(--redup); margin: 8px 0 16px; }
+  .galat { color: var(--galat); }
+  .tombol { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .kolom { display: flex; flex-direction: column; gap: 4px; margin: 16px 0; max-width: 360px; color: var(--redup); }
+  .kolom input { min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--garis); background: var(--panel); color: var(--teks); font: inherit; }
+  .sub { display: block; color: var(--redup); margin: 8px 0 6px; }
+  .aktif { background: var(--aksen); border-color: var(--aksen); color: #fff; }
+  .editor { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) minmax(220px, 34vh); height: 100vh; overflow: hidden; }
+  .editor.menyeret { cursor: grabbing; user-select: none; }
+  .tengah { display: grid; grid-template-columns: 220px minmax(0, 1fr) 280px; min-height: 0; }
+  .layar { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; background: #000; }
+  .kendali { display: flex; justify-content: center; padding: 6px; background: var(--latar); }
+  .hantu { position: fixed; z-index: 50; pointer-events: none; padding: 4px 8px; border-radius: 6px; background: var(--aksen); color: #fff; font-size: 12px; }
+  .pesan { position: fixed; z-index: 60; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 70vw; padding: 10px 16px; border-radius: 8px; background: #2c3e2f; border: 1px solid var(--ok); }
+  .pesan.galat { background: #3e2c2c; border-color: var(--galat); }
+  .lapis { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); }
+  .dialog { padding: 20px; border-radius: 10px; background: var(--panel); border: 1px solid var(--garis); max-width: 440px; }
 </style>
