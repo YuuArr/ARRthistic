@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [
+    {
+      "id": "pilih",
+      "label": "Warna yang dipertahankan",
+      "tipe": "warna",
+      "bawaan": "#d03030"
+    },
+    {
+      "id": "toleransi",
+      "label": "Jangkauan warna",
+      "tipe": "angka",
+      "min": 2,
+      "maks": 60,
+      "bawaan": 15,
+      "satuan": "%"
+    },
+    {
+      "id": "intensitas",
+      "label": "Kekuatan",
+      "tipe": "angka",
+      "min": 0,
+      "maks": 100,
+      "bawaan": 100,
+      "satuan": "%",
+      "animasi": true
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nfloat luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }\nuniform vec3 u_pilih; uniform float u_toleransi; uniform float u_intensitas;\nvec3 keHsv(vec3 c) {\n  vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);\n  vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));\n  vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));\n  float d = q.x - min(q.w, q.y);\n  return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-10)), d / (q.x + 1e-10), q.x);\n}\nvoid main() {\n  vec4 c = texture(u_sumber, v_uv);\n  vec3 a = keHsv(c.rgb); vec3 b = keHsv(u_pilih);\n  float jarak = min(abs(a.x - b.x), 1.0 - abs(a.x - b.x));\n  float jaga = (1.0 - smoothstep(u_toleransi / 200.0, u_toleransi / 200.0 + 0.05, jarak)) * smoothstep(0.1, 0.25, a.y);\n  float abu = mix(1.0, 1.0 - jaga, u_intensitas / 100.0);\n  warna = vec4(mix(c.rgb, vec3(luma(c.rgb)), abu * (u_intensitas / 100.0)), c.a);\n}",
+  "resep": null,
+  "teks": null,
+  "id": "sorot-warna",
+  "nama": "Sorot satu warna",
+  "kelompok": "warna",
+  "sinonim": [
+    "color pop",
+    "satu warna",
+    "selective color",
+    "warna pilihan"
+  ]
+}

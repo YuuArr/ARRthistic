@@ -116,3 +116,28 @@ test('golden_vignette_tengah_terang_tepi_gelap', async ({ page }) => {
   expect(px(r.keluar, L / 2, T / 2)[0]).toBeGreaterThanOrEqual(126);
   expect(px(r.keluar, 0, 0)[0]).toBeLessThan(80);
 });
+
+test('golden_intensitas_nol_identitas', async ({ page }) => {
+  test.setTimeout(240_000); // ±33 efek × 2 render di swiftshader
+  const ids = await page.evaluate(() => window.ARR.bawaan.efek.filter((e) => e.kelompok === 'warna' && e.parameter.some((p) => p.id === 'intensitas')).map((e) => e.id));
+  expect(ids.length).toBeGreaterThanOrEqual(25);
+  for (const id of ids) {
+    const r = await jalankan(page, { id, progres: 0, nilai: { intensitas: 0 } });
+    expect(selisihMaks(r.keluar, r.a), id).toBeLessThanOrEqual(2);
+    const penuh = await jalankan(page, { id, progres: 0, nilai: { intensitas: 100 } });
+    expect(selisihMaks(penuh.keluar, penuh.a), `${id} mengubah warna`).toBeGreaterThan(8);
+  }
+});
+
+test('golden_hitam_putih_rgb_sama', async ({ page }) => {
+  const r = await jalankan(page, { id: 'hitam-putih', progres: 0 });
+  for (let i = 0; i < r.keluar.length; i += 4) {
+    expect(Math.abs(r.keluar[i] - r.keluar[i + 1])).toBeLessThanOrEqual(1);
+    expect(Math.abs(r.keluar[i + 1] - r.keluar[i + 2])).toBeLessThanOrEqual(1);
+  }
+});
+
+test('golden_koreksi_netral_identitas', async ({ page }) => {
+  const r = await jalankan(page, { id: 'koreksi-warna', progres: 0 });
+  expect(selisihMaks(r.keluar, r.a)).toBeLessThanOrEqual(2);
+});

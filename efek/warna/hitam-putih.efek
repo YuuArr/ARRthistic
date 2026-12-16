@@ -10,10 +10,20 @@
       "min": 0,
       "maks": 100,
       "bawaan": 100,
+      "satuan": "%",
+      "animasi": true
+    },
+    {
+      "id": "kontras",
+      "label": "Kontras",
+      "tipe": "angka",
+      "min": -50,
+      "maks": 100,
+      "bawaan": 10,
       "satuan": "%"
     }
   ],
-  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nuniform float u_intensitas;\nvoid main() {\n  vec4 c = texture(u_sumber, v_uv);\n  float y = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));\n  warna = vec4(mix(c.rgb, vec3(y), u_intensitas / 100.0), c.a);\n}",
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nfloat luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }\nuniform float u_intensitas; uniform float u_kontras;\nvoid main() {\n  vec4 c = texture(u_sumber, v_uv);\n  float y = clamp((luma(c.rgb) - 0.5) * (1.0 + u_kontras / 100.0) + 0.5, 0.0, 1.0);\n  warna = vec4(mix(c.rgb, vec3(y), u_intensitas / 100.0), c.a);\n}",
   "resep": null,
   "teks": null,
   "id": "hitam-putih",

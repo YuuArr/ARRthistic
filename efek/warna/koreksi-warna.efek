@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [
+    {
+      "id": "eksposur",
+      "label": "Kecerahan",
+      "tipe": "angka",
+      "min": -2,
+      "maks": 2,
+      "bawaan": 0,
+      "langkah": 0.05,
+      "satuan": "stop"
+    },
+    {
+      "id": "kontras",
+      "label": "Kontras",
+      "tipe": "angka",
+      "min": -50,
+      "maks": 100,
+      "bawaan": 0,
+      "satuan": "%"
+    },
+    {
+      "id": "saturasi",
+      "label": "Saturasi",
+      "tipe": "angka",
+      "min": 0,
+      "maks": 200,
+      "bawaan": 100,
+      "satuan": "%"
+    },
+    {
+      "id": "suhu",
+      "label": "Suhu (dingin–hangat)",
+      "tipe": "angka",
+      "min": -100,
+      "maks": 100,
+      "bawaan": 0
+    },
+    {
+      "id": "tint",
+      "label": "Tint (hijau–magenta)",
+      "tipe": "angka",
+      "min": -100,
+      "maks": 100,
+      "bawaan": 0
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nfloat luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }\nuniform float u_eksposur; uniform float u_kontras; uniform float u_saturasi; uniform float u_suhu; uniform float u_tint;\nvoid main() {\n  vec4 c = texture(u_sumber, v_uv);\n  vec3 w = c.rgb * exp2(u_eksposur);\n  w = (w - 0.5) * (1.0 + u_kontras / 100.0) + 0.5;\n  w += vec3(0.08, 0.01, -0.08) * (u_suhu / 100.0) + vec3(0.03, -0.06, 0.03) * (u_tint / 100.0);\n  float y = luma(w);\n  w = y + (w - y) * (u_saturasi / 100.0);\n  warna = vec4(clamp(w, 0.0, 1.0), c.a);\n}",
+  "resep": null,
+  "teks": null,
+  "id": "koreksi-warna",
+  "nama": "Koreksi warna",
+  "kelompok": "warna",
+  "sinonim": [
+    "color correction",
+    "atur warna",
+    "kecerahan",
+    "saturasi",
+    "brightness"
+  ]
+}

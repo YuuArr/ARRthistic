@@ -28,4 +28,8 @@ describe('jumlah efek per kelompok', () => {
   const jumlah = (k: string) => efek.filter((e) => e.kelompok === k).length;
   it('kelompok_gerak_minimal', () => expect(jumlah('gerak')).toBeGreaterThanOrEqual(20));
   it('kelompok_fokus_minimal', () => expect(jumlah('fokus')).toBeGreaterThanOrEqual(10));
+  it('kelompok_warna_minimal', () => expect(jumlah('warna')).toBeGreaterThanOrEqual(30));
+  it('lut_bawaan_ringkas', () => {
+    for (const e of efek.filter((x) => x.lut)) expect(e.lut!.length, e.id).toBeLessThan(150_000);
+  });
 });
