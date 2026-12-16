@@ -20,12 +20,24 @@ export class BackendPalsu implements Backend {
   ffmpeg: (id: string, args: string[], durasi: number, onProgres?: (persen: number) => void) => Promise<void> =
     async (_id, _args, _durasi, onProgres) => onProgres?.(100);
   readonly dibatalkan: string[] = [];
+  /** Jawaban dialog berikutnya (diisi tes). Kosong → dibatalkan (null). */
+  jawabanBuka: (string[] | null)[] = [];
+  jawabanSimpan: (string | null)[] = [];
   ruang = 50 * 1024 ** 3;
   private terbuka = new Map<number, { path: string; potong: Uint8Array[] }>();
   private berikut = 0;
 
   jalankanSidecar(nama: 'ffmpeg' | 'ffprobe', args: string[]): Promise<HasilSidecar> {
     return this.sidecar(nama, args);
+  }
+  urlDari(path: string): string {
+    return path;
+  }
+  async dialogBuka(_o: { judul: string }): Promise<string[] | null> {
+    return this.jawabanBuka.shift() ?? null;
+  }
+  async dialogSimpan(_o: { judul: string }): Promise<string | null> {
+    return this.jawabanSimpan.shift() ?? null;
   }
   jalankanFfmpeg(id: string, args: string[], durasi: number, onProgres?: (persen: number) => void): Promise<void> {
     return this.ffmpeg(id, args, durasi, onProgres);
@@ -91,6 +103,10 @@ export class BackendPalsu implements Backend {
   }
   async tulisBatal(id: number): Promise<void> {
     this.berkas.delete(this.ambil(id, true).path);
+  }
+  async hapusSementara(path: string): Promise<void> {
+    if (!path.includes('.arrtmp.')) throw new Error('Hanya berkas sementara yang boleh dihapus.');
+    this.berkas.delete(path);
   }
   async daftarEfekPengguna(): Promise<string[]> {
     return [...this.efek.keys()].sort().map((k) => this.efek.get(k) as string);

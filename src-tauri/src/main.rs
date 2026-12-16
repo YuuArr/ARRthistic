@@ -27,6 +27,7 @@ fn simpan_laporan(app: AppHandle, isi: String) -> Result<String, String> {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
+        .plugin(tauri_plugin_dialog::init())
         .manage(berkas::PenulisBerkas::default())
         .manage(pelari::PelariFfmpeg::default())
         .invoke_handler(tauri::generate_handler![
@@ -42,6 +43,7 @@ fn main() {
             perintah::bersihkan_cache,
             perintah::ruang_kosong,
             perintah::ada_berkas,
+            perintah::hapus_sementara,
             perintah::tulis_mulai,
             perintah::tulis_tambah,
             perintah::tulis_selesai,

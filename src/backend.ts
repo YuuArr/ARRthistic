@@ -1,5 +1,6 @@
 // Jembatan ke backend Rust (Tauri). Di luar Tauri (tes, browser biasa) dipakai backend palsu di memori.
-import { invoke } from '@tauri-apps/api/core';
+import { convertFileSrc, invoke } from '@tauri-apps/api/core';
+import { open, save } from '@tauri-apps/plugin-dialog';
 import { listen } from '@tauri-apps/api/event';
 import { BackendPalsu } from './backend-palsu';
 
@@ -9,7 +10,16 @@ export interface HasilSidecar {
   stderr: string;
 }
 
+export interface FilterBerkas {
+  nama: string;
+  ekstensi: string[]; // tanpa titik, mis. ['mp4']
+}
+
 export interface Backend {
+  /** URL yang bisa dimuat <video>/<img>/fetch untuk berkas lokal. */
+  urlDari(path: string): string;
+  dialogBuka(o: { judul: string; filter: FilterBerkas[]; banyak?: boolean }): Promise<string[] | null>;
+  dialogSimpan(o: { judul: string; namaBawaan: string; filter: FilterBerkas[] }): Promise<string | null>;
   jalankanSidecar(nama: 'ffmpeg' | 'ffprobe', args: string[]): Promise<HasilSidecar>;
   /** Proses FFmpeg panjang dengan progres (0–100). Gagal/dibatalkan → Promise ditolak. */
   jalankanFfmpeg(id: string, args: string[], durasi: number, onProgres?: (persen: number) => void): Promise<void>;
@@ -30,12 +40,23 @@ export interface Backend {
   tulisSelesai(id: number): Promise<void>;
   /** Menutup dan menghapus berkas setengah jadi. */
   tulisBatal(id: number): Promise<void>;
+  /** Hapus berkas sementara ekspor (hanya nama berisi ".arrtmp."). Tidak ada = sukses. */
+  hapusSementara(path: string): Promise<void>;
   daftarEfekPengguna(): Promise<string[]>;
   simpanEfekPengguna(id: string, isi: string): Promise<void>;
   hapusEfekPengguna(id: string): Promise<void>;
 }
 
+const filterTauri = (f: FilterBerkas[]) => f.map((x) => ({ name: x.nama, extensions: x.ekstensi }));
+
 export const backendTauri: Backend = {
+  urlDari: (path) => convertFileSrc(path),
+  async dialogBuka(o) {
+    const hasil = await open({ title: o.judul, filters: filterTauri(o.filter), multiple: o.banyak ?? false, directory: false });
+    if (hasil === null) return null;
+    return Array.isArray(hasil) ? hasil : [hasil];
+  },
+  dialogSimpan: (o) => save({ title: o.judul, defaultPath: o.namaBawaan, filters: filterTauri(o.filter) }),
   jalankanSidecar: (nama, args) => invoke<HasilSidecar>('jalankan_sidecar', { nama, args }),
   async jalankanFfmpeg(id, args, durasi, onProgres) {
     const lepas = await listen<{ id: string; persen: number }>('ffmpeg://progres', (e) => {
@@ -63,6 +84,7 @@ export const backendTauri: Backend = {
   tulisTambah: (id, data) => invoke('tulis_tambah', data, { headers: { 'x-id': String(id) } }),
   tulisSelesai: (id) => invoke('tulis_selesai', { id }),
   tulisBatal: (id) => invoke('tulis_batal', { id }),
+  hapusSementara: (path) => invoke('hapus_sementara', { path }),
   daftarEfekPengguna: () => invoke<string[]>('daftar_efek_pengguna'),
   simpanEfekPengguna: (id, isi) => invoke('simpan_efek_pengguna', { id, isi }),
   hapusEfekPengguna: (id) => invoke('hapus_efek_pengguna', { id }),

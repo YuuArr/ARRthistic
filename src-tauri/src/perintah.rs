@@ -75,6 +75,11 @@ pub fn ada_berkas(paths: Vec<String>) -> Vec<bool> {
 }
 
 #[tauri::command]
+pub fn hapus_sementara(path: String) -> Result<(), String> {
+    berkas::hapus_sementara(Path::new(&path))
+}
+
+#[tauri::command]
 pub fn tulis_mulai(penulis: State<'_, PenulisBerkas>, path: String) -> Result<u32, String> {
     penulis.mulai(Path::new(&path))
 }

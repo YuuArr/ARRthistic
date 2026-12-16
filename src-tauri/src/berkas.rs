@@ -18,6 +18,19 @@ pub fn ruang_kosong(path: &Path) -> Result<u64, String> {
     fs4::available_space(cek).map_err(|e| format!("Gagal membaca ruang disk: {e}"))
 }
 
+// Hanya berkas sementara ekspor (nama berisi ".arrtmp.") yang boleh dihapus dari antarmuka.
+pub fn hapus_sementara(path: &Path) -> Result<(), String> {
+    let nama = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+    if !nama.contains(".arrtmp.") {
+        return Err(format!("Hanya berkas sementara yang boleh dihapus: {}", path.display()));
+    }
+    match fs::remove_file(path) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(format!("Gagal menghapus berkas sementara: {e}")),
+    }
+}
+
 #[derive(Default)]
 pub struct PenulisBerkas {
     terbuka: Mutex<HashMap<u32, (PathBuf, File)>>,
@@ -90,6 +103,22 @@ mod tes {
         w.batal(a).unwrap();
         assert!(!p.exists());
         w.selesai(b).unwrap();
+    }
+
+    #[test]
+    fn hapus_sementara_hanya_arrtmp() {
+        let d = tempfile::tempdir().unwrap();
+        let tmp = d.path().join("v.mp4.arrtmp.video.mp4");
+        let asli = d.path().join("v.mp4");
+        std::fs::write(&tmp, "x").unwrap();
+        std::fs::write(&asli, "x").unwrap();
+        hapus_sementara(&tmp).unwrap();
+        assert!(!tmp.exists());
+        hapus_sementara(&tmp).unwrap();
+        assert!(hapus_sementara(&asli).unwrap_err().contains("sementara"));
+        assert!(asli.exists());
+        // Folder bernama .arrtmp. tidak membuat berkas di dalamnya boleh dihapus.
+        assert!(hapus_sementara(&d.path().join("a.arrtmp.x").join("asli.mp4")).is_err());
     }
 
     #[test]
