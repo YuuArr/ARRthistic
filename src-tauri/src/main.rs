@@ -39,6 +39,7 @@ fn main() {
             perintah::baca_pemulihan,
             perintah::hapus_pemulihan,
             perintah::folder_cache,
+            perintah::folder_beku,
             perintah::ukuran_cache,
             perintah::bersihkan_cache,
             perintah::ruang_kosong,

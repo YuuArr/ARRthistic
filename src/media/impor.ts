@@ -44,6 +44,16 @@ export class AntreanImpor {
     return hasil;
   }
 
+  /** Buat ulang format kerja/salinan kecil untuk bahan video (mis. cache dibersihkan). */
+  siapkanUlang(b: Bahan) {
+    if (b.jenis === 'video') this.antrekan({ ...b, pathKerja: null, pathProxy: null });
+  }
+
+  /** Baca jenis & info berkas tanpa mengantre apa pun (untuk mengganti berkas hilang). */
+  periksa(path: string) {
+    return this.probe(path);
+  }
+
   /** Selesai saat semua normalisasi/proxy yang sudah diantrekan beres. */
   selesai(): Promise<void> {
     return this.rantai;

@@ -54,6 +54,18 @@ pub fn folder_cache(app: AppHandle) -> Result<String, String> {
     Ok(f.display().to_string())
 }
 
+// %LOCALAPPDATA%\ARRthistic\beku — gambar "bekukan frame". Terpisah dari cache agar tidak ikut dibersihkan.
+#[tauri::command]
+pub fn folder_beku(app: AppHandle) -> Result<String, String> {
+    let f = app
+        .path()
+        .local_data_dir()
+        .map(|p| p.join(NAMA_APP).join("beku"))
+        .map_err(|e| format!("Folder data tidak ditemukan: {e}"))?;
+    std::fs::create_dir_all(&f).map_err(|e| format!("Gagal membuat folder bekukan frame: {e}"))?;
+    Ok(f.display().to_string())
+}
+
 #[tauri::command]
 pub fn ukuran_cache(app: AppHandle) -> Result<u64, String> {
     Ok(cache::ukuran(&folder_proxy(&app)?))

@@ -87,7 +87,12 @@
           onchange={(e) => editor.aturKlipTerpilih({ opasitas: nomor(e) / 100 })} />
       </label>
     {/if}
-    <div class="aksi"><button onclick={() => editor.hapusPilihan()}>{T.hapus}</button></div>
+    <div class="aksi">
+      {#if bahan?.jenis === 'video' && pil.ids.length === 1}
+        <button onclick={() => editor.bekukanFrameDiSini()} title="Sisipkan gambar diam 3 detik dari frame di playhead">❄ Bekukan frame di sini</button>
+      {/if}
+      <button onclick={() => editor.hapusPilihan()}>{T.hapus}</button>
+    </div>
   {:else if balok}
     <p class="nama">{def?.nama ?? `Efek tidak dikenal (${balok.efekId})`}</p>
     {#if teksBalok}
@@ -145,7 +150,7 @@
   .sub { display: block; font-size: 12px; color: var(--redup); margin: 6px 0 4px; }
   .tombol { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
   .aktif { background: var(--aksen); border-color: var(--aksen); color: #fff; }
-  .aksi { display: flex; gap: 6px; margin-top: 12px; }
+  .aksi { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
   .angka { color: var(--teks); }
   .resep { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--garis); }
   .redup { color: var(--redup); }

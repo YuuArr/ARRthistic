@@ -12,7 +12,7 @@
   import Galeri from './ui/Galeri.svelte';
   import { buatAlatEkspor } from './ekspor/alat-nyata';
   import { buatProyek, type Proyek } from './inti/model';
-  import { dariTeksProyek } from './inti/simpan';
+  import { dariTeksProyek, PenyimpanOtomatis, tandaiHilang, tawaranPemulihan } from './inti/simpan';
   import Bahan from './ui/Bahan.svelte';
   import Bilah from './ui/Bilah.svelte';
   import { Editor, namaBerkas } from './ui/editor.svelte';
@@ -22,7 +22,7 @@
   import Pratinjau from './ui/Pratinjau.svelte';
   import { FILTER_PROYEK } from './ui/teks-ui';
   import Timeline from './ui/Timeline.svelte';
-  import { pasangPintuUji } from './ui/uji';
+  import { pasangPintuUji, terapkanAwalUji } from './ui/uji';
 
   type Layar = 'awal' | 'baru' | 'editor' | 'cek';
   const backend = dapatBackend();
@@ -48,7 +48,56 @@
   let rasio = $state<'9:16' | '16:9'>('9:16');
   let fps = $state<24 | 25 | 30>(30);
 
-  if (!diAplikasi) pasangPintuUji(backend as BackendPalsu, () => editor);
+  if (!diAplikasi) {
+    terapkanAwalUji(backend as BackendPalsu);
+    pasangPintuUji(backend as BackendPalsu, () => editor);
+  }
+
+  // Simpan otomatis 2 detik setelah perubahan terakhir (berkas proyek bila ada + salinan pemulihan).
+  const penyimpan = new PenyimpanOtomatis(backend);
+  penyimpan.onTersimpan = (versi) => {
+    if (editor && versi >= 0) editor.tersimpanDiVersi = Math.max(editor.tersimpanDiVersi, versi);
+  };
+  penyimpan.onGagal = (pesan) => editor?.beritahu(pesan, true);
+  $effect(() => {
+    const ed = editor;
+    if (!ed || ed.versi === ed.tersimpanDiVersi) return;
+    penyimpan.ubah(ed.proyek, ed.pathProyek, ed.pathProyek ? ed.versi : -1);
+  });
+
+  let pemulihan = $state.raw<{ proyek: Proyek; path: string | null } | null>(null);
+  let ukuranCache = $state<number | null>(null);
+  const mb = (byte: number) => `${(byte / 1e6).toFixed(byte < 1e7 ? 1 : 0).replace('.', ',')} MB`;
+
+  async function pulihkan() {
+    const t = pemulihan;
+    if (!t) return;
+    pemulihan = null;
+    const ada = await backend.adaBerkas(t.proyek.bahan.map((b) => b.path));
+    await mulaiEditor(tandaiHilang(t.proyek, ada), t.path);
+    if (editor) {
+      editor.tersimpanDiVersi = -1; // belum tersimpan sampai pengguna menyimpan
+      editor.beritahu('Pekerjaan dipulihkan. Simpan (Ctrl+S) agar aman.');
+      void editor.siapkanSetelahBuka();
+    }
+  }
+
+  async function buangPemulihan() {
+    pemulihan = null;
+    await backend.hapusPemulihan();
+  }
+
+  async function bersihkanCache() {
+    try {
+      const dihapus = await backend.bersihkanCache();
+      galatAwal = '';
+      infoAwal = `${mb(dihapus)} salinan kecil dihapus. Akan dibuat lagi saat proyek dibuka.`;
+      ukuranCache = await backend.ukuranCache();
+    } catch (e) {
+      galatAwal = `Gagal membersihkan: ${e instanceof Error ? e.message : String(e)}`;
+    }
+  }
+  let infoAwal = $state('');
 
   async function mulaiEditor(p: Proyek, path: string | null) {
     sibuk = 'Menyiapkan editor…';
@@ -89,21 +138,25 @@
         return;
       }
       const ada = await backend.adaBerkas(h.proyek.bahan.map((b) => b.path));
-      const p = { ...h.proyek, bahan: h.proyek.bahan.map((b, i) => ({ ...b, hilang: !ada[i] })) };
+      const p = tandaiHilang(h.proyek, ada);
       await mulaiEditor(p, pilih);
       const hilang = p.bahan.filter((b) => b.hilang).length;
-      if (hilang) editor?.beritahu(`${hilang} file bahan tidak ditemukan (ditandai merah).`, true);
+      if (hilang) editor?.beritahu(`${hilang} file bahan tidak ditemukan (ditandai merah). Klik "Cari file" untuk menggantinya.`, true);
+      void editor?.siapkanSetelahBuka();
     } catch (e) {
       galatAwal = `Proyek tidak bisa dibuka: ${e instanceof Error ? e.message : String(e)}`;
     }
   }
 
-  function tutup(paksa = false) {
+  async function tutup(paksa = false) {
     if (!paksa && editor?.adaPerubahan) {
       tanyaTutup = true;
       return;
     }
     editor?.pemutar?.jeda();
+    if (editor?.pathProyek && !editor.adaPerubahan) await penyimpan.segera();
+    penyimpan.batal();
+    await backend.hapusPemulihan();
     tanyaTutup = false;
     editor = null;
     layar = 'awal';
@@ -158,6 +211,8 @@
   // Berkas dari Explorer dijatuhkan ke jendela.
   let lepasJatuh: (() => void) | null = null;
   onMount(() => {
+    void tawaranPemulihan(backend).then((t) => (pemulihan = t)).catch(() => {});
+    void backend.ukuranCache().then((u) => (ukuranCache = u)).catch(() => {});
     void backend.onBerkasDijatuhkan((paths) => {
       const arrt = paths.find((p) => p.toLowerCase().endsWith('.arrt'));
       if (arrt && !editor) void buka(arrt);
@@ -245,8 +300,24 @@
         <button onclick={() => buka()} disabled={!!sibuk}>Buka proyek</button>
         <button onclick={() => (layar = 'cek')}>Cek kemampuan laptop</button>
       </div>
+      {#if pemulihan}
+        <div class="pulih" data-uji="pemulihan">
+          <p>Pekerjaan terakhir belum tersimpan: <b>{pemulihan.proyek.nama}</b>. Pulihkan?</p>
+          <div class="tombol">
+            <button class="utama" onclick={pulihkan}>Pulihkan</button>
+            <button onclick={buangPemulihan}>Buang</button>
+          </div>
+        </div>
+      {/if}
       {#if sibuk}<p class="redup">{sibuk}</p>{/if}
       {#if galatAwal}<p class="galat">{galatAwal}</p>{/if}
+      {#if infoAwal}<p class="redup">{infoAwal}</p>{/if}
+      {#if ukuranCache}
+        <p class="redup">
+          Salinan kecil video (untuk pratinjau lancar) memakai {mb(ukuranCache)}.
+          <button onclick={bersihkanCache}>Bersihkan salinan kecil</button>
+        </p>
+      {/if}
     {:else if layar === 'baru'}
       <h1>Proyek baru</h1>
       <label class="kolom">
@@ -296,5 +367,6 @@
   .pesan { position: fixed; z-index: 60; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 70vw; padding: 10px 16px; border-radius: 8px; background: #2c3e2f; border: 1px solid var(--ok); }
   .pesan.galat { background: #3e2c2c; border-color: var(--galat); }
   .lapis { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); }
+  .pulih { padding: 12px 16px; margin: 16px 0; border: 1px solid var(--aksen); border-radius: 8px; background: var(--panel); }
   .dialog { padding: 20px; border-radius: 10px; background: var(--panel); border: 1px solid var(--garis); max-width: 440px; }
 </style>

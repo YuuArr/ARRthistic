@@ -7,12 +7,13 @@ import type { Pustaka } from '../efek/pustaka';
 import type { Bahan, Baris, Proyek } from '../inti/model';
 import { validasiEfek } from '../efek/format';
 import { buatResep, pasangBerkas, type UjiShader } from '../efek/pasang';
-import { keTeksProyek } from '../inti/simpan';
+import { cekPengganti, keTeksProyek } from '../inti/simpan';
 import {
-  aturBalok, aturKlip, gabung, hapus, potongDi, Riwayat, tambahBahan, tambahEfek, tambahKlip, tambahTeks, tambahTransisi, type Perintah,
+  aturBalok, aturKlip, bekukanFrame, gabung, hapus, potongDi, Riwayat, tambahBahan, tambahEfek, tambahKlip, tambahTeks, tambahTransisi, type Perintah,
 } from '../inti/perintah';
 import { akhirItem, akhirProyek, klipBaris } from '../inti/timeline';
-import { argsGelombang } from '../media/ffmpeg-args';
+import { argsFrameFoto, argsGelombang } from '../media/ffmpeg-args';
+import { detikSumber } from '../inti/waktu';
 import { AntreanImpor } from '../media/impor';
 import type { Pemutar } from '../render/pemutar';
 import { barisTransisi, barisUntukBahan, sasaranEfek, type Pilihan } from './aturan';
@@ -208,6 +209,83 @@ export class Editor {
       else this.beritahu(h.pesan, true);
     }
     this.versiPustaka++;
+  }
+
+  /** Setelah proyek dibuka: buat ulang format kerja/salinan kecil yang hilang (cache dibersihkan) dan gelombang suara. */
+  async siapkanSetelahBuka() {
+    const video = this.proyek.bahan.filter((b) => b.jenis === 'video' && !b.hilang);
+    const cache = video.flatMap((b) => [b.pathKerja, b.pathProxy]).filter((x): x is string => !!x);
+    const ada = new Map<string, boolean>();
+    if (cache.length) (await this.backend.adaBerkas(cache)).forEach((x, i) => ada.set(cache[i], x));
+    for (const b of video) {
+      const rusak = (b.pathKerja && !ada.get(b.pathKerja)) || !b.pathProxy || !ada.get(b.pathProxy);
+      if (!rusak) {
+        this.aturStatus(b.id, { tahap: 'siap', persen: 100 });
+        continue;
+      }
+      this.riwayat.perbaruiSemua((p) => ({ ...p, bahan: p.bahan.map((x) => (x.id === b.id ? { ...x, pathKerja: null, pathProxy: null } : x)) }));
+      this.aturStatus(b.id, { tahap: 'menyiapkan', persen: 0 });
+      this.antrean.siapkanUlang(b);
+    }
+    for (const b of this.proyek.bahan) if (!b.hilang) void this.buatGelombang(b);
+  }
+
+  /** Ganti berkas bahan yang hilang dengan berkas lain (durasi harus cukup). */
+  async cariFile(bahanId: string) {
+    const lama = this.proyek.bahan.find((b) => b.id === bahanId);
+    if (!lama) return;
+    const pilih = (await this.backend.dialogBuka({ judul: `Cari pengganti ${namaBerkas(lama.path)}`, filter: FILTER_MEDIA }))?.[0];
+    if (!pilih) return;
+    try {
+      const { jenis, info } = await this.antrean.periksa(pilih);
+      const salah = jenis !== lama.jenis
+        ? `File pengganti harus ${lama.jenis === 'foto' ? 'foto' : lama.jenis === 'audio' ? 'suara' : 'video'}, sama seperti aslinya.`
+        : cekPengganti(this.proyek, bahanId, info);
+      if (salah) {
+        this.beritahu(salah, true);
+        return;
+      }
+      const baru: Bahan = { ...lama, path: pilih, info, pathKerja: null, pathProxy: null, hilang: false };
+      this.riwayat.perbaruiSemua((p) => ({ ...p, bahan: p.bahan.map((x) => (x.id === bahanId ? baru : x)) }));
+      this.gelombang = Object.fromEntries(Object.entries(this.gelombang).filter(([k]) => k !== bahanId));
+      if (baru.jenis === 'video') {
+        this.aturStatus(baru.id, { tahap: 'menyiapkan', persen: 0 });
+        this.antrean.siapkanUlang(baru);
+      }
+      void this.buatGelombang(baru);
+      this.beritahu(`${namaBerkas(lama.path)} diganti dengan ${namaBerkas(pilih)}.`);
+    } catch (e) {
+      this.beritahu(e instanceof Error ? e.message : String(e), true);
+    }
+  }
+
+  /** Bekukan frame di playhead: gambar diam 3 detik disisipkan di klip video terpilih. */
+  async bekukanFrameDiSini() {
+    const pil = this.pilihan;
+    const k = pil?.jenis === 'klip' && pil.ids.length === 1 ? this.proyek.klip.find((x) => x.id === pil.ids[0]) : undefined;
+    const b = k && this.proyek.bahan.find((x) => x.id === k.bahanId);
+    if (!k || b?.jenis !== 'video') {
+      this.beritahu('Pilih satu klip video dulu.', true);
+      return;
+    }
+    if (this.playhead <= k.mulai || this.playhead >= akhirItem(k)) {
+      this.beritahu('Letakkan playhead di dalam klip yang dipilih.', true);
+      return;
+    }
+    const id = crypto.randomUUID();
+    const keluar = `${await this.backend.folderBeku()}/${id}.png`;
+    const h = await this.backend.jalankanSidecar('ffmpeg', argsFrameFoto(b.pathKerja ?? b.path, detikSumber(k, this.playhead, this.proyek.fps), keluar));
+    if (h.kode !== 0) {
+      this.beritahu('Gagal mengambil gambar dari video.', true);
+      return;
+    }
+    // FFmpeg sudah memutar gambar sesuai rotasi video, jadi foto selalu tegak.
+    const tegak = b.info.rotasi === 90 || b.info.rotasi === 270;
+    const foto: Bahan = {
+      id, path: keluar, jenis: 'foto', pathKerja: null, pathProxy: null,
+      info: { durasi: 0, lebar: tegak ? b.info.tinggi : b.info.lebar, tinggi: tegak ? b.info.lebar : b.info.tinggi, fps: 0, rotasi: 0, codecVideo: 'png', codecAudio: null, adaAudio: false },
+    };
+    if (this.lakukan(bekukanFrame(k.id, this.playhead, foto))) this.aturStatus(id, { tahap: 'siap', persen: 100 });
   }
 
   /** Simpan balok efek terpilih sebagai resep "Efek saya". */

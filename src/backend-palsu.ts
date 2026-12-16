@@ -79,6 +79,9 @@ export class BackendPalsu implements Backend {
   async folderCache(): Promise<string> {
     return FOLDER_CACHE;
   }
+  async folderBeku(): Promise<string> {
+    return 'palsu:/beku';
+  }
   async ukuranCache(): Promise<number> {
     let total = 0;
     for (const [p, isi] of this.berkas) if (p.startsWith(FOLDER_CACHE + '/')) total += isi.length;

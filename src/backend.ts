@@ -33,6 +33,8 @@ export interface Backend {
   bacaPemulihan(): Promise<string | null>;
   hapusPemulihan(): Promise<void>;
   folderCache(): Promise<string>;
+  /** Folder gambar "bekukan frame" (tidak ikut dibersihkan bersama cache). */
+  folderBeku(): Promise<string>;
   ukuranCache(): Promise<number>;
   /** Mengembalikan jumlah byte yang dihapus. */
   bersihkanCache(): Promise<number>;
@@ -81,6 +83,7 @@ export const backendTauri: Backend = {
   bacaPemulihan: () => invoke<string | null>('baca_pemulihan'),
   hapusPemulihan: () => invoke('hapus_pemulihan'),
   folderCache: () => invoke<string>('folder_cache'),
+  folderBeku: () => invoke<string>('folder_beku'),
   ukuranCache: () => invoke<number>('ukuran_cache'),
   bersihkanCache: () => invoke<number>('bersihkan_cache'),
   ruangKosong: (path) => invoke<number>('ruang_kosong', { path }),

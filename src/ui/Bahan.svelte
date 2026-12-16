@@ -36,7 +36,10 @@
         <span class="ikon">{IKON_JENIS[b.jenis]}</span>
         <span class="nama">{namaBerkas(b.path)}</span>
         {#if keterangan(b.id, b.jenis)}<span class="status">{keterangan(b.id, b.jenis)}</span>{/if}
-        {#if b.hilang}<span class="status merah">file hilang</span>{/if}
+        {#if b.hilang}
+          <span class="status merah">file hilang</span>
+          <button class="cari" onpointerdown={(e) => e.stopPropagation()} onclick={() => editor.cariFile(b.id)}>Cari file</button>
+        {/if}
       </li>
     {/each}
   </ul>
@@ -55,4 +58,5 @@
   .status { grid-column: 2; font-size: 11px; color: var(--redup); }
   .merah, .hilang .nama { color: var(--galat); }
   .redup { color: var(--redup); }
+  .cari { grid-column: 2; justify-self: start; min-height: 26px; margin-top: 4px; border-color: var(--galat); }
 </style>
