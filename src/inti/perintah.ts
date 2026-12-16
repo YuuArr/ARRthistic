@@ -353,6 +353,96 @@ export const aturBaris = (baris: Baris, mati: boolean) =>
     ...p, barisMati: mati ? [...new Set([...p.barisMati, baris])] : p.barisMati.filter((b) => b !== baris),
   }));
 
+// ---- Musik turun saat narasi, penanda ----
+
+export const aturDuck = (level: number | undefined) =>
+  perintah('Musik turun saat narasi', (p) => {
+    const { duck: _lama, ...tanpa } = p;
+    void _lama;
+    return level === undefined ? tanpa : { ...tanpa, duck: Math.min(0.9, Math.max(0.05, level)) };
+  });
+
+/** Tambah penanda di frame; bila sudah ada, hapus. */
+export const aturPenanda = (frame: number) =>
+  perintah('Penanda', (p) => {
+    const f = Math.max(0, Math.round(frame));
+    const lama = p.penanda ?? [];
+    const baru = lama.includes(f) ? lama.filter((x) => x !== f) : [...lama, f].sort((a, b) => a - b);
+    const { penanda: _lama, ...tanpa } = p;
+    void _lama;
+    return baru.length ? { ...tanpa, penanda: baru } : tanpa;
+  });
+
+// ---- Salin, tempel, duplikat, hapus sambil merapatkan ----
+
+/** Isi papan salin: salinan klip/efek/teks beserta posisi aslinya. */
+export interface Salinan {
+  mulai: number;
+  klip: Klip[];
+  efek: BalokEfek[];
+  teks: BalokTeks[];
+}
+
+export function salinItem(p: Proyek, ids: string[]): Salinan {
+  const klip = p.klip.filter((k) => ids.includes(k.id));
+  const efek = p.efek.filter((e) => ids.includes(e.id));
+  const teks = p.teks.filter((t) => ids.includes(t.id));
+  const semua = [...klip, ...efek, ...teks];
+  return { mulai: semua.length ? Math.min(...semua.map((x) => x.mulai)) : 0, klip, efek, teks };
+}
+
+/**
+ * Tempel salinan mulai di frame. Klip disisipkan di barisnya: klip yang ada di titik sisip atau sesudahnya
+ * didorong ke kanan bila bertabrakan. Titik sisip di tengah klip ditolak. Efek dan teks boleh bertumpuk.
+ */
+export const tempel = (s: Salinan, frame: number) =>
+  perintah('Tempel', (p) => {
+    const geser = Math.max(0, Math.round(frame)) - s.mulai;
+    const urut = urutanBaris(p);
+    let q = p;
+    const klipBaru: Klip[] = [];
+    for (const baris of [...new Set(s.klip.map((k) => k.baris))]) {
+      if (!urut.includes(baris)) throw new Error(`Baris ${baris} sudah tidak ada.`);
+      const isi = s.klip.filter((k) => k.baris === baris).map((k) => ({ ...k, id: pembuatId(), mulai: k.mulai + geser }));
+      const awal = Math.min(...isi.map((k) => k.mulai));
+      const akhir = Math.max(...isi.map(akhirItem));
+      const ada = klipBaris(q, baris);
+      if (ada.some((k) => k.mulai < awal && akhirItem(k) > awal)) {
+        throw new Error('Playhead ada di tengah klip. Pindahkan playhead ke ujung klip atau ke bagian kosong.');
+      }
+      if (ada.some((k) => k.mulai < akhir && akhirItem(k) > awal)) q = dorong(q, baris, awal, akhir - awal);
+      klipBaru.push(...isi);
+    }
+    const efek = s.efek.map((e) => {
+      const b: BalokEfek = { ...e, id: pembuatId(), mulai: e.mulai + geser };
+      if (b.baris && !urut.includes(b.baris)) delete b.baris;
+      return b;
+    });
+    const teks = s.teks.map((t) => ({ ...t, id: pembuatId(), mulai: t.mulai + geser }));
+    return { ...q, klip: [...q.klip, ...klipBaru], efek: [...q.efek, ...efek], teks: [...q.teks, ...teks] };
+  });
+
+/** Duplikat: tempel salinan tepat sesudah ujung yang dipilih. */
+export const duplikat = (ids: string[]) =>
+  perintah('Duplikat', (p) => {
+    const s = salinItem(p, ids);
+    const semua = [...s.klip, ...s.efek, ...s.teks];
+    if (!semua.length) return p;
+    return tempel(s, Math.max(...semua.map(akhirItem))).jalankan(p);
+  });
+
+/** Hapus lalu geser klip sesudahnya di baris yang sama untuk menutup celah. */
+export const hapusRapat = (ids: string[]) =>
+  perintah('Hapus dan rapatkan', (p) => {
+    const dihapus = p.klip.filter((k) => ids.includes(k.id)).sort((a, b) => b.mulai - a.mulai);
+    let q = hapus(ids).jalankan(p);
+    for (const k of dihapus) {
+      if (k.baris === 'video1' && p.magnet) continue; // sudah dirapatkan oleh magnet
+      q = dorong(q, k.baris, akhirItem(k), -k.durasi);
+    }
+    return rapikanTransisi(q);
+  });
+
 // ---- Baris tambahan (seperti track Premiere) ----
 
 const NAMA_JENIS = { video: 'video', suara: 'suara', efek: 'efek' } as const;

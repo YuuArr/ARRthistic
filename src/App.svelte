@@ -121,6 +121,7 @@
       const ed = new Editor(backend, pustaka, k, p, path);
       const pe = pratinjauEfek;
       if (pe) ed.ujiShader = (d) => pe.uji(d);
+      ed.buatAlatEkspor = () => buatAlatEkspor(backend, (x) => backend.urlDari(x));
       editor = ed;
       layar = 'editor';
       if (galatEfek.length) ed.beritahu(`${galatEfek.length} efek saya rusak dan dilewati.`, true);
@@ -214,16 +215,20 @@
     if (ctrl && k === 'z' && !e.shiftKey) ed.urungkan();
     else if (ctrl && (k === 'y' || (k === 'z' && e.shiftKey))) ed.ulangi();
     else if (ctrl && k === 'b') ed.potong();
+    else if (ctrl && k === 'c' && !e.shiftKey) ed.salin();
+    else if (ctrl && k === 'v' && !e.shiftKey) ed.tempelDiPlayhead();
     else if (ctrl || e.altKey) return;
     else if (e.key === ' ') ed.mainJeda();
     else if (e.key === '?' || (e.code === 'Slash' && e.shiftKey)) bukaPintasan = !bukaPintasan;
     else if (e.code === 'Comma' || e.code === 'Period') {
       const langkah = (e.shiftKey ? ed.proyek.fps : 1) * (e.code === 'Comma' ? -1 : 1);
       void ed.keFrame(ed.playhead + langkah);
-    } else if (e.code === 'BracketLeft' || e.key === 'Home') void ed.keFrame(0);
+    } else if ((e.code === 'BracketLeft' || e.code === 'BracketRight') && e.shiftKey) void ed.kePenanda(e.code === 'BracketLeft' ? -1 : 1);
+    else if (e.code === 'BracketLeft' || e.key === 'Home') void ed.keFrame(0);
     else if (e.code === 'BracketRight' || e.key === 'End') void ed.keFrame(Infinity);
     else if (e.key === '=' || e.key === '+') void timeline?.ubahZoom(1.5);
     else if (e.key === '-' || e.key === '_') void timeline?.ubahZoom(1 / 1.5);
+    else if (e.shiftKey && (k === 'h' || e.key === 'Backspace' || e.key === 'Delete')) ed.hapusRapatPilihan();
     else if (e.shiftKey) return;
     else if (k === 'p' || k === 's') ed.potong();
     else if (k === 'h' || e.key === 'Delete' || e.key === 'Backspace') ed.hapusPilihan();
@@ -233,6 +238,9 @@
     else if (k === 't') aturCrop(ed);
     else if (k === 'g') void ed.gantiDenganFile();
     else if (k === 'r') ed.aturRapat();
+    else if (k === 'd') ed.duplikatPilihan();
+    else if (k === 'n') ed.tandai();
+    else if (k === 'f') void ed.simpanFrame();
     else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !(t instanceof HTMLInputElement && t.type === 'range')) {
       void ed.keFrame(ed.playhead + (e.key === 'ArrowLeft' ? -1 : 1));
     } else return;
@@ -307,6 +315,7 @@
         />
         <div class="kendali">
           <button onclick={() => editor?.mainJeda()}>{editor.pemutar?.berjalan ? '⏸ Jeda (Spasi)' : '▶ Putar (Spasi)'}</button>
+          <button onclick={() => editor?.simpanFrame()} title="Simpan frame di playhead sebagai gambar PNG ukuran penuh, misalnya untuk thumbnail">📷 Simpan gambar (F)</button>
         </div>
       </div>
       <Pengaturan {editor} />
@@ -424,7 +433,7 @@
   .editor.menyeret { cursor: grabbing; user-select: none; }
   .tengah { display: grid; grid-template-columns: 220px minmax(0, 1fr) 280px; min-height: 0; }
   .layar { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; background: #000; }
-  .kendali { display: flex; justify-content: center; padding: 6px; background: var(--latar); }
+  .kendali { display: flex; justify-content: center; gap: 8px; padding: 6px; background: var(--latar); }
   .hantu { position: fixed; z-index: 50; pointer-events: none; padding: 4px 8px; border-radius: 6px; background: var(--aksen); color: #fff; font-size: 12px; }
   .pesan { position: fixed; z-index: 60; left: 50%; top: 56px; pointer-events: none; transform: translateX(-50%); max-width: 70vw; padding: 10px 16px; border-radius: 8px; background: #2c3e2f; border: 1px solid var(--ok); }
   .pesan.galat { background: #3e2c2c; border-color: var(--galat); }

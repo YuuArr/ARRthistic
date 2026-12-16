@@ -1,6 +1,7 @@
 // Sumber gambar & suara pratinjau: <video> salinan kecil (proxy), <img> foto, <audio> berkas asli.
 // Saat diam: seek lalu tunggu 'seeked' agar frame tepat. Saat diputar: video diputar sendiri dan
 // hanya dikoreksi bila meleset lebih dari 2 frame.
+import { faktorDuck } from '../inti/suara';
 import type { Pustaka } from '../efek/pustaka';
 import type { Bahan, Klip, Proyek } from '../inti/model';
 import { akhirItem } from '../inti/timeline';
@@ -176,7 +177,7 @@ export class SumberPratinjau implements SumberFrame {
         this.audio.set(k.id, el);
       }
       // Volume elemen HTML maksimal 100 %; di atas itu hanya terdengar di hasil ekspor.
-      el.volume = Math.min(1, k.volume);
+      el.volume = Math.min(1, k.volume * (k.baris === 'musik' ? faktorDuck(p, frame) : 1));
       el.playbackRate = k.kecepatan;
       const detik = detikSumber(k, frame, p.fps);
       if (el.paused) {

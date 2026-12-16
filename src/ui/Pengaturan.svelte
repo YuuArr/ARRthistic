@@ -39,6 +39,20 @@
   <h2>Pengaturan</h2>
   {#if !pil}
     <p class="redup">{T.pilihSesuatu}</p>
+    <span class="sub">Proyek</span>
+    <label class="centang">
+      <input type="checkbox" checked={p.duck !== undefined} data-uji="duck"
+        onchange={(e) => editor.aturDuck((e.currentTarget as HTMLInputElement).checked ? 0.25 : undefined)} />
+      Musik turun saat ada narasi
+    </label>
+    {#if p.duck !== undefined}
+      <label class="kolom">
+        <span>Volume musik saat narasi (%)</span>
+        <input type="range" min="5" max="90" step="5" value={Math.round(p.duck * 100)} data-uji="duck-level"
+          onchange={(e) => editor.aturDuck(nomor(e) / 100)} />
+        <span class="angka">{Math.round(p.duck * 100)} %</span>
+      </label>
+    {/if}
   {:else if klip}
     <p class="nama">{bahan ? namaBerkas(bahan.path) : 'Klip'}{pil.ids.length > 1 ? ` (+${pil.ids.length - 1} lainnya)` : ''}</p>
     {#if bahan?.jenis !== 'foto'}

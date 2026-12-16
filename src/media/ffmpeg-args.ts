@@ -1,4 +1,5 @@
 // Penyusun argumen FFmpeg. Selalu array (tanpa shell), jadi path berspasi/beraksara aman.
+import { ekspresiDuck } from '../inti/suara';
 import type { Bahan, Klip, Proyek } from '../inti/model';
 import { akhirItem, akhirProyek } from '../inti/timeline';
 
@@ -51,7 +52,7 @@ function rantaiTempo(k: number): string[] {
   return tahap;
 }
 
-function filterKlip(i: number, k: Klip, fps: number): string {
+function filterKlip(i: number, k: Klip, fps: number, duck: string | null): string {
   const awal = k.masuk;
   const akhir = k.masuk + (k.durasi / fps) * k.kecepatan;
   const langkah = [
@@ -65,10 +66,15 @@ function filterKlip(i: number, k: Klip, fps: number): string {
   if (k.fadeKeluar > 0) langkah.push(`afade=t=out:st=${n((k.durasi - k.fadeKeluar) / fps)}:d=${n(k.fadeKeluar / fps)}`);
   const ms = Math.round((k.mulai / fps) * 1000);
   langkah.push(`adelay=${ms}|${ms}`);
+  // Sesudah adelay, t = detik keluaran: sama dengan faktorDuck di pratinjau.
+  if (duck && k.baris === 'musik') langkah.push(`volume='${duck}':eval=frame`);
   return `[${i}:a]${langkah.join(',')}[a${i}]`;
 }
 
-export function argsAudio(p: Proyek, pathBahan: (b: Bahan) => string, keluar: string): string[] {
+/** Samakan volume: target −14 LUFS (standar YouTube/TikTok), puncak −1,5 dBTP. */
+const LOUDNORM = 'loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000';
+
+export function argsAudio(p: Proyek, pathBahan: (b: Bahan) => string, keluar: string, opsi: { samakanVolume?: boolean } = {}): string[] {
   const bahan = new Map(p.bahan.map((b) => [b.id, b]));
   const total = n(akhirProyek(p) / p.fps);
   const bersuara = p.klip
@@ -81,10 +87,11 @@ export function argsAudio(p: Proyek, pathBahan: (b: Bahan) => string, keluar: st
     return ['-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', total, ...AUDIO_KELUAR, keluar];
   }
   const masukan = bersuara.flatMap(({ b }) => ['-i', pathBahan(b)]);
-  const filter = bersuara.map(({ k }, i) => filterKlip(i, k, p.fps));
+  const duck = ekspresiDuck(p);
+  const filter = bersuara.map(({ k }, i) => filterKlip(i, k, p.fps, duck));
   const label = bersuara.map((_, i) => `[a${i}]`).join('');
   filter.push(
-    `${label}amix=inputs=${bersuara.length}:normalize=0:dropout_transition=0,apad=whole_dur=${total},atrim=end=${total}[keluar]`,
+    `${label}amix=inputs=${bersuara.length}:normalize=0:dropout_transition=0,${opsi.samakanVolume ? `${LOUDNORM},` : ''}apad=whole_dur=${total},atrim=end=${total}[keluar]`,
   );
   return ['-y', ...masukan, '-filter_complex', filter.join(';'), '-map', '[keluar]', ...AUDIO_KELUAR, keluar];
 }

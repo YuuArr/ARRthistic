@@ -120,7 +120,7 @@
   }
 
   function kandidatTempel(kecuali: string[]): number[] {
-    const k = [0, editor.playhead];
+    const k = [0, editor.playhead, ...(p.penanda ?? [])];
     for (const r of semuaRentang()) if (!kecuali.includes(r.id)) k.push(r.mulai, akhirItem(r));
     return k;
   }
@@ -246,6 +246,10 @@
           {#each tanda as d (d)}
             <span class="tanda" style:left="{d * zoom}px">{timecode(Math.round(d * p.fps), p.fps).slice(0, 5)}</span>
           {/each}
+          {#each p.penanda ?? [] as f (f)}
+            <button class="penanda" data-uji="penanda" style:left="{x(f)}px" title="Penanda {timecode(f, p.fps)} (klik untuk lompat)"
+              aria-label="Penanda {timecode(f, p.fps)}" onclick={(e) => { e.stopPropagation(); void editor.keFrame(f); }}></button>
+          {/each}
         </div>
       </div>
       {#each daftarBaris as baris (baris)}
@@ -358,5 +362,9 @@
   .balok.pilih, .transisi.pilih { border-color: #fff; box-shadow: 0 0 0 1px #fff; }
   .balok.padam { opacity: 0.45; }
   .transisi { position: absolute; top: 8px; bottom: 8px; min-height: 0; padding: 0; border-radius: 3px; background: rgba(255, 255, 255, 0.75); z-index: 2; }
+  .penanda {
+    position: absolute; bottom: 0; width: 10px; height: 10px; min-height: 0; padding: 0; margin-left: -5px; border: none; border-radius: 0;
+    background: #ffd43b; clip-path: polygon(0 0, 100% 0, 50% 100%); cursor: pointer; z-index: 2;
+  }
   .playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #ff4d4d; pointer-events: none; z-index: 3; }
 </style>

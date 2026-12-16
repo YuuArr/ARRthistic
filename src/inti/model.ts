@@ -108,6 +108,10 @@ export interface Proyek {
   barisMati: Baris[];
   magnet: boolean;
   baris?: Baris[]; // urutan semua baris atas→bawah; kosong = URUTAN_BARIS
+  /** Volume Musik saat ada narasi (0,05–0,9). Kosong = musik tidak diturunkan. */
+  duck?: number;
+  /** Penanda di timeline (frame, urut naik). */
+  penanda?: number[];
 }
 
 export const EKSTENSI_PROYEK = '.arrt';
@@ -191,6 +195,8 @@ function cekProyek(x: unknown): Proyek {
   bulat(p.tinggi, 'tinggi', 16);
   salahSatu(p.fps, [24, 25, 30] as const, 'fps');
   benar(p.magnet, 'magnet');
+  if (p.duck !== undefined) angka(p.duck, 'duck', 0.05, 0.9);
+  if (p.penanda !== undefined) daftar(p.penanda, 'penanda').forEach((f, i) => bulat(f, `penanda[${i}]`));
   const semuaBaris = cekDaftarBaris(p.baris);
   daftar(p.barisMati, 'barisMati').forEach((b, i) => salahSatu(b, semuaBaris, `barisMati[${i}]`));
   const barisJenis = (x: unknown, jenis: string, nama: string) => {

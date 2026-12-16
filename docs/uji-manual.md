@@ -48,6 +48,10 @@ Isi kolom **Hasil** dengan ✓ atau ✗. Tulis apa yang terjadi di **Catatan**, 
 | 31 | Pilih klip video HP, tekan T, crop kiri 20 % dan bawah 10 %, lalu ekspor | Tepi terbuang sama di pratinjau dan hasil ekspor; gambar tidak gepeng | | |
 | 32 | Pilih klip, tekan G, pilih video lain | Klip berganti di tempat yang sama; Ctrl+Z mengembalikan | | |
 | 33 | Tekan ? lalu coba P, H, A, U, B, R, `,` `.` `[` `]`, =, - di keyboard 60 % | Daftar pintasan muncul; tiap tombol bekerja sesuai daftar | | |
+| 34 | Narasi + musik, nyalakan "Musik turun saat ada narasi", putar lalu ekspor | Musik mengecil halus saat narasi, sama di pratinjau dan hasil | | |
+| 35 | Ekspor dengan "Samakan kerasnya suara" nyala, unggah percobaan ke YouTube (privat) | Volume terdengar wajar, tidak pecah | | |
+| 36 | Tekan F di frame bertulisan teks | PNG 1080×1920 tersimpan, teks dan efek ikut | | |
+| 37 | Ctrl+C / Ctrl+V, D, Shift+H, N lalu Shift+[ | Semua bekerja; Ctrl+Z membatalkan | | |
 
 ## Bila ada ✗
 

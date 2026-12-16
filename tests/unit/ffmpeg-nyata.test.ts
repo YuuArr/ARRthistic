@@ -54,6 +54,10 @@ describe.skipIf(!ada)('ffmpeg sungguhan', () => {
     const keluar = join(dir, 'audio.m4a');
     ff(argsAudio(p, (x) => x.path, keluar));
     expect(probe(keluar).info.durasi).toBeCloseTo(3.5, 1);
+    // Musik turun saat narasi + samakan volume: ekspresi dan loudnorm harus diterima ffmpeg.
+    const turun = join(dir, 'turun.m4a');
+    ff(argsAudio({ ...p, duck: 0.25 }, (x) => x.path, turun, { samakanVolume: true }));
+    expect(probe(turun).info.durasi).toBeCloseTo(3.5, 1);
     const sunyi = join(dir, 'sunyi.m4a');
     ff(argsAudio({ ...p, klip: [k('1', { bisu: true })] }, (x) => x.path, sunyi));
     expect(probe(sunyi).info.durasi).toBeCloseTo(1, 1);

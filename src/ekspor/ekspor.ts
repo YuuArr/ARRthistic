@@ -13,6 +13,8 @@ import { rencanaFrame, type SumberKlip } from '../render/rencana';
 export interface OpsiEkspor {
   path: string;
   bitrate: number; // bawaan 12_000_000 untuk 1080p
+  /** Samakan kerasnya suara ke −14 LUFS. */
+  samakanVolume?: boolean;
 }
 
 export interface FrameEkspor {
@@ -171,7 +173,7 @@ export async function eksporProyek(
 
     cek();
     ffmpegJalan = 'ekspor-audio';
-    await backend.jalankanFfmpeg(ffmpegJalan, argsAudio(p, pathBahan, pathAudio), durasi, (x) => lapor(PORSI_VIDEO + (x / 100) * (PORSI_AUDIO - PORSI_VIDEO)));
+    await backend.jalankanFfmpeg(ffmpegJalan, argsAudio(p, pathBahan, pathAudio, { samakanVolume: opsi.samakanVolume }), durasi, (x) => lapor(PORSI_VIDEO + (x / 100) * (PORSI_AUDIO - PORSI_VIDEO)));
     cek();
     ffmpegJalan = 'ekspor-mux';
     await backend.jalankanFfmpeg(ffmpegJalan, argsMux(pathVideo, pathAudio, opsi.path), durasi, (x) => lapor(PORSI_AUDIO + (x / 100) * (100 - PORSI_AUDIO)));
@@ -192,7 +194,7 @@ export async function eksporProyek(
   }
 }
 
-function sumberDi(p: Proyek, f: number, pustaka: Pustaka): SumberKlip[] {
+export function sumberDi(p: Proyek, f: number, pustaka: Pustaka): SumberKlip[] {
   const hasil: SumberKlip[] = [];
   for (const l of rencanaFrame(p, f, pustaka)) {
     if (l.jenis === 'klip') hasil.push(l);

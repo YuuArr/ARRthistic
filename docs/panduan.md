@@ -48,6 +48,10 @@ Proyek baru punya tujuh baris, dari atas ke bawah:
 - **Memendekkan:** seret ujung kiri atau kanan klip.
 - **Memotong:** letakkan playhead (garis merah), lalu tekan **P**.
 - **Menghapus:** pilih, lalu tekan **H** atau **Backspace**.
+- **Menghapus sambil merapatkan:** tekan **Shift+H**. Klip sesudahnya di baris yang sama bergeser menutup celah.
+- **Salin dan tempel:** pilih, tekan **Ctrl+C**, pindahkan playhead, lalu tekan **Ctrl+V**. Bila playhead ada di ujung klip, klip yang ada di sana didorong ke kanan. Bila playhead ada di tengah klip, tempel ditolak.
+- **Duplikat:** pilih, lalu tekan **D**. Salinannya muncul tepat sesudahnya.
+- **Penanda:** tekan **N** untuk memasang penanda kuning di playhead (misalnya di ketukan musik). Tekan **N** lagi di tempat yang sama untuk menghapusnya. Klik penanda atau tekan **Shift+[ / Shift+]** untuk lompat. Klip yang diseret menempel ke penanda.
 - **🧲 Rapat:** menutup celah kosong di Video 1.
 - **Memperbesar timeline:** tahan **Ctrl** sambil memutar roda mouse.
 - **👁 / 🔊** di kiri baris: sembunyikan baris atau bisukan suara.
@@ -117,6 +121,19 @@ Pilih klip, lalu di panel Pengaturan:
   - Cara lain: tahan **Ctrl** sambil menyeret bahan dari panel Bahan ke atas klip.
   - Klip video atau foto hanya bisa diganti video atau foto. Klip suara hanya bisa diganti file suara.
 
+### Musik turun saat narasi
+
+Klik bagian kosong di timeline (tidak ada yang dipilih). Di panel Pengaturan, centang **Musik turun saat ada narasi**.
+
+- Musik di baris **Musik** mengecil sendiri tiap kali ada klip di baris **Narasi**, lalu naik lagi sesudahnya. Turun dan naiknya halus (0,3 detik).
+- **Volume musik saat narasi** mengatur seberapa kecil musiknya (bawaan 25 %).
+- Jeda narasi yang pendek (0,6 detik atau kurang) tidak membuat musik naik.
+- Hanya baris Musik yang diturunkan. Sound effect di baris Suara tidak ikut.
+
+### Simpan frame sebagai gambar
+
+Tekan **F** atau klik **📷 Simpan gambar (F)** di bawah pratinjau. Frame di playhead disimpan sebagai PNG ukuran penuh (1080×1920 atau 1920×1080), lengkap dengan efek dan teks. Cocok untuk thumbnail.
+
 ## 9. Menyimpan
 
 - **Ctrl+S** menyimpan. **Ctrl+Shift+S** menyimpan dengan nama lain.
@@ -131,6 +148,8 @@ Pilih klip, lalu di panel Pengaturan:
 2. Pilih lokasi dan nama file.
 3. Klik **Mulai ekspor**. Kemajuan tampil dalam persen. Ekspor bisa dibatalkan.
 
+**Samakan kerasnya suara** (bawaan nyala) membuat kerasnya suara hasil ekspor setara standar YouTube dan TikTok (−14 LUFS). Suara tidak terlalu pelan dan tidak pecah. Pratinjau tidak ikut berubah, jadi hasil ekspor bisa terdengar sedikit lebih keras atau lebih pelan dari pratinjau.
+
 Hasilnya MP4 (H.264 + AAC) 1080p, siap diunggah ke YouTube, Instagram, atau TikTok.
 
 ## Pintasan keyboard
@@ -142,6 +161,9 @@ Hurufnya diambil dari kata Indonesia (**P**otong, **H**apus, **B**isu, …) dan 
 | Spasi | putar / jeda |
 | P | potong klip di playhead |
 | H atau Backspace | hapus yang dipilih |
+| Shift+H | hapus lalu rapatkan |
+| Ctrl+C / Ctrl+V | salin / tempel di playhead |
+| D | **d**uplikat |
 | A | pangkas **a**wal yang dipilih sampai playhead |
 | U | pangkas **u**jung yang dipilih sampai playhead |
 | B | **b**isukan / bunyikan klip terpilih |
@@ -151,6 +173,9 @@ Hurufnya diambil dari kata Indonesia (**P**otong, **H**apus, **B**isu, …) dan 
 | , / . | mundur / maju 1 frame |
 | Shift + , / . | mundur / maju 1 detik |
 | [ / ] | ke awal / akhir video |
+| N | pasang / hapus pe**n**anda |
+| Shift + [ / ] | ke penanda sebelumnya / berikutnya |
+| F | simpan frame sebagai gambar (**f**oto) |
 | = / - | perbesar / perkecil timeline |
 | Ctrl+K | **k**etik efek |
 | Ctrl+G | **g**aleri efek |

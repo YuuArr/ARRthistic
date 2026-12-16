@@ -11,6 +11,10 @@ First version.
 - Add up to 6 extra video, audio and effect rows each, like tracks in other editors. Extra effect rows only change the rows below them and can be moved up or down. Removing a row can be undone.
 - Effect and text blocks that overlap in time are stacked so each one stays visible and clickable.
 - Clip settings: speed 0.25×–4×, volume, mute, fades, fit mode, blend mode, opacity, freeze frame, crop (up to 45 % per side).
+- Copy and paste (Ctrl+C / Ctrl+V), duplicate (D), delete and close the gap (Shift+H), and timeline markers (N) that clips snap to.
+- Music ducking: the Music row gets quieter while the Narration row plays, with smooth 0.3 s ramps. Same in preview and export.
+- Export option to even out loudness to −14 LUFS (on by default).
+- Save the frame at the playhead as a full-size PNG (F), for thumbnails.
 - Replace a clip's file (R, or Ctrl + drag a file onto the clip). Position, length and settings stay.
 - Keyboard shortcuts with Indonesian letters that fit a 60 % keyboard (no arrows, F-keys, Home or End needed): P split, H delete, A/U trim to playhead, B mute, T crop, G replace, R close gaps, `,` `.` step, `[` `]` start/end, Ctrl+K type an effect. Press ? for the list.
 - Undo and redo for every change.

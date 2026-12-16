@@ -6,10 +6,12 @@ import type { DefEfek } from '../efek/format';
 import type { Pustaka } from '../efek/pustaka';
 import type { Bahan, Baris, Proyek } from '../inti/model';
 import { validasiEfek } from '../efek/format';
+import type { AlatEkspor } from '../ekspor/ekspor';
+import { gambarFramePng } from '../ekspor/frame-gambar';
 import { buatResep, pasangBerkas, type UjiShader } from '../efek/pasang';
 import { cekPengganti, keTeksProyek } from '../inti/simpan';
 import {
-  aturBalok, aturKlip, aturMagnet, bekukanFrame, gabung, gantiBahan, hapus, potongDi, Riwayat, trim, tambahBahan, tambahEfek, tambahKlip, tambahTeks, tambahTransisi, type Perintah,
+  aturBalok, aturDuck, aturKlip, aturMagnet, aturPenanda, bekukanFrame, duplikat, hapusRapat, salinItem, tempel, type Salinan, gabung, gantiBahan, hapus, potongDi, Riwayat, trim, tambahBahan, tambahEfek, tambahKlip, tambahTeks, tambahTransisi, type Perintah,
 } from '../inti/perintah';
 import { akhirItem, akhirProyek, klipBaris } from '../inti/timeline';
 import { argsFrameFoto, argsGelombang } from '../media/ffmpeg-args';
@@ -36,6 +38,10 @@ export class Editor {
   gelombang = $state.raw<Record<string, string>>({});
   /** Naik tiap kali isi pustaka efek berubah (pasang, simpan resep, hapus). */
   versiPustaka = $state(0);
+  /** Papan salin internal (Ctrl+C / Ctrl+V). */
+  papanSalin = $state.raw<{ jenis: Pilihan['jenis']; isi: Salinan } | null>(null);
+  /** Alat render ukuran penuh (diisi App) untuk menyimpan frame sebagai gambar. */
+  buatAlatEkspor: (() => AlatEkspor) | null = null;
   /** Uji kompilasi shader (diisi App bila WebGL tersedia). */
   ujiShader: UjiShader = () => null;
   /** Naik tiap kali proyek berubah lewat riwayat (untuk simpan otomatis & tombol urung). */
@@ -165,6 +171,91 @@ export class Editor {
       return;
     }
     this.lakukan(gabung('Pangkas', kena.map((x) => trim(x.id, sisi, f))));
+  }
+
+  /** Pilih item yang baru muncul sesudah sebuah perintah (hasil tempel/duplikat). */
+  private pilihYangBaru(jenis: Pilihan['jenis'], lama: Set<string>) {
+    const p = this.proyek;
+    const daftar = jenis === 'klip' ? p.klip : jenis === 'efek' ? p.efek : jenis === 'teks' ? p.teks : [];
+    const ids = daftar.map((x) => x.id).filter((id) => !lama.has(id));
+    if (ids.length) this.pilihan = { jenis, ids };
+  }
+
+  private semuaId() {
+    const p = this.proyek;
+    return new Set([...p.klip, ...p.efek, ...p.teks].map((x) => x.id));
+  }
+
+  /** Ctrl+C: salin yang dipilih (klip, efek, atau teks). */
+  salin() {
+    const pil = this.pilihan;
+    if (!pil || pil.jenis === 'transisi') return;
+    this.papanSalin = { jenis: pil.jenis, isi: salinItem(this.proyek, pil.ids) };
+    this.beritahu(`${pil.ids.length} disalin. Ctrl+V untuk menempel di playhead.`);
+  }
+
+  /** Ctrl+V: tempel di playhead. */
+  tempelDiPlayhead() {
+    const s = this.papanSalin;
+    if (!s) {
+      this.beritahu('Belum ada yang disalin. Pilih sesuatu lalu tekan Ctrl+C.', true);
+      return;
+    }
+    const lama = this.semuaId();
+    if (this.lakukan(tempel(s.isi, this.playhead))) this.pilihYangBaru(s.jenis, lama);
+  }
+
+  /** D: duplikat yang dipilih tepat sesudahnya. */
+  duplikatPilihan() {
+    const pil = this.pilihan;
+    if (!pil || pil.jenis === 'transisi') return;
+    const lama = this.semuaId();
+    if (this.lakukan(duplikat(pil.ids))) this.pilihYangBaru(pil.jenis, lama);
+  }
+
+  /** Shift+H: hapus lalu rapatkan klip sesudahnya. */
+  hapusRapatPilihan() {
+    if (!this.pilihan) return;
+    this.lakukan(hapusRapat(this.pilihan.ids));
+    this.pilihan = null;
+  }
+
+  /** N: tambah/hapus penanda di playhead. */
+  tandai() {
+    this.lakukan(aturPenanda(this.playhead));
+  }
+
+  /** Shift+[ / Shift+]: lompat ke penanda sebelumnya / berikutnya. */
+  async kePenanda(arah: -1 | 1) {
+    const daftar = this.proyek.penanda ?? [];
+    const f = arah < 0 ? [...daftar].reverse().find((x) => x < this.playhead) : daftar.find((x) => x > this.playhead);
+    if (f === undefined) this.beritahu(arah < 0 ? 'Tidak ada penanda sebelum playhead.' : 'Tidak ada penanda sesudah playhead.');
+    else await this.keFrame(f);
+  }
+
+  aturDuck(level: number | undefined) {
+    this.lakukan(aturDuck(level));
+  }
+
+  /** F: simpan frame di playhead sebagai PNG ukuran penuh. */
+  async simpanFrame() {
+    const buat = this.buatAlatEkspor;
+    if (!buat) return;
+    const nama = `${this.proyek.nama || 'frame'}-${String(this.playhead).padStart(5, '0')}.png`;
+    const path = await this.backend.dialogSimpan({ judul: 'Simpan frame sebagai gambar', namaBawaan: nama, filter: [{ nama: 'Gambar PNG', ekstensi: ['png'] }] });
+    if (!path) return;
+    const tujuan = /\.png$/i.test(path) ? path : `${path}.png`;
+    let id: number | null = null;
+    try {
+      const png = await gambarFramePng(this.proyek, this.pustaka, this.playhead, buat());
+      id = await this.backend.tulisMulai(tujuan);
+      await this.backend.tulisTambah(id, png);
+      await this.backend.tulisSelesai(id);
+      this.beritahu(`Gambar tersimpan: ${namaBerkas(tujuan)}`);
+    } catch (e) {
+      if (id !== null) await this.backend.tulisBatal(id).catch(() => {});
+      this.beritahu(`Gambar gagal disimpan: ${e instanceof Error ? e.message : String(e)}`, true);
+    }
   }
 
   /** R: Rapat (tutup celah Video 1) nyala/mati. */

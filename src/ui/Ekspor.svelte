@@ -23,6 +23,7 @@
   let sisa = $state(0);
   let pesan = $state('');
   let berhasil = $state(false);
+  let samakanVolume = $state(true);
   let pengendali: AbortController | null = null;
 
   const durasi = $derived(timecode(akhirProyek(proyek), proyek.fps));
@@ -45,7 +46,7 @@
     pesan = '';
     persen = 0;
     pengendali = new AbortController();
-    const h = await eksporProyek(proyek, pustaka, { path, bitrate }, buatAlat(), (p, s) => {
+    const h = await eksporProyek(proyek, pustaka, { path, bitrate, samakanVolume }, buatAlat(), (p, s) => {
       persen = p;
       sisa = s;
     }, pengendali.signal);
@@ -65,6 +66,10 @@
       <input readonly value={path} placeholder="Belum dipilih" aria-label="Lokasi berkas" />
       <button onclick={pilih} disabled={berjalan}>Pilih lokasi…</button>
     </div>
+    <label class="centang">
+      <input type="checkbox" bind:checked={samakanVolume} disabled={berjalan} data-uji="samakan-volume" />
+      Samakan kerasnya suara (standar YouTube/TikTok, −14 LUFS)
+    </label>
     {#if berjalan}
       <progress max="100" value={persen}></progress>
       <p>{Math.floor(persen)}% · perkiraan sisa {formatSisa(sisa)}</p>
@@ -102,6 +107,13 @@
   .info {
     opacity: 0.8;
     margin: 0 0 14px;
+  }
+  .centang {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 12px;
+    font-size: 13px;
   }
   .baris {
     display: flex;
