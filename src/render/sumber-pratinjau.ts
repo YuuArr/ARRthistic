@@ -1,6 +1,7 @@
-// Sumber gambar & suara pratinjau: <video> salinan kecil (proxy), <img> foto, <audio> berkas asli.
+// Sumber gambar & suara pratinjau: <video> salinan kecil (proxy), <img> foto, <audio> berkas asli (atau salinan suara bersih).
 // Saat diam: seek lalu tunggu 'seeked' agar frame tepat. Saat diputar: video diputar sendiri dan
 // hanya dikoreksi bila meleset lebih dari 2 frame.
+import { pathSuaraPratinjau } from '../media/suara-bersih';
 import { faktorDuck } from '../inti/suara';
 import type { Pustaka } from '../efek/pustaka';
 import type { Bahan, Klip, Proyek } from '../inti/model';
@@ -167,7 +168,7 @@ export class SumberPratinjau implements SumberFrame {
       const b = bahan.get(k.bahanId);
       if (!b || !this.bersuara(p, k, b) || frame < k.mulai || frame >= akhirItem(k)) continue;
       aktif.add(k.id);
-      const url = this.urlDari(b.pathKerja ?? b.path);
+      const url = this.urlDari(pathSuaraPratinjau(b, k));
       let el = this.audio.get(k.id);
       if (!el || el.dataset.url !== url) {
         el?.pause();

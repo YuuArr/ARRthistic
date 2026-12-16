@@ -1,6 +1,6 @@
 // Penyusun argumen FFmpeg. Selalu array (tanpa shell), jadi path berspasi/beraksara aman.
 import { ekspresiDuck } from '../inti/suara';
-import type { Bahan, Klip, Proyek } from '../inti/model';
+import type { Bahan, Klip, Proyek, TingkatBersih } from '../inti/model';
 import { akhirItem, akhirProyek } from '../inti/timeline';
 
 const AUDIO_KELUAR = ['-c:a', 'aac', '-b:a', '192k', '-ar', '48000'];
@@ -21,6 +21,17 @@ export const argsProxy = (masuk: string, keluar: string, enc: string): string[] 
   '-y', '-i', masuk, '-map', '0:v:0',
   '-vf', "scale='if(gt(iw,ih),-2,540)':'if(gt(iw,ih),540,-2)'",
   '-c:v', enc, '-b:v', '2M', '-g', '15', '-an', keluar,
+];
+
+/** Bersihkan suara: buang dengung rendah lalu kurangi desis/bising yang terus-menerus (afftdn melacak bisingnya). */
+export const FILTER_BERSIH: Record<TingkatBersih, string> = {
+  ringan: 'highpass=f=80,afftdn=nr=12:nf=-40:tn=1',
+  kuat: 'highpass=f=100,afftdn=nr=24:nf=-35:tn=1,lowpass=f=12000',
+};
+
+/** Salinan suara bersih untuk pratinjau (ekspor memakai filter yang sama langsung di grafnya). */
+export const argsBersih = (masuk: string, keluar: string, tingkat: TingkatBersih): string[] => [
+  '-y', '-i', masuk, '-map', '0:a:0', '-vn', '-af', FILTER_BERSIH[tingkat], '-c:a', 'aac', '-b:a', '192k', keluar,
 ];
 
 export const argsFrameFoto = (masuk: string, detik: number, keluar: string): string[] => [
@@ -59,6 +70,7 @@ function filterKlip(i: number, k: Klip, fps: number, duck: string | null): strin
     `atrim=start=${n(awal)}:end=${n(akhir)}`,
     'asetpts=PTS-STARTPTS',
     'aresample=48000',
+    ...(k.bersih ? [FILTER_BERSIH[k.bersih]] : []),
     ...rantaiTempo(k.kecepatan),
     `volume=${n(k.volume)}`,
   ];

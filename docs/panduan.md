@@ -114,6 +114,7 @@ Pilih klip, lalu di panel Pengaturan:
 
 - **Kecepatan:** 0,25× sampai 4×.
 - **Volume** dan **Bisu**.
+- **Bersihkan suara:** Mati, Ringan, atau Kuat. Mengurangi desis, dengung, dan bising latar yang terus-menerus (kipas, AC, angin pelan). Pilih **Ringan** dulu; **Kuat** bisa membuat suara terdengar sedikit "kaleng". Salinan suara bersih dibuat di latar; selama itu pratinjau masih memakai suara asli. Hasil ekspor selalu memakai suara bersih. Suara yang terputus-putus (orang lewat, klakson) tidak bisa dihilangkan.
 - **Muncul / hilang perlahan:** fade di awal dan akhir klip.
 - **Ukuran di layar:** isi penuh, utuh dengan latar blur, atau utuh dengan latar hitam.
 - **Crop:** buang tepi gambar dari kiri, kanan, atas, dan bawah (masing-masing paling banyak 45 %). Sisa gambar lalu dipaskan ke layar sesuai **Ukuran di layar**. Tekan **T** (potong **T**epi) untuk langsung ke isian crop. **Reset crop** mengembalikan gambar utuh.

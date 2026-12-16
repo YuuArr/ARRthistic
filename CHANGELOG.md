@@ -26,6 +26,7 @@ First version.
 - New project form uses picture cards for 9:16 and 16:9.
 
 ### Effects
+- Clean up audio per clip (Off, Light, Strong): reduces steady hiss, hum and background noise. A cleaned copy is made in the background so the preview sounds the same as the export.
 - 132 built-in effects: 21 motion, 33 colour, 22 texture and film, 12 focus and blur, 26 transitions, 17 text styles.
 - Effects sit on their own row and apply to everything below them.
 - "Type an effect" search (Ctrl+K) with typo tolerance and synonyms.

@@ -1,6 +1,6 @@
 <script lang="ts">
   // Panel kanan: isi berubah sesuai yang dipilih (klip, balok efek, teks, transisi).
-  import type { Campur, Crop, Paskan } from '../inti/model';
+  import type { Campur, Crop, Paskan, TingkatBersih } from '../inti/model';
   import { keDetik, keFrame } from '../inti/waktu';
   import type { Editor } from './editor.svelte';
   import { namaBerkas } from './editor.svelte';
@@ -73,6 +73,25 @@
         <input type="checkbox" checked={klip.bisu} onchange={(e) => editor.aturKlipTerpilih({ bisu: (e.currentTarget as HTMLInputElement).checked })} />
         Bisu
       </label>
+      {#if bahan?.info.adaAudio}
+        {@const kunciBersih = klip.bersih ? `${bahan.id}|${klip.bersih}` : ''}
+        <label class="kolom">
+          <span>Bersihkan suara (kurangi desis/bising)</span>
+          <select value={klip.bersih ?? 'mati'} data-uji="bersih"
+            onchange={(e) => { const v = (e.currentTarget as HTMLSelectElement).value; editor.aturKlipTerpilih({ bersih: v === 'mati' ? undefined : (v as TingkatBersih) }); }}>
+            <option value="mati">Mati</option>
+            <option value="ringan">Ringan</option>
+            <option value="kuat">Kuat</option>
+          </select>
+          {#if kunciBersih && editor.bersihGagal.has(kunciBersih)}
+            <span class="catatan galat" data-uji="status-bersih">Gagal dibersihkan; ekspor tetap memakai filternya.</span>
+          {:else if kunciBersih && !bahan.pathBersih?.[klip.bersih!]}
+            <span class="catatan" data-uji="status-bersih">Sedang membersihkan… sementara pratinjau memakai suara asli.</span>
+          {:else if kunciBersih}
+            <span class="catatan" data-uji="status-bersih">✓ Siap. Pratinjau sudah memakai suara bersih.</span>
+          {/if}
+        </label>
+      {/if}
     {/if}
     <label class="kolom">
       <span>Muncul perlahan (detik)</span>
@@ -173,6 +192,8 @@
 </aside>
 
 <style>
+  .catatan { font-size: 12px; color: var(--redup); }
+  .catatan.galat { color: var(--galat); }
   .pengaturan { padding: 10px 12px; overflow-y: auto; border-left: 1px solid var(--garis); background: var(--panel); }
   h2 { font-size: 13px; margin: 0 0 10px; color: var(--redup); text-transform: uppercase; letter-spacing: 0.05em; }
   .nama { font-weight: 600; margin: 0 0 10px; word-break: break-all; }

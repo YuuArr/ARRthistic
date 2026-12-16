@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { argsAudio, argsFrameFoto, argsMux, argsNormalisasi, argsProbe, argsProxy } from '../../src/media/ffmpeg-args';
+import { argsAudio, argsBersih, argsFrameFoto, argsMux, argsNormalisasi, argsProbe, argsProxy } from '../../src/media/ffmpeg-args';
 import { bacaProbe } from '../../src/media/probe';
 import { buatProyek, type Bahan, type Klip } from '../../src/inti/model';
 
@@ -58,6 +58,14 @@ describe.skipIf(!ada)('ffmpeg sungguhan', () => {
     const turun = join(dir, 'turun.m4a');
     ff(argsAudio({ ...p, duck: 0.25 }, (x) => x.path, turun, { samakanVolume: true }));
     expect(probe(turun).info.durasi).toBeCloseTo(3.5, 1);
+    // Bersihkan suara: filter afftdn diterima di graf ekspor dan sebagai salinan pratinjau.
+    const bersih = join(dir, 'bersih.m4a');
+    ff(argsAudio({ ...p, klip: p.klip.map((x) => ({ ...x, bersih: 'kuat' as const })) }, (x) => x.path, bersih));
+    expect(probe(bersih).info.durasi).toBeCloseTo(3.5, 1);
+    const salinan = join(dir, 'salinan bersih.m4a');
+    ff(argsBersih(sumber, salinan, 'ringan'));
+    expect(probe(salinan).info).toMatchObject({ adaAudio: true });
+    expect(probe(salinan).info.durasi).toBeCloseTo(2, 1);
     const sunyi = join(dir, 'sunyi.m4a');
     ff(argsAudio({ ...p, klip: [k('1', { bisu: true })] }, (x) => x.path, sunyi));
     expect(probe(sunyi).info.durasi).toBeCloseTo(1, 1);

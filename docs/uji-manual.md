@@ -53,6 +53,7 @@ Isi kolom **Hasil** dengan ✓ atau ✗. Tulis apa yang terjadi di **Catatan**, 
 | 36 | Tekan F di frame bertulisan teks | PNG 1080×1920 tersimpan, teks dan efek ikut | | |
 | 37 | Ctrl+C / Ctrl+V, D, Shift+H, N lalu Shift+[ | Semua bekerja; Ctrl+Z membatalkan | | |
 | 38 | Simpan proyek, tutup aplikasi, buka lagi. Klik namanya di **Proyek terakhir** | Ikon baru (huruf A-R jadi panah ke tombol play) di taskbar dan desktop; proyek langsung terbuka | | |
+| 39 | Rekam suara di dekat kipas/AC, pasang di Narasi, Bersihkan suara Ringan lalu Kuat, putar dan ekspor | Desis berkurang di pratinjau setelah tulisan "Siap", hasil ekspor sama | | |
 
 ## Bila ada ✗
 

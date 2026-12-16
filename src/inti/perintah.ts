@@ -268,6 +268,11 @@ export const aturKlip = (id: string, ubah: Partial<Omit<Klip, 'id' | 'bahanId' |
       void _lama;
       baru = crop ? { ...tanpa, crop } : tanpa;
     }
+    if ('bersih' in ubah && !ubah.bersih) {
+      const { bersih: _b, ...tanpa } = baru;
+      void _b;
+      baru = tanpa;
+    }
     let q = p;
     if (ubah.kecepatan !== undefined && ubah.kecepatan !== k.kecepatan) {
       const durasi = Math.max(1, Math.round((k.durasi * k.kecepatan) / ubah.kecepatan));

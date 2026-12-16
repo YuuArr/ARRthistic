@@ -4,7 +4,7 @@ import type { Backend } from '../backend';
 import type { Kemampuan } from '../cek/cek';
 import type { DefEfek } from '../efek/format';
 import type { Pustaka } from '../efek/pustaka';
-import type { Bahan, Baris, Proyek } from '../inti/model';
+import type { Bahan, Baris, Proyek, TingkatBersih } from '../inti/model';
 import { validasiEfek } from '../efek/format';
 import type { AlatEkspor } from '../ekspor/ekspor';
 import { gambarFramePng } from '../ekspor/frame-gambar';
@@ -14,7 +14,7 @@ import {
   aturBalok, aturDuck, aturKlip, aturMagnet, aturPenanda, bekukanFrame, duplikat, hapusRapat, salinItem, tempel, type Salinan, gabung, gantiBahan, hapus, potongDi, Riwayat, trim, tambahBahan, tambahEfek, tambahKlip, tambahTeks, tambahTransisi, type Perintah,
 } from '../inti/perintah';
 import { akhirItem, akhirProyek, klipBaris } from '../inti/timeline';
-import { argsFrameFoto, argsGelombang } from '../media/ffmpeg-args';
+import { argsBersih, argsFrameFoto, argsGelombang } from '../media/ffmpeg-args';
 import { detikSumber } from '../inti/waktu';
 import { AntreanImpor } from '../media/impor';
 import type { Pemutar } from '../render/pemutar';
@@ -36,6 +36,9 @@ export class Editor {
   pemutar = $state.raw<Pemutar | undefined>(undefined);
   /** Gambar gelombang suara per bahan (path PNG di cache); tidak disimpan di proyek. */
   gelombang = $state.raw<Record<string, string>>({});
+  /** Salinan suara bersih yang sedang dibuat / gagal, kunci "bahanId|tingkat". */
+  bersihJalan = $state.raw<Set<string>>(new Set());
+  bersihGagal = $state.raw<Set<string>>(new Set());
   /** Naik tiap kali isi pustaka efek berubah (pasang, simpan resep, hapus). */
   versiPustaka = $state(0);
   /** Papan salin internal (Ctrl+C / Ctrl+V). */
@@ -90,6 +93,7 @@ export class Editor {
     try {
       this.riwayat.lakukan(c);
       this.rapikanPilihan();
+      void this.pastikanSuaraBersih();
       return true;
     } catch (e) {
       this.beritahu(e instanceof Error ? e.message : String(e), true);
@@ -373,6 +377,53 @@ export class Editor {
       this.antrean.siapkanUlang(b);
     }
     for (const b of this.proyek.bahan) if (!b.hilang) void this.buatGelombang(b);
+    // Salinan suara bersih yang sudah terhapus dibuat ulang.
+    const bersih = this.proyek.bahan.flatMap((b) => Object.values(b.pathBersih ?? {}));
+    if (bersih.length) {
+      const adaBersih = await this.backend.adaBerkas(bersih);
+      const hilang = new Set(bersih.filter((_, i) => !adaBersih[i]));
+      if (hilang.size)
+        this.riwayat.perbaruiSemua((p) => ({
+          ...p,
+          bahan: p.bahan.map((b) => {
+            if (!b.pathBersih) return b;
+            const sisa = Object.fromEntries(Object.entries(b.pathBersih).filter(([, v]) => !hilang.has(v)));
+            const { pathBersih: _lama, ...tanpa } = b;
+            void _lama;
+            return Object.keys(sisa).length ? { ...tanpa, pathBersih: sisa } : tanpa;
+          }),
+        }));
+    }
+    void this.pastikanSuaraBersih();
+  }
+
+  /** Buat salinan suara bersih (di latar) untuk tiap klip yang memintanya dan belum punya. */
+  async pastikanSuaraBersih() {
+    const perlu = new Map<string, { b: Bahan; t: TingkatBersih }>();
+    for (const k of this.proyek.klip) {
+      if (!k.bersih) continue;
+      const b = this.proyek.bahan.find((x) => x.id === k.bahanId);
+      if (!b || b.hilang || b.jenis === 'foto' || !b.info.adaAudio || b.pathBersih?.[k.bersih]) continue;
+      const kunci = `${b.id}|${k.bersih}`;
+      if (!this.bersihJalan.has(kunci) && !this.bersihGagal.has(kunci)) perlu.set(kunci, { b, t: k.bersih });
+    }
+    for (const [kunci, { b, t }] of perlu) {
+      this.bersihJalan = new Set([...this.bersihJalan, kunci]);
+      try {
+        const keluar = `${await this.backend.folderCache()}/${b.id}-bersih-${t}.m4a`;
+        const h = await this.backend.jalankanSidecar('ffmpeg', argsBersih(b.pathKerja ?? b.path, keluar, t));
+        if (h.kode !== 0) throw new Error(h.stderr.trim().split('\n').pop() || `kode ${h.kode}`);
+        this.riwayat.perbaruiSemua((p) => ({
+          ...p,
+          bahan: p.bahan.map((x) => (x.id === b.id ? { ...x, pathBersih: { ...x.pathBersih, [t]: keluar } } : x)),
+        }));
+      } catch (e) {
+        this.bersihGagal = new Set([...this.bersihGagal, kunci]);
+        this.beritahu(`Suara ${namaBerkas(b.path)} gagal dibersihkan: ${e instanceof Error ? e.message : String(e)}`, true);
+      } finally {
+        this.bersihJalan = new Set([...this.bersihJalan].filter((x) => x !== kunci));
+      }
+    }
   }
 
   /** Ganti berkas bahan yang hilang dengan berkas lain (durasi harus cukup). */

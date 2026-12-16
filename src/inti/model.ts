@@ -25,8 +25,13 @@ export interface Bahan {
   info: InfoMedia;
   pathKerja: string | null; // hasil normalisasi
   pathProxy: string | null;
+  /** Salinan suara yang sudah dibersihkan (untuk pratinjau), per tingkat. Dibuat ulang bila hilang. */
+  pathBersih?: Partial<Record<TingkatBersih, string>>;
   hilang?: boolean;
 }
+
+/** Tingkat pengurangan desis/bising suara klip. */
+export type TingkatBersih = 'ringan' | 'kuat';
 
 export type Paskan = 'isi' | 'muat-blur' | 'muat-hitam';
 export type Campur = 'normal' | 'screen' | 'overlay' | 'multiply' | 'tambah';
@@ -48,6 +53,8 @@ export interface Klip {
   opasitas: number;
   /** Bagian gambar yang dibuang dari tiap sisi (0–0,45), arah tampilan setelah rotasi. Kosong = tanpa crop. */
   crop?: Crop;
+  /** Bersihkan suara (kurangi desis/bising). Kosong = mati. */
+  bersih?: TingkatBersih;
 }
 
 export interface Crop {
@@ -211,6 +218,13 @@ function cekProyek(x: unknown): Proyek {
     salahSatu(o.jenis, ['video', 'audio', 'foto'] as const, `bahan[${i}].jenis`);
     if (o.pathKerja !== null) teks(o.pathKerja, `bahan[${i}].pathKerja`);
     if (o.pathProxy !== null) teks(o.pathProxy, `bahan[${i}].pathProxy`);
+    if (o.pathBersih !== undefined) {
+      const pb = objek(o.pathBersih, `bahan[${i}].pathBersih`);
+      for (const [t, v] of Object.entries(pb)) {
+        salahSatu(t, ['ringan', 'kuat'] as const, `bahan[${i}].pathBersih`);
+        teks(v, `bahan[${i}].pathBersih.${t}`);
+      }
+    }
     const info = objek(o.info, `bahan[${i}].info`);
     angka(info.durasi, `bahan[${i}].info.durasi`, 0);
     bulat(info.lebar, `bahan[${i}].info.lebar`);
@@ -243,6 +257,7 @@ function cekProyek(x: unknown): Proyek {
       const c = objek(o.crop, `${n}.crop`);
       for (const s of ['kiri', 'kanan', 'atas', 'bawah']) angka(c[s], `${n}.crop.${s}`, 0, CROP_MAKS_SISI);
     }
+    if (o.bersih !== undefined) salahSatu(o.bersih, ['ringan', 'kuat'] as const, `${n}.bersih`);
     return o.id as string;
   });
 
