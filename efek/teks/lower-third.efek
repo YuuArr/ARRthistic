@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "teks",
+  "parameter": [
+    {
+      "id": "warna",
+      "label": "Warna",
+      "tipe": "warna",
+      "bawaan": "#ffffff"
+    },
+    {
+      "id": "ukuran",
+      "label": "Ukuran",
+      "tipe": "angka",
+      "min": 24,
+      "maks": 200,
+      "bawaan": 60,
+      "satuan": "pt"
+    }
+  ],
+  "shader": null,
+  "resep": null,
+  "teks": {
+    "latar": null,
+    "tata": "lower-third",
+    "animasi": "geser-naik",
+    "font": "Inter",
+    "berat": 600,
+    "ukuran": 60,
+    "warna": "#ffffff"
+  },
+  "id": "lower-third",
+  "nama": "Nama dan jabatan",
+  "sinonim": [
+    "lower third",
+    "nama",
+    "keterangan narasumber",
+    "label nama"
+  ],
+  "kelompok": "teks"
+}

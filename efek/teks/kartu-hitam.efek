@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "teks",
+  "parameter": [
+    {
+      "id": "warna",
+      "label": "Warna",
+      "tipe": "warna",
+      "bawaan": "#f3e3c3"
+    },
+    {
+      "id": "ukuran",
+      "label": "Ukuran",
+      "tipe": "angka",
+      "min": 24,
+      "maks": 200,
+      "bawaan": 72,
+      "satuan": "pt"
+    },
+    {
+      "id": "latar",
+      "label": "Warna latar",
+      "tipe": "warna",
+      "bawaan": "#000000"
+    }
+  ],
+  "shader": null,
+  "resep": null,
+  "teks": {
+    "latar": "#000000",
+    "tata": "tengah",
+    "animasi": "muncul",
+    "font": "Cormorant Garamond",
+    "berat": 600,
+    "ukuran": 72,
+    "warna": "#f3e3c3"
+  },
+  "id": "kartu-hitam",
+  "nama": "Kartu judul hitam",
+  "sinonim": [
+    "title card",
+    "layar hitam",
+    "kartu judul",
+    "black card"
+  ],
+  "kelompok": "teks"
+}

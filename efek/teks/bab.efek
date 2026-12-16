@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "teks",
+  "parameter": [
+    {
+      "id": "warna",
+      "label": "Warna",
+      "tipe": "warna",
+      "bawaan": "#f3e3c3"
+    },
+    {
+      "id": "ukuran",
+      "label": "Ukuran",
+      "tipe": "angka",
+      "min": 24,
+      "maks": 200,
+      "bawaan": 72,
+      "satuan": "pt"
+    }
+  ],
+  "shader": null,
+  "resep": null,
+  "teks": {
+    "latar": null,
+    "tata": "bab",
+    "animasi": "muncul",
+    "font": "Cormorant Garamond",
+    "berat": 600,
+    "ukuran": 72,
+    "warna": "#f3e3c3"
+  },
+  "id": "bab",
+  "nama": "Pembuka bab",
+  "sinonim": [
+    "chapter",
+    "bab",
+    "babak",
+    "bagian"
+  ],
+  "kelompok": "teks"
+}

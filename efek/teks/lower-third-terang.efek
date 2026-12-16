@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "teks",
+  "parameter": [
+    {
+      "id": "warna",
+      "label": "Warna",
+      "tipe": "warna",
+      "bawaan": "#1a1a1a"
+    },
+    {
+      "id": "ukuran",
+      "label": "Ukuran",
+      "tipe": "angka",
+      "min": 24,
+      "maks": 200,
+      "bawaan": 60,
+      "satuan": "pt"
+    },
+    {
+      "id": "latar",
+      "label": "Warna latar",
+      "tipe": "warna",
+      "bawaan": "#f3e3c3"
+    }
+  ],
+  "shader": null,
+  "resep": null,
+  "teks": {
+    "latar": "#f3e3c3",
+    "tata": "lower-third",
+    "animasi": "muncul",
+    "font": "Inter",
+    "berat": 600,
+    "ukuran": 60,
+    "warna": "#1a1a1a"
+  },
+  "id": "lower-third-terang",
+  "nama": "Nama di kotak terang",
+  "sinonim": [
+    "lower third terang",
+    "label terang",
+    "nama krem",
+    "keterangan"
+  ],
+  "kelompok": "teks"
+}

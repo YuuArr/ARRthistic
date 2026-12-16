@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "teks",
+  "parameter": [
+    {
+      "id": "warna",
+      "label": "Warna",
+      "tipe": "warna",
+      "bawaan": "#ffffff"
+    },
+    {
+      "id": "ukuran",
+      "label": "Ukuran",
+      "tipe": "angka",
+      "min": 24,
+      "maks": 200,
+      "bawaan": 70,
+      "satuan": "pt"
+    }
+  ],
+  "shader": null,
+  "resep": null,
+  "teks": {
+    "latar": null,
+    "tata": "judul",
+    "animasi": "pantul",
+    "font": "Inter",
+    "berat": 600,
+    "ukuran": 70,
+    "warna": "#ffffff"
+  },
+  "id": "judul-pantul",
+  "nama": "Judul memantul",
+  "sinonim": [
+    "bouncy title",
+    "judul pop",
+    "judul lucu",
+    "judul ceria"
+  ],
+  "kelompok": "teks"
+}

@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "teks",
+  "parameter": [
+    {
+      "id": "warna",
+      "label": "Warna",
+      "tipe": "warna",
+      "bawaan": "#2a2018"
+    },
+    {
+      "id": "ukuran",
+      "label": "Ukuran",
+      "tipe": "angka",
+      "min": 24,
+      "maks": 200,
+      "bawaan": 64,
+      "satuan": "pt"
+    },
+    {
+      "id": "latar",
+      "label": "Warna latar",
+      "tipe": "warna",
+      "bawaan": "#f3e3c3"
+    }
+  ],
+  "shader": null,
+  "resep": null,
+  "teks": {
+    "latar": "#f3e3c3",
+    "tata": "tengah",
+    "animasi": "ketik",
+    "font": "Cormorant Garamond",
+    "berat": 600,
+    "ukuran": 64,
+    "warna": "#2a2018"
+  },
+  "id": "kartu-krem",
+  "nama": "Kartu krem ketik",
+  "sinonim": [
+    "cream card",
+    "kartu krem",
+    "catatan",
+    "surat"
+  ],
+  "kelompok": "teks"
+}

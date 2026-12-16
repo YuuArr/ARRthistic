@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "teks",
+  "parameter": [
+    {
+      "id": "warna",
+      "label": "Warna",
+      "tipe": "warna",
+      "bawaan": "#d8d0c0"
+    },
+    {
+      "id": "ukuran",
+      "label": "Ukuran",
+      "tipe": "angka",
+      "min": 24,
+      "maks": 200,
+      "bawaan": 70,
+      "satuan": "pt"
+    }
+  ],
+  "shader": null,
+  "resep": null,
+  "teks": {
+    "latar": null,
+    "tata": "tengah",
+    "animasi": "kedip",
+    "font": "Cormorant Garamond",
+    "berat": 600,
+    "ukuran": 70,
+    "warna": "#d8d0c0"
+  },
+  "id": "teks-horor",
+  "nama": "Teks horor berkedip",
+  "sinonim": [
+    "horror text",
+    "seram",
+    "kedip",
+    "mistis"
+  ],
+  "kelompok": "teks"
+}

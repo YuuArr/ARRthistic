@@ -20,6 +20,7 @@ export interface BarisTeks {
   warna: string;
   x: number;
   y: number; // tengah baris
+  penuh?: string; // animasi ketik: teks lengkap baris ini, untuk posisi huruf
 }
 
 export interface TataHasil {
@@ -110,7 +111,7 @@ export function potongHuruf(t: TataHasil, pecahan: number): TataHasil {
     baris: t.baris.map((b) => {
       const ambil = Math.min(b.teks.length, Math.max(0, sisa));
       sisa -= ambil;
-      return { ...b, teks: b.teks.slice(0, ambil) };
+      return { ...b, teks: b.teks.slice(0, ambil), penuh: b.teks };
     }),
   };
 }
@@ -128,15 +129,21 @@ function gambarBaris(ctx: Konteks2D, b: BarisTeks) {
   ctx.font = b.font;
   ctx.fillStyle = b.warna;
   ctx.textBaseline = 'middle';
-  if (!b.spasi) {
+  if (!b.spasi && b.penuh === undefined) {
     ctx.textAlign = b.rata;
     ctx.fillText(b.teks, b.x, b.y);
     return;
   }
+  // Posisi dihitung dari teks penuh: saat diketik, huruf yang sudah ada tidak bergeser.
+  const acuan = b.penuh ?? b.teks;
   const tambahan = b.spasi * b.ukuran;
-  const lebar = ctx.measureText(b.teks).width + tambahan * Math.max(0, b.teks.length - 1);
+  const lebar = ctx.measureText(acuan).width + tambahan * Math.max(0, acuan.length - 1);
   let x = b.rata === 'center' ? b.x - lebar / 2 : b.x;
   ctx.textAlign = 'left';
+  if (!b.spasi) {
+    ctx.fillText(b.teks, x, b.y);
+    return;
+  }
   for (const huruf of b.teks) {
     ctx.fillText(huruf, x, b.y);
     x += ctx.measureText(huruf).width + tambahan;

@@ -22,21 +22,21 @@
   "shader": null,
   "resep": null,
   "teks": {
+    "latar": null,
     "tata": "tengah",
     "animasi": "muncul",
     "font": "Cormorant Garamond",
     "berat": 600,
     "ukuran": 72,
-    "warna": "#f3e3c3",
-    "latar": null
+    "warna": "#f3e3c3"
   },
   "id": "teks-dramatis",
   "nama": "Teks dramatis",
-  "kelompok": "teks",
   "sinonim": [
     "judul dramatis",
     "kutipan",
     "teks tengah",
     "dramatic text"
-  ]
+  ],
+  "kelompok": "teks"
 }

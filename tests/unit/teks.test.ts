@@ -54,5 +54,7 @@ describe('tata teks', () => {
     expect(potongHuruf(t, 0).baris.map((b) => b.teks)).toEqual(['', '']);
     expect(potongHuruf(t, 0.5).baris.map((b) => b.teks).join('|')).toBe('XY|ab');
     expect(potongHuruf(t, 1).baris.map((b) => b.teks)).toEqual(['XY', 'ab cd']);
+    // Teks penuh disimpan supaya huruf digambar di posisi akhirnya (baris tidak bergeser saat mengetik).
+    expect(potongHuruf(t, 0.5).baris.map((b) => b.penuh)).toEqual(['XY', 'ab cd']);
   });
 });

@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "teks",
+  "parameter": [
+    {
+      "id": "warna",
+      "label": "Warna",
+      "tipe": "warna",
+      "bawaan": "#ff4a4a"
+    },
+    {
+      "id": "ukuran",
+      "label": "Ukuran",
+      "tipe": "angka",
+      "min": 24,
+      "maks": 200,
+      "bawaan": 64,
+      "satuan": "pt"
+    }
+  ],
+  "shader": null,
+  "resep": null,
+  "teks": {
+    "latar": null,
+    "tata": "judul",
+    "animasi": "kedip",
+    "font": "Inter",
+    "berat": 600,
+    "ukuran": 64,
+    "warna": "#ff4a4a"
+  },
+  "id": "judul-kedip",
+  "nama": "Judul berkedip",
+  "sinonim": [
+    "glitch title",
+    "judul kedip",
+    "judul tegang",
+    "flicker title"
+  ],
+  "kelompok": "teks"
+}

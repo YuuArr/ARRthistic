@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "teks",
+  "parameter": [
+    {
+      "id": "warna",
+      "label": "Warna",
+      "tipe": "warna",
+      "bawaan": "#ffffff"
+    },
+    {
+      "id": "ukuran",
+      "label": "Ukuran",
+      "tipe": "angka",
+      "min": 24,
+      "maks": 200,
+      "bawaan": 80,
+      "satuan": "pt"
+    }
+  ],
+  "shader": null,
+  "resep": null,
+  "teks": {
+    "latar": null,
+    "tata": "judul",
+    "animasi": "perbesar",
+    "font": "Cormorant Garamond",
+    "berat": 600,
+    "ukuran": 80,
+    "warna": "#ffffff"
+  },
+  "id": "judul-besar",
+  "nama": "Judul besar",
+  "sinonim": [
+    "big title",
+    "judul",
+    "headline",
+    "judul video"
+  ],
+  "kelompok": "teks"
+}

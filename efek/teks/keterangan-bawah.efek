@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "teks",
+  "parameter": [
+    {
+      "id": "warna",
+      "label": "Warna",
+      "tipe": "warna",
+      "bawaan": "#ffffff"
+    },
+    {
+      "id": "ukuran",
+      "label": "Ukuran",
+      "tipe": "angka",
+      "min": 24,
+      "maks": 200,
+      "bawaan": 56,
+      "satuan": "pt"
+    }
+  ],
+  "shader": null,
+  "resep": null,
+  "teks": {
+    "latar": null,
+    "tata": "bawah-kiri",
+    "animasi": "muncul",
+    "font": "Inter",
+    "berat": 600,
+    "ukuran": 56,
+    "warna": "#ffffff"
+  },
+  "id": "keterangan-bawah",
+  "nama": "Keterangan bawah",
+  "sinonim": [
+    "caption",
+    "subtitle",
+    "teks bawah",
+    "keterangan"
+  ],
+  "kelompok": "teks"
+}

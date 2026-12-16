@@ -22,6 +22,6 @@ test('semua_efek_bawaan_render_tanpa_galat', async ({ page }) => {
     expect(h.uji, nama).toBeNull();
     expect(h.masalah, nama).toEqual([]);
     // Gambar contoh terang; efek apa pun (kecuali gelap total sesaat, mis. kedip hitam) harus menyisakan gambar.
-    if (!['fade-hitam'].includes(h.id)) expect(h.bagianTerang, nama).toBeGreaterThan(0.3);
+    if (!['fade-hitam', 'kartu-hitam'].includes(h.id)) expect(h.bagianTerang, nama).toBeGreaterThan(0.3);
   }
 });

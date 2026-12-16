@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "teks",
+  "parameter": [
+    {
+      "id": "warna",
+      "label": "Warna",
+      "tipe": "warna",
+      "bawaan": "#ffffff"
+    },
+    {
+      "id": "ukuran",
+      "label": "Ukuran",
+      "tipe": "angka",
+      "min": 24,
+      "maks": 200,
+      "bawaan": 52,
+      "satuan": "pt"
+    }
+  ],
+  "shader": null,
+  "resep": null,
+  "teks": {
+    "latar": null,
+    "tata": "bawah-kiri",
+    "animasi": "ketik",
+    "font": "Inter",
+    "berat": 400,
+    "ukuran": 52,
+    "warna": "#ffffff"
+  },
+  "id": "keterangan-ketik",
+  "nama": "Keterangan diketik",
+  "sinonim": [
+    "caption ketik",
+    "lokasi",
+    "tanggal",
+    "typewriter caption"
+  ],
+  "kelompok": "teks"
+}
