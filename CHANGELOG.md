@@ -1,0 +1,26 @@
+# Changelog
+
+## 0.1.0 — not released yet
+
+First version.
+
+### Editing
+- Projects in 9:16 or 16:9 at 24, 25 or 30 fps, saved as `.arrt`.
+- Import video, photos and audio by button or drag and drop. Phone video gets a 540p preview copy in the background.
+- Timeline with Text, Effect, Overlay, Video 1, Video 2, Music and Narration rows. Drag, trim, split, delete, snap, close gaps, zoom, hide and mute rows.
+- Clip settings: speed 0.25×–4×, volume, mute, fades, fit mode, blend mode, opacity, freeze frame.
+- Undo and redo for every change.
+
+### Effects
+- 132 built-in effects: 21 motion, 33 colour, 22 texture and film, 12 focus and blur, 26 transitions, 17 text styles.
+- Effects sit on their own row and apply to everything below them.
+- "Type an effect" search (Ctrl+F) with typo tolerance and synonyms.
+- Gallery with animated previews, tabs, search and favourites.
+- Install `.efek` and `.cube` files; save tweaked effects as your own.
+
+### Safety
+- Autosave 2 seconds after each change, plus a recovery copy after a crash.
+- Missing media is marked and can be relinked.
+
+### Export
+- MP4 (H.264 + AAC) at 1080p, rendered with the same engine as the preview.

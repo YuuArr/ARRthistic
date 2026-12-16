@@ -1,0 +1,130 @@
+# Panduan ARRthistic
+
+ARRthistic adalah editor video ringan untuk Windows. Panduan ini menjelaskan cara memakainya dari awal sampai video jadi.
+
+## 1. Memasang
+
+1. Unduh `ARRthistic_…_x64-setup.exe` dari halaman Releases.
+2. Saat dibuka, Windows menampilkan "Windows protected your PC". Klik **More info**, lalu **Run anyway**. Peringatan ini muncul karena installer belum ditandatangani, bukan karena berbahaya.
+3. Ikuti langkah installer. Bila Windows belum punya WebView2, installer mengunduhnya otomatis.
+
+## 2. Membuat proyek
+
+![Layar awal](gambar/awal.png)
+
+1. Klik **Proyek baru**.
+2. Isi nama video, pilih bentuk layar: **9:16** (Shorts, Reels, TikTok) atau **16:9** (YouTube biasa).
+3. Pilih kecepatan gambar: 24, 25, atau 30 fps. Bila ragu, pilih 30.
+4. Klik **Buat proyek**.
+
+Untuk membuka proyek lama, klik **Buka proyek** lalu pilih berkas `.arrt`.
+
+## 3. Memasukkan bahan
+
+![Layar editor](gambar/editor.png)
+
+- Klik **＋ Masukkan file**, atau seret file dari Explorer ke jendela.
+- Video, foto, dan suara muncul di panel **Bahan** (kiri).
+- Video dari HP disiapkan dulu di latar (membuat salinan kecil agar pratinjau lancar). Selama itu bahan sudah bisa dipakai.
+
+## 4. Menyusun timeline
+
+Timeline punya tujuh baris, dari atas ke bawah:
+
+| Baris | Isi |
+|---|---|
+| Teks | tulisan di layar |
+| Efek | efek yang mengenai semua yang ada di bawahnya |
+| Overlay | gambar atau video di atas video utama |
+| Video 2 | video lapis kedua |
+| Video 1 | video utama |
+| Musik | lagu latar |
+| Narasi | suara narasi |
+
+- **Menaruh bahan:** seret dari panel Bahan ke baris. Di Video 1, klip baru otomatis menempel di ujung klip terakhir.
+  - Tahan **Shift** saat melepas: masuk ke Video 2.
+  - Tahan **Alt** saat melepas: masuk ke Overlay.
+- **Menggeser:** seret klip ke kiri atau kanan. Klip menempel ke tepi klip lain dan ke playhead.
+- **Memendekkan:** seret ujung kiri atau kanan klip.
+- **Memotong:** letakkan playhead (garis merah), lalu tekan **S**.
+- **Menghapus:** pilih, lalu tekan **Delete**.
+- **🧲 Rapat:** menutup celah kosong di Video 1.
+- **Memperbesar timeline:** tahan **Ctrl** sambil memutar roda mouse.
+- **👁 / 🔊** di kiri baris: sembunyikan baris atau bisukan suara.
+
+## 5. Memakai efek
+
+**Cara cepat:** tekan **Ctrl+F**, ketik nama efek (misalnya `zoom pelan`, `hangat`, `glitch`), lalu tekan **Enter**. Salah ketik sedikit tetap ketemu. Bahasa Inggris juga bisa.
+
+**Lewat galeri:** klik **Galeri efek**.
+
+![Galeri efek](gambar/galeri.png)
+
+- Arahkan mouse ke kartu untuk melihat animasinya.
+- Klik kartu untuk memakai efek.
+- Klik ☆ untuk menjadikan favorit. Favorit naik ke atas.
+
+Efek dipasang sebagai balok di baris **Efek**, di posisi playhead. Balok efek mengenai semua yang ada di bawahnya. Panjangkan baloknya untuk mengenai lebih banyak klip.
+
+Pilih balok efek untuk mengatur nilainya di panel **Pengaturan** (kanan). **Matikan** menyembunyikan efek sementara tanpa menghapusnya.
+
+**Menyimpan efek sendiri:** setelah mengatur nilai, klik **💾 Simpan sebagai efek saya**, beri nama, lalu klik Simpan. Efek muncul di galeri, tab **Efek saya**.
+
+**Memasang efek dari orang lain:** seret berkas `.efek` atau LUT `.cube` ke jendela, atau pilih lewat **＋ Masukkan file**. Efek yang rusak ditolak dengan pesan alasannya.
+
+## 6. Transisi
+
+1. Letakkan playhead di dekat sambungan dua klip (paling jauh 1 detik).
+2. Pilih transisi dari galeri (tab **Transisi**) atau ketik namanya.
+3. Transisi tampil sebagai penanda kecil di sambungan. Pilih untuk mengatur panjangnya.
+
+## 7. Teks
+
+1. Pilih gaya teks dari galeri (tab **Teks**) atau ketik, misalnya `bab` atau `ketik`.
+2. Pilih balok teks, lalu tulis isinya di panel Pengaturan. Beberapa gaya punya **teks kecil** (misalnya jabatan di bawah nama).
+3. Ubah warna dan ukuran bila perlu.
+
+## 8. Mengatur klip
+
+Pilih klip, lalu di panel Pengaturan:
+
+- **Kecepatan:** 0,25× sampai 4×.
+- **Volume** dan **Bisu**.
+- **Muncul / hilang perlahan:** fade di awal dan akhir klip.
+- **Ukuran di layar:** isi penuh, utuh dengan latar blur, atau utuh dengan latar hitam.
+- **Cara bercampur** dan **Opasitas** (untuk overlay).
+- **❄ Bekukan frame di sini:** menyisipkan gambar diam 3 detik dari posisi playhead.
+
+## 9. Menyimpan
+
+- **Ctrl+S** menyimpan. **Ctrl+Shift+S** menyimpan dengan nama lain.
+- Setelah proyek pernah disimpan, aplikasi menyimpan sendiri 2 detik setelah setiap perubahan.
+- Tanda **•** di sebelah nama berarti ada perubahan yang belum tersimpan.
+- Bila laptop mati mendadak, saat dibuka lagi aplikasi menawarkan **Pulihkan**.
+- Bila file bahan dipindah, bahan ditandai merah. Klik **Cari file** untuk menunjuk lokasi barunya.
+
+## 10. Ekspor
+
+1. Klik **Ekspor MP4**.
+2. Pilih lokasi dan nama file.
+3. Klik **Mulai ekspor**. Kemajuan tampil dalam persen. Ekspor bisa dibatalkan.
+
+Hasilnya MP4 (H.264 + AAC) 1080p, siap diunggah ke YouTube, Instagram, atau TikTok.
+
+## Pintasan keyboard
+
+| Tombol | Fungsi |
+|---|---|
+| Spasi | putar / jeda |
+| S | potong di playhead |
+| Delete | hapus yang dipilih |
+| ← / → | mundur / maju 1 frame |
+| Shift + ← / → | mundur / maju 1 detik |
+| Ctrl+Z | urungkan |
+| Ctrl+Y | ulangi |
+| Ctrl+S | simpan |
+| Ctrl+F | ketik efek |
+
+## Membersihkan ruang disk
+
+Salinan kecil video disimpan di `%LOCALAPPDATA%\ARRthistic\proxy`. Di layar awal, klik **Bersihkan salinan kecil** untuk menghapusnya. Salinan dibuat ulang otomatis saat proyek dibuka lagi.

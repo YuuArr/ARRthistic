@@ -1,5 +1,119 @@
 # ARRthistic
 
-A lightweight, beginner-friendly video editor for Windows with an Indonesian interface. Effects live on their own layer above your clips, and new effects install as small `.efek` files.
+A lightweight video editor for Windows, built for beginners who make short story videos (Shorts, Reels, TikTok and long 16:9 videos). The interface is in Indonesian.
 
-Work in progress. The current build only contains the capability check used to pick the fastest preview and export path for the target laptop.
+![ARRthistic editor with two clips, a colour effect and a text block on the timeline](docs/gambar/editor.png)
+
+<!-- Demo GIF: recorded by the maintainer with stock footage, added before the v0.1.0 release. -->
+
+## The problem
+
+I edit narrated story videos on a mid-range laptop (Core i5-11300H, Iris Xe, 8 GB RAM). Professional editors felt heavy on it, and applying the same "look" to many clips took too many clicks. Free mobile editors were easy, but they lock effects inside their own apps.
+
+## What ARRthistic does
+
+- **Effects live on their own layer.** An effect is a block on the *Efek* row above your clips. Stretch it, and everything under it gets the effect. You never need to copy effects from clip to clip.
+- **Type to find an effect.** Press `Ctrl+F` and type in Indonesian or English (`zoom pelan`, `warm`, `glitch`). Search allows typos and synonyms. Press Enter to apply.
+- **132 built-in effects** in six groups, each with an animated preview in the gallery:
+
+  | Group | Count | Examples |
+  |---|---|---|
+  | Motion | 21 | slow zoom, Ken Burns, punch-in, shake, handheld |
+  | Colour | 33 | warm moody, teal-orange, sepia, bleach bypass, colour correction |
+  | Texture & film | 22 | film grain, VHS, glitch, light leaks, rain, snow, bokeh |
+  | Focus & blur | 12 | blur, tilt-shift, vignette, zoom blur, sharpen |
+  | Transitions | 26 | dissolve, push, wipe, iris, glitch, paper tear, clock wipe |
+  | Text | 17 | dramatic centre text, typewriter, chapter card, lower third |
+
+- **Effects are small files, not code.** A `.efek` file is JSON with a GLSL shader, a recipe that stacks other effects, a text style, or a colour LUT. Install one by dropping it on the window. `.cube` LUTs from other tools also work. See [docs/format-efek.md](docs/format-efek.md).
+- **Save your own look.** Tweak an effect, then click *Simpan sebagai efek saya* to keep it.
+- **Safe by default.** The app saves 2 seconds after every change and keeps a recovery copy. If a media file moves, it is marked red and you can relink it.
+- **Preview matches export.** Both use the same WebGL2 renderer. Export renders every frame at full size, encodes H.264 with WebCodecs (on the GPU when available), and mixes the audio with FFmpeg.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph WebView2["WebView2 (Svelte 5 + TypeScript)"]
+    UI[Editor UI] --> Model[Project model<br/>pure, undoable commands]
+    Model --> Plan[Frame plan<br/>pure]
+    Plan --> GL[WebGL2 compositor<br/>shaders, LUTs, text]
+    GL --> Preview[Preview 540p<br/>from proxy video]
+    GL --> Encode[Export 1080p<br/>WebCodecs H.264 via mediabunny]
+  end
+  subgraph Rust["Tauri 2 (Rust)"]
+    Files[Atomic save, recovery,<br/>effect folder, cache]
+    Sidecar[FFmpeg / FFprobe sidecar]
+  end
+  UI <--> Files
+  UI --> Sidecar
+  Sidecar -->|probe, proxy, audio mix, mux| UI
+  Encode -->|streamed MP4 chunks| Files
+```
+
+More detail in [docs/arsitektur.md](docs/arsitektur.md).
+
+## Technical decisions
+
+| Decision | Why |
+|---|---|
+| **Tauri 2 instead of Electron** | It uses the WebView2 already in Windows, so the installer is small and idle RAM stays low on an 8 GB laptop. |
+| **One WebGL2 renderer for preview and export** | What you see is what you export. Every effect is tested once, in one place. |
+| **Effects as data (`.efek` JSON + GLSL), never JavaScript** | Shared effects cannot run code on your machine. Files are validated strictly, limited to 256 KB, and shaders are compiled before install. |
+| **Proxy video for preview** | Phone footage (HEVC, 4K) is converted in the background to a small 540p H.264 copy, so the timeline stays smooth. Export always reads the original file. |
+| **FFmpeg as a sidecar** | It probes files, makes proxies and handles audio. The LGPL build keeps the licence simple. Video encoding runs in WebCodecs, using the GPU encoder when the laptop has one. |
+| **Deterministic randomness** | Grain, glitch and dust use the frame number and a seed, so preview and export match exactly. |
+
+## Install
+
+1. Download `ARRthistic_x.y.z_x64-setup.exe` from [Releases](https://github.com/YuuArr/ARRthistic/releases).
+2. Windows SmartScreen will warn you because the installer is not signed. Click **More info**, then **Run anyway**.
+3. The installer adds WebView2 if your Windows does not have it.
+
+A Windows guide in Indonesian is in [docs/panduan.md](docs/panduan.md).
+
+## Build from source
+
+Requires Node 22, Rust stable and, on Windows, the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
+
+```bash
+npm ci
+```
+
+```bash
+npm run ffmpeg
+```
+
+```bash
+npx tauri dev
+```
+
+`npm run ffmpeg` downloads the BtbN LGPL FFmpeg build on Windows, or links the system `ffmpeg` on Linux.
+
+## Tests
+
+```bash
+npm run lint && npm run check && npm test && npm run test:gl
+```
+
+```bash
+cargo test --manifest-path src-tauri/Cargo.toml
+```
+
+- **Unit (Vitest):** timeline commands and undo, frame planning, effect validation, search, save and recovery, export flow with fake tools.
+- **Render (Playwright + SwiftShader):** every built-in effect is rendered and checked. Golden tests check, for example, that zoom keeps the centre fixed, that no motion effect shows black edges, that grain keeps average brightness, and that every transition starts exactly on the left clip and ends exactly on the right one.
+- **UI (Playwright):** the app runs in the browser against a fake backend, covering import, drag and drop, trimming, the gallery, recovery and export.
+- CI runs all of this on every push and builds the Windows installer.
+
+A manual test checklist for a real laptop is in [docs/uji-manual.md](docs/uji-manual.md).
+
+## Limitations
+
+- Windows 10/11 only. Output is MP4 (H.264 + AAC) at 1080p, 24/25/30 fps, in 9:16 or 16:9.
+- Animated effect values (start → end) come from the effect itself. There is no keyframe editor.
+- No audio effects other than volume, fades and mute.
+- The installer is not code-signed.
+
+## Licence
+
+MIT. Third-party components (FFmpeg, fonts, mediabunny) are listed in [THIRD_PARTY.md](THIRD_PARTY.md).

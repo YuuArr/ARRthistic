@@ -1,0 +1,48 @@
+# Uji manual di laptop sungguhan
+
+Tes otomatis berjalan di Linux dengan GPU tiruan. Daftar ini memeriksa hal yang hanya bisa dilihat di Windows asli: WebView2, GPU Intel, FFmpeg, file dari HP, kecepatan, dan memori.
+
+**Laptop acuan:** Core i5-11300H, Iris Xe, RAM 8 GB, SSD 256 GB, Windows 11.
+
+**Bahan uji (footage stok atau rekaman sendiri, tanpa wajah orang lain):**
+
+- 1 narasi WAV/MP3 sekitar 3 menit
+- 10 klip video dari HP (campur 1080p dan 4K, ada yang HEVC)
+- 5 foto
+- 1 lagu latar
+
+Isi kolom **Hasil** dengan ✓ atau ✗. Tulis apa yang terjadi di **Catatan**, terutama untuk ✗.
+
+| No | Langkah | Yang diharapkan | Hasil | Catatan |
+|---|---|---|---|---|
+| 1 | Pasang dari installer. SmartScreen: More info → Run anyway | Terpasang, ikon muncul di Start | | |
+| 2 | Buka aplikasi. Di layar awal, jalankan Cek kemampuan laptop | Layar awal tanpa pesan galat; hasil cek menyebut H.264 dan WebGL2 tersedia | | |
+| 3 | Proyek baru 9:16, 30 fps | Editor terbuka, timeline kosong | | |
+| 4 | Masukkan narasi, 10 klip, 5 foto, 1 lagu sekaligus | Semua muncul di Bahan. Video menampilkan "menyiapkan" lalu siap | | |
+| 5 | Catat lama menyiapkan 10 klip | Selesai, tidak macet | | menit: |
+| 6 | Susun klip di Video 1, narasi di Narasi, lagu di Musik | Klip menempel berurutan | | |
+| 7 | Potong (S), hapus (Delete), geser, pendekkan ujung klip | Semua bekerja; Ctrl+Z membatalkan | | |
+| 8 | Pakai 10 efek dari galeri | Pratinjau berubah sesuai efek | | |
+| 9 | Pakai 5 efek lewat Ctrl+F (coba 1 dengan salah ketik) | Efek ketemu dan terpasang | | |
+| 10 | Pasang 3 transisi di sambungan klip | Transisi terlihat saat diputar | | |
+| 11 | Tambah 2 teks (1 gaya ketik, 1 lower-third) | Teks terbaca, animasi jalan | | |
+| 12 | Bekukan frame di tengah satu klip | Gambar diam 3 detik tersisip, sisa klip bergeser | | |
+| 13 | Ubah satu klip ke kecepatan 0,5× | Klip melambat dan memanjang | | |
+| 14 | Atur volume lagu 30 %, fade masuk/keluar | Suara lagu lebih pelan, halus di ujung | | |
+| 15 | Simpan efek sendiri ("Simpan sebagai efek saya") | Muncul di tab Efek saya | | |
+| 16 | Simpan (Ctrl+S), tutup proyek, buka lagi | Semua sama seperti sebelum ditutup | | |
+| 17 | Ubah sesuatu, lalu matikan paksa lewat Task Manager. Buka lagi | Muncul tawaran Pulihkan; hasil pulih berisi perubahan terakhir | | |
+| 18 | Tutup, pindahkan satu file bahan ke folder lain, buka proyek | Bahan ditandai merah; Cari file menyambungkan lagi | | |
+| 19 | Ekspor seluruh video (±3 menit) | Selesai tanpa galat | | lama ekspor: |
+| 20 | Buka hasil di Media Player Windows | Gambar dan suara sinkron dari awal sampai akhir | | |
+| 21 | Bandingkan hasil dengan pratinjau di 3 titik | Warna, efek, dan teks sama | | |
+| 22 | Task Manager: RAM saat diam di editor | Di bawah ±600 MB | | MB: |
+| 23 | Task Manager: RAM saat memutar pratinjau | Tidak terus naik selama 2 menit | | MB: |
+| 24 | Putar pratinjau dengan 3 efek bertumpuk | Lancar (tidak patah-patah berat); suara tidak putus | | kesan: |
+| 25 | Proyek baru 16:9, masukkan 2 klip, ekspor 10 detik | Hasil 1920×1080 benar | | |
+| 26 | Seret satu berkas `.cube` ke jendela | Terpasang sebagai efek warna | | |
+| 27 | Bersihkan salinan kecil di layar awal, buka proyek lagi | Salinan dibuat ulang, proyek tetap bisa diedit | | |
+
+## Bila ada ✗
+
+Tulis langkah, apa yang terlihat, dan pesan galat (salin teksnya). Untuk masalah kecepatan atau ekspor, buka **Cek kemampuan laptop** di layar awal, klik **Mulai cek**, lalu **Simpan ke berkas**, dan lampirkan laporannya. Laporan itu hanya berisi kemampuan laptop, bukan isi proyek.
