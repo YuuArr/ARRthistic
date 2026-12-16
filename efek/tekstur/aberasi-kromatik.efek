@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [
+    {
+      "id": "kuat",
+      "label": "Kekuatan",
+      "tipe": "angka",
+      "min": 0,
+      "maks": 100,
+      "bawaan": 40,
+      "satuan": "%",
+      "animasi": true
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nuniform float u_kuat;\nvoid main() {\n  vec2 d = (v_uv - 0.5) * (u_kuat / 100.0) * 0.03;\n  vec4 c = texture(u_sumber, v_uv);\n  warna = vec4(texture(u_sumber, v_uv + d).r, c.g, texture(u_sumber, v_uv - d).b, c.a);\n}",
+  "resep": null,
+  "teks": null,
+  "id": "aberasi-kromatik",
+  "nama": "Aberasi kromatik",
+  "kelompok": "tekstur",
+  "sinonim": [
+    "chromatic aberration",
+    "rgb split",
+    "warna pecah",
+    "lensa"
+  ]
+}

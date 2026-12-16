@@ -141,3 +141,23 @@ test('golden_koreksi_netral_identitas', async ({ page }) => {
   const r = await jalankan(page, { id: 'koreksi-warna', progres: 0 });
   expect(selisihMaks(r.keluar, r.a)).toBeLessThanOrEqual(2);
 });
+
+test('golden_grain_rata_rata_terjaga', async ({ page }) => {
+  for (const id of ['grain', 'grain-warna', 'grain-kasar', 'noise-tv']) {
+    const r = await jalankan(page, { id, progres: 0.5, masukan: 'abu', waktu: 1.3 });
+    expect(Math.abs(rataLuma(r.keluar) - rataLuma(r.a)), `${id} rata-rata`).toBeLessThanOrEqual(2);
+    expect(selisihMaks(r.keluar, r.a), `${id} berbutir`).toBeGreaterThan(4);
+  }
+});
+
+test('golden_deterministik', async ({ page }) => {
+  for (const id of ['grain', 'glitch', 'debu-goresan', 'vhs']) {
+    const o = { id, progres: 0.4, waktu: 0.75, seed: 7 };
+    const a = await jalankan(page, o);
+    const b = await jalankan(page, o);
+    expect(selisihMaks(a.keluar, b.keluar), `${id} sama persis`).toBe(0);
+  }
+  const satu = await jalankan(page, { id: 'grain', progres: 0.4, waktu: 0.75, seed: 7 });
+  const lain = await jalankan(page, { id: 'grain', progres: 0.4, waktu: 0.80, seed: 7 });
+  expect(selisihMaks(satu.keluar, lain.keluar), 'grain berubah tiap frame').toBeGreaterThan(4);
+});

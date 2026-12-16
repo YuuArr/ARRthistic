@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [
+    {
+      "id": "jumlah",
+      "label": "Jumlah",
+      "tipe": "angka",
+      "min": 0,
+      "maks": 100,
+      "bawaan": 50,
+      "satuan": "%"
+    },
+    {
+      "id": "miring",
+      "label": "Kemiringan",
+      "tipe": "angka",
+      "min": -50,
+      "maks": 50,
+      "bawaan": 10,
+      "satuan": "%"
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\n\nuint pcg(uint v) { uint s = v * 747796405u + 2891336453u; uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return (w >> 22u) ^ w; }\nfloat acak3(float a, float b, float c) { return float(pcg(uint(int(a) + 4096) ^ pcg(uint(int(b) + 4096) ^ pcg(uint(int(c) + 4096))))) / 4294967295.0; }\nfloat acak2(vec2 p) { return acak3(p.x, p.y, u_seed); }\nfloat derau(vec2 p) {\n  vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);\n  return mix(mix(acak2(i), acak2(i + vec2(1, 0)), f.x), mix(acak2(i + vec2(0, 1)), acak2(i + vec2(1, 1)), f.x), f.y);\n}\nuniform float u_jumlah; uniform float u_miring;\nvoid main() {\n  vec4 c = texture(u_sumber, v_uv);\n  vec2 p = v_uv * vec2(u_resolusi.x / u_resolusi.y, 1.0);\n  p.x += p.y * u_miring / 100.0;\n  float tetes = 0.0;\n  for (int lap = 0; lap < 3; lap++) {\n    float fl = float(lap);\n    vec2 q = vec2(p.x * (60.0 + 30.0 * fl), p.y * 3.0 + u_waktu * (3.0 + fl)) + 100.0;\n    vec2 s = floor(q);\n    if (acak3(s.x, s.y, fl + u_seed) < u_jumlah / 100.0 * 0.3) {\n      float y0 = acak3(s.x, s.y, fl + 50.0) * 0.6;\n      float fy = fract(q.y) - y0;\n      float garis = step(0.0, fy) * (1.0 - smoothstep(0.0, 0.35, fy)) * (1.0 - smoothstep(0.08, 0.25, abs(fract(q.x) - 0.5)));\n      tetes = max(tetes, garis * (0.5 - 0.1 * fl));\n    }\n  }\n  vec3 w = c.rgb * (1.0 - 0.12 * u_jumlah / 100.0) * vec3(0.96, 0.98, 1.0);\n  warna = vec4(clamp(w + vec3(0.8, 0.85, 0.9) * tetes, 0.0, 1.0), c.a);\n}",
+  "resep": null,
+  "teks": null,
+  "id": "hujan",
+  "nama": "Hujan",
+  "kelompok": "tekstur",
+  "sinonim": [
+    "rain",
+    "gerimis",
+    "air hujan",
+    "badai"
+  ]
+}

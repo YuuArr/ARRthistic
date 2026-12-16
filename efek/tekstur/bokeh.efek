@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [
+    {
+      "id": "jumlah",
+      "label": "Jumlah",
+      "tipe": "angka",
+      "min": 0,
+      "maks": 100,
+      "bawaan": 35,
+      "satuan": "%"
+    },
+    {
+      "id": "ukuran",
+      "label": "Ukuran",
+      "tipe": "angka",
+      "min": 20,
+      "maks": 200,
+      "bawaan": 100,
+      "satuan": "%"
+    },
+    {
+      "id": "warna",
+      "label": "Warna cahaya",
+      "tipe": "warna",
+      "bawaan": "#ffd9a0"
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\n\nuint pcg(uint v) { uint s = v * 747796405u + 2891336453u; uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return (w >> 22u) ^ w; }\nfloat acak3(float a, float b, float c) { return float(pcg(uint(int(a) + 4096) ^ pcg(uint(int(b) + 4096) ^ pcg(uint(int(c) + 4096))))) / 4294967295.0; }\nfloat acak2(vec2 p) { return acak3(p.x, p.y, u_seed); }\nfloat derau(vec2 p) {\n  vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);\n  return mix(mix(acak2(i), acak2(i + vec2(1, 0)), f.x), mix(acak2(i + vec2(0, 1)), acak2(i + vec2(1, 1)), f.x), f.y);\n}\nuniform float u_jumlah; uniform float u_ukuran; uniform vec3 u_warna;\nvoid main() {\n  vec4 c = texture(u_sumber, v_uv);\n  vec2 asp = vec2(u_resolusi.x / u_resolusi.y, 1.0);\n  vec3 tambah = vec3(0.0);\n  for (int lap = 0; lap < 3; lap++) {\n    float fl = float(lap);\n    vec2 p = v_uv * asp * (3.0 + fl * 2.0) + vec2(0.0, u_waktu * 0.03 * (fl + 1.0)) + 50.0;\n    vec2 s = floor(p);\n    if (acak3(s.x, s.y, fl + u_seed) < u_jumlah / 100.0) {\n      vec2 pos = 0.3 + 0.4 * vec2(acak3(s.x, s.y, fl + 40.0), acak3(s.x, s.y, fl + 80.0));\n      float r = (0.12 + 0.15 * acak3(s.x, s.y, 9.0)) * u_ukuran / 100.0;\n      float d = length(fract(p) - pos);\n      float bulat = (1.0 - smoothstep(r * 0.9, r, d)) * (0.55 + 0.45 * smoothstep(r * 0.5, r, d));\n      tambah += u_warna * bulat * (0.4 - 0.1 * fl);\n    }\n  }\n  vec3 l = clamp(tambah, 0.0, 1.0);\n  warna = vec4(1.0 - (1.0 - c.rgb) * (1.0 - l), c.a);\n}",
+  "resep": null,
+  "teks": null,
+  "id": "bokeh",
+  "nama": "Bokeh",
+  "kelompok": "tekstur",
+  "sinonim": [
+    "lampu bulat",
+    "cahaya bulat",
+    "bokeh lights",
+    "kerlip"
+  ]
+}

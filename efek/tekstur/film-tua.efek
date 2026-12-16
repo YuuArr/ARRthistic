@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [],
+  "shader": null,
+  "resep": [
+    {
+      "efekId": "film-lawas",
+      "nilai": {
+        "intensitas": 100
+      }
+    },
+    {
+      "efekId": "grain",
+      "nilai": {
+        "kuat": 30
+      }
+    },
+    {
+      "efekId": "debu-goresan",
+      "nilai": {
+        "jumlah": 60
+      }
+    },
+    {
+      "efekId": "kedip-proyektor",
+      "nilai": {
+        "kuat": 40
+      }
+    }
+  ],
+  "teks": null,
+  "id": "film-tua",
+  "nama": "Film tua lengkap",
+  "kelompok": "tekstur",
+  "sinonim": [
+    "old movie",
+    "film jadul",
+    "bioskop lama",
+    "film 8mm"
+  ]
+}
