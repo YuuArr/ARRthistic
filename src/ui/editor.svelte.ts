@@ -9,7 +9,7 @@ import { validasiEfek } from '../efek/format';
 import { buatResep, pasangBerkas, type UjiShader } from '../efek/pasang';
 import { cekPengganti, keTeksProyek } from '../inti/simpan';
 import {
-  aturBalok, aturKlip, bekukanFrame, gabung, hapus, potongDi, Riwayat, tambahBahan, tambahEfek, tambahKlip, tambahTeks, tambahTransisi, type Perintah,
+  aturBalok, aturKlip, bekukanFrame, gabung, gantiBahan, hapus, potongDi, Riwayat, trim, tambahBahan, tambahEfek, tambahKlip, tambahTeks, tambahTransisi, type Perintah,
 } from '../inti/perintah';
 import { akhirItem, akhirProyek, klipBaris } from '../inti/timeline';
 import { argsFrameFoto, argsGelombang } from '../media/ffmpeg-args';
@@ -121,7 +121,7 @@ export class Editor {
     if (media.length) await this.impor(media);
   }
 
-  async impor(paths: string[]) {
+  async impor(paths: string[]): Promise<Bahan[]> {
     const bahan = await this.antrean.impor(paths);
     for (const b of bahan) {
       this.lakukan(tambahBahan(b));
@@ -129,6 +129,50 @@ export class Editor {
     }
     if (bahan.length) this.beritahu(`${bahan.length} file dimasukkan.`);
     for (const b of bahan) void this.buatGelombang(b);
+    return bahan;
+  }
+
+  /** Ganti bahan sebuah klip; posisi dan panjang tetap. */
+  gantiKlip(klipId: string, bahanId: string): boolean {
+    const ok = this.lakukan(gantiBahan(klipId, bahanId));
+    if (ok) this.beritahu('Klip diganti. Ctrl+Z untuk membatalkan.');
+    return ok;
+  }
+
+  /** Pilih file baru lalu pakai untuk menggantikan klip terpilih. */
+  async gantiDenganFile() {
+    const pil = this.pilihan;
+    if (pil?.jenis !== 'klip' || pil.ids.length !== 1) {
+      this.beritahu('Pilih satu klip dulu, lalu tekan R untuk mengganti filenya.', true);
+      return;
+    }
+    const paths = await this.backend.dialogBuka({ judul: 'Ganti file klip', filter: FILTER_MEDIA.filter((f) => !f.ekstensi.includes('efek')) });
+    if (!paths?.length) return;
+    const ada = this.proyek.bahan.find((b) => b.path === paths[0]);
+    const b = ada ?? (await this.impor(paths.slice(0, 1)))[0];
+    if (b) this.gantiKlip(pil.ids[0], b.id);
+  }
+
+  /** Q/W: pangkas awal atau akhir semua yang dipilih sampai playhead (satu langkah urung). */
+  pangkasKePlayhead(sisi: 'awal' | 'akhir') {
+    const pil = this.pilihan;
+    if (!pil || pil.jenis === 'transisi') return;
+    const f = this.playhead;
+    const semua = [...this.proyek.klip, ...this.proyek.efek, ...this.proyek.teks].filter((x) => pil.ids.includes(x.id));
+    const kena = semua.filter((x) => f > x.mulai && f < akhirItem(x));
+    if (!kena.length) {
+      this.beritahu('Playhead harus berada di dalam yang dipilih untuk memangkas.', true);
+      return;
+    }
+    this.lakukan(gabung('Pangkas', kena.map((x) => trim(x.id, sisi, f))));
+  }
+
+  /** M: bisukan / bunyikan klip terpilih. */
+  bisuTerpilih() {
+    const pil = this.pilihan;
+    if (pil?.jenis !== 'klip') return;
+    const semuaBisu = this.proyek.klip.filter((k) => pil.ids.includes(k.id)).every((k) => k.bisu);
+    this.aturKlipTerpilih({ bisu: !semuaBisu });
   }
 
   /** Gelombang suara untuk balok timeline. Gagal = balok tanpa gelombang (tidak mengganggu). */

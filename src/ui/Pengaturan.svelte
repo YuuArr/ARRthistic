@@ -1,6 +1,6 @@
 <script lang="ts">
   // Panel kanan: isi berubah sesuai yang dipilih (klip, balok efek, teks, transisi).
-  import type { Campur, Paskan } from '../inti/model';
+  import type { Campur, Crop, Paskan } from '../inti/model';
   import { keDetik, keFrame } from '../inti/waktu';
   import type { Editor } from './editor.svelte';
   import { namaBerkas } from './editor.svelte';
@@ -31,6 +31,8 @@
   const nomor = (e: Event) => Number((e.currentTarget as HTMLInputElement).value);
   const PASKAN = Object.keys(LABEL_PASKAN) as Paskan[];
   const CAMPUR = Object.keys(LABEL_CAMPUR) as Campur[];
+  const SISI_CROP: [keyof Crop, string][] = [['kiri', 'Kiri'], ['kanan', 'Kanan'], ['atas', 'Atas'], ['bawah', 'Bawah']];
+  const CROP_NOL: Crop = { kiri: 0, kanan: 0, atas: 0, bawah: 0 };
 </script>
 
 <aside class="pengaturan" data-uji="pengaturan">
@@ -81,6 +83,19 @@
           <button class:aktif={klip.campur === x} onclick={() => editor.aturKlipTerpilih({ campur: x })}>{LABEL_CAMPUR[x]}</button>
         {/each}
       </div>
+      <span class="sub">Crop (potong tepi gambar, %)</span>
+      <div class="crop">
+        {#each SISI_CROP as [sisi, label] (sisi)}
+          <label class="kolom">
+            <span>{label}</span>
+            <input type="number" min="0" max="45" step="1" data-uji="crop-{sisi}" value={Math.round((klip.crop?.[sisi] ?? 0) * 100)}
+              onchange={(e) => editor.aturKlipTerpilih({ crop: { ...CROP_NOL, ...klip.crop, [sisi]: nomor(e) / 100 } })} />
+          </label>
+        {/each}
+      </div>
+      {#if klip.crop}
+        <button class="kecil" onclick={() => editor.aturKlipTerpilih({ crop: undefined })}>Reset crop</button>
+      {/if}
       <label class="kolom">
         <span>Opasitas (%)</span>
         <input type="range" min="0" max="100" step="5" value={Math.round(klip.opasitas * 100)}
@@ -90,6 +105,9 @@
     <div class="aksi">
       {#if bahan?.jenis === 'video' && pil.ids.length === 1}
         <button onclick={() => editor.bekukanFrameDiSini()} title="Sisipkan gambar diam 3 detik dari frame di playhead">❄ Bekukan frame di sini</button>
+      {/if}
+      {#if pil.ids.length === 1}
+        <button onclick={() => editor.gantiDenganFile()} title="Ganti file klip ini; posisi dan panjangnya tetap (R)">🔁 Ganti file… (R)</button>
       {/if}
       <button onclick={() => editor.hapusPilihan()}>{T.hapus}</button>
     </div>
@@ -152,6 +170,8 @@
   .aktif { background: var(--aksen); border-color: var(--aksen); color: #fff; }
   .aksi { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
   .angka { color: var(--teks); }
+  .crop { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+  .kecil { margin-bottom: 10px; }
   .resep { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--garis); }
   .redup { color: var(--redup); }
 </style>

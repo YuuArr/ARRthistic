@@ -10,7 +10,9 @@ First version.
 - Timeline with Text, Effect, Overlay, Video 1, Video 2, Music and Narration rows. Drag, trim, split, delete, snap, close gaps, zoom, hide and mute rows.
 - Add up to 6 extra video, audio and effect rows each, like tracks in other editors. Extra effect rows only change the rows below them and can be moved up or down. Removing a row can be undone.
 - Effect and text blocks that overlap in time are stacked so each one stays visible and clickable.
-- Clip settings: speed 0.25×–4×, volume, mute, fades, fit mode, blend mode, opacity, freeze frame.
+- Clip settings: speed 0.25×–4×, volume, mute, fades, fit mode, blend mode, opacity, freeze frame, crop (up to 45 % per side).
+- Replace a clip's file (R, or Ctrl + drag a file onto the clip). Position, length and settings stay.
+- Keyboard shortcuts for split, trim to playhead, mute, crop, replace, jump to start/end, timeline zoom, gallery and export. Press ? or F1 for the list.
 - Undo and redo for every change.
 
 ### Effects

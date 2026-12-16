@@ -1,6 +1,6 @@
 // Perintah murni atas proyek + riwayat urungkan/ulangi.
 // Aturan: klip di baris yang sama tidak boleh bertumpuk; balok efek dan teks boleh bertumpuk.
-import type { Bahan, BalokEfek, BalokTeks, Baris, Klip, NilaiParam, Proyek, Transisi } from './model';
+import { CROP_MAKS_SISI, type Bahan, type BalokEfek, type BalokTeks, type Baris, type Crop, type Klip, type NilaiParam, type Proyek, type Transisi } from './model';
 import { BATAS_BARIS_TAMBAHAN, barisTambahan, jenisBaris, urutanBaris } from './baris';
 import { akhirItem, daftarPotongan, klipBaris, potonganTerdekat, tetangga } from './timeline';
 import { keFrame } from './waktu';
@@ -250,10 +250,24 @@ export const trim = (id: string, sisi: 'awal' | 'akhir', frameBaru: number) =>
 
 // Ubah properti klip. Kecepatan mengubah durasi (rentang sumber tetap); bila jadi menumpuk,
 // Video 1 dengan magnet mendorong klip berikutnya, baris lain dipendekkan sampai tetangga.
+/** Jepit crop ke batas; crop nol semua = tanpa crop. */
+export function rapikanCrop(c: Crop | undefined): Crop | undefined {
+  if (!c) return undefined;
+  const sisi = (x: number) => Math.min(CROP_MAKS_SISI, Math.max(0, Number.isFinite(x) ? x : 0));
+  const [kiri, kanan, atas, bawah] = [sisi(c.kiri), sisi(c.kanan), sisi(c.atas), sisi(c.bawah)];
+  return kiri || kanan || atas || bawah ? { kiri, kanan, atas, bawah } : undefined;
+}
+
 export const aturKlip = (id: string, ubah: Partial<Omit<Klip, 'id' | 'bahanId' | 'baris' | 'mulai'>>) =>
   perintah('Ubah klip', (p) => {
     const k = cariKlip(p, id);
     let baru: Klip = { ...k, ...ubah };
+    if ('crop' in ubah) {
+      const crop = rapikanCrop(ubah.crop);
+      const { crop: _lama, ...tanpa } = baru;
+      void _lama;
+      baru = crop ? { ...tanpa, crop } : tanpa;
+    }
     let q = p;
     if (ubah.kecepatan !== undefined && ubah.kecepatan !== k.kecepatan) {
       const durasi = Math.max(1, Math.round((k.durasi * k.kecepatan) / ubah.kecepatan));
@@ -265,6 +279,21 @@ export const aturKlip = (id: string, ubah: Partial<Omit<Klip, 'id' | 'bahanId' |
       }
     }
     return rapikanTransisi(gantiKlip(q, baru));
+  });
+
+/** Ganti bahan sebuah klip (replace): posisi, panjang, dan pengaturan tetap; sumber mulai dari awal. */
+export const gantiBahan = (id: string, bahanId: string) =>
+  perintah('Ganti bahan', (p) => {
+    const k = cariKlip(p, id);
+    const b = p.bahan.find((x) => x.id === bahanId);
+    if (!b) throw new Error('Bahan tidak ditemukan');
+    const lama = bahanDari(p, k);
+    if (lama.jenis === 'audio' && b.jenis !== 'audio') throw new Error('Klip suara hanya bisa diganti file suara.');
+    if (lama.jenis !== 'audio' && b.jenis === 'audio') throw new Error('Klip video hanya bisa diganti video atau foto.');
+    const { crop: _crop, ...tanpaCrop } = k;
+    void _crop;
+    const baru: Klip = { ...tanpaCrop, bahanId, masuk: 0, kecepatan: b.jenis === 'foto' ? 1 : k.kecepatan };
+    return rapikanTransisi(gantiKlip(p, { ...baru, durasi: Math.max(1, Math.min(k.durasi, durasiMaks(p, baru))) }));
   });
 
 export const tambahEfek = (def: DefEfekMinimal, mulai: number, durasi: number) =>

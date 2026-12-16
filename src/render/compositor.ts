@@ -3,7 +3,7 @@
 import { bacaCube, type Lut3d } from '../efek/cube';
 import type { DefEfek } from '../efek/format';
 import type { Pustaka } from '../efek/pustaka';
-import type { Bahan, Campur, Paskan, Proyek } from '../inti/model';
+import type { Bahan, Campur, Crop, Paskan, Proyek } from '../inti/model';
 import { nilaiPada } from '../inti/interpolasi';
 import { keadaanAnimasi } from './animasi-teks';
 import { type Fbo, type NilaiUniform, Penggambar, ukuranGambar } from './gl';
@@ -19,16 +19,18 @@ export interface SumberFrame {
 
 const KEPALA = '#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\n';
 
-// Menempatkan gambar luar (baris 0 = atas) ke layar: paskan, rotasi, dan isi di luar bidang gambar.
+// Menempatkan gambar luar (baris 0 = atas) ke layar: crop, paskan, rotasi, dan isi di luar bidang gambar.
+// u_crop = (kiri, kanan, atas, bawah) dalam arah tampilan (setelah rotasi).
 const LAPISAN = `${KEPALA}
 uniform sampler2D u_gambar; uniform sampler2D u_latar;
-uniform vec2 u_k; uniform int u_rotasi; uniform int u_luar;
+uniform vec2 u_k; uniform int u_rotasi; uniform int u_luar; uniform vec4 u_crop;
 void main() {
   vec2 d = (v_uv - 0.5) * u_k + 0.5;
   if (any(lessThan(d, vec2(0.0))) || any(greaterThan(d, vec2(1.0)))) {
     warna = u_luar == 2 ? texture(u_latar, v_uv) : (u_luar == 1 ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(0.0));
     return;
   }
+  d = vec2(u_crop.x, u_crop.w) + d * vec2(1.0 - u_crop.x - u_crop.y, 1.0 - u_crop.z - u_crop.w);
   vec2 t = vec2(d.x, 1.0 - d.y);
   vec2 c = t;
   if (u_rotasi == 1) c = vec2(t.y, 1.0 - t.x);
@@ -124,13 +126,14 @@ export function gambarFrame(g: Penggambar, p: Proyek, frame: number, sumber: Sum
     ganti(keluar);
   };
 
-  const tempatkan = (tekstur: WebGLTexture, w: number, h: number, rotasi: Rotasi, paskan: Paskan): Fbo => {
+  const tempatkan = (tekstur: WebGLTexture, w: number, h: number, rotasi: Rotasi, paskan: Paskan, crop?: Crop): Fbo => {
     const tegak = rotasi === 90 || rotasi === 270;
-    const as = (tegak ? h : w) / (tegak ? w : h);
+    const c = crop ?? { kiri: 0, kanan: 0, atas: 0, bawah: 0 };
+    const as = ((tegak ? h : w) * (1 - c.kiri - c.kanan)) / ((tegak ? w : h) * (1 - c.atas - c.bawah));
     const ac = g.lebar / g.tinggi;
     const tutup = as > ac ? [ac / as, 1] : [1, as / ac];
     const muat = as > ac ? [1, as / ac] : [ac / as, 1];
-    const dasar = { u_gambar: tekstur, u_rotasi: rotasi / 90 };
+    const dasar = { u_gambar: tekstur, u_rotasi: rotasi / 90, u_crop: [c.kiri, c.kanan, c.atas, c.bawah] };
     let latar: Fbo | null = null;
     if (paskan === 'muat-blur') {
       latar = g.ambilFbo();
@@ -158,7 +161,7 @@ export function gambarFrame(g: Penggambar, p: Proyek, frame: number, sumber: Sum
     const [w, h] = ukuranGambar(f.gambar);
     if (!w || !h) return null;
     const tekstur = g.teksturDari(f.gambar, `bahan:${s.bahan.id}`, s.bahan.jenis !== 'foto');
-    return tempatkan(tekstur, w, h, f.rotasi, s.klip.paskan);
+    return tempatkan(tekstur, w, h, f.rotasi, s.klip.paskan, s.klip.crop);
   };
 
   const kosong = () => {

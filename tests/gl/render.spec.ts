@@ -93,6 +93,30 @@ test('golden_paskan: foto 16:9 di proyek 9:16', async ({ page }) => {
   mirip(hasil[2].tengah, [0, 255, 0]);
 });
 
+test('golden_crop: crop membuang sisi gambar, arah setelah rotasi', async ({ page }) => {
+  const hasil = await page.evaluate(({ MERAH, BIRU }) => {
+    const A = window.ARR;
+    // Kiri merah, kanan biru.
+    const k = A.kanvas(40, 20, [{ x: 0, y: 0, l: 20, t: 20, w: MERAH as never }, { x: 20, y: 0, l: 20, t: 20, w: BIRU as never }]);
+    const satu = (crop: object, rotasi: 0 | 90 = 0) => {
+      const r = A.render({
+        lebar: 20, tinggi: 40, gambar: { f: { k, rotasi } },
+        proyek: { bahan: [A.bahan('f')], klip: [A.klip('k', 'f', 'video1', { crop: crop as never })] },
+      });
+      return [r.piksel(2, 20), r.piksel(18, 20), r.piksel(10, 20), r.piksel(10, 38)];
+    };
+    return {
+      buangKanan: satu({ kiri: 0, kanan: 0.45, atas: 0, bawah: 0 }),
+      buangKiri: satu({ kiri: 0.45, kanan: 0, atas: 0, bawah: 0 }),
+      // Diputar 90°: merah di atas, biru di bawah. Buang atas → tinggal biru.
+      putarBuangAtas: satu({ kiri: 0, kanan: 0, atas: 0.45, bawah: 0 }, 90),
+    };
+  }, { MERAH, BIRU });
+  for (const px of hasil.buangKanan) mirip(px, MERAH);
+  for (const px of hasil.buangKiri) mirip(px, BIRU);
+  for (const px of hasil.putarBuangAtas) mirip(px, BIRU);
+});
+
 test('golden_rotasi: sumber 4×2 diputar 90° dan 270°', async ({ page }) => {
   const hasil = await page.evaluate(({ MERAH, BIRU }) => {
     const A = window.ARR;

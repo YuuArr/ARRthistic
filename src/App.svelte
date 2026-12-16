@@ -20,7 +20,7 @@
   import { muatKemampuan } from './ui/kemampuan';
   import Pengaturan from './ui/Pengaturan.svelte';
   import Pratinjau from './ui/Pratinjau.svelte';
-  import { FILTER_PROYEK } from './ui/teks-ui';
+  import { FILTER_PROYEK, PINTASAN } from './ui/teks-ui';
   import Timeline from './ui/Timeline.svelte';
   import { pasangPintuUji, terapkanAwalUji } from './ui/uji';
 
@@ -42,6 +42,8 @@
   let bukaEkspor = $state(false);
   let tanyaTutup = $state(false);
   let bilah = $state<ReturnType<typeof Bilah>>();
+  let timeline = $state<ReturnType<typeof Timeline>>();
+  let bukaPintasan = $state(false);
 
   // Formulir proyek baru.
   let nama = $state('Video baru');
@@ -170,8 +172,9 @@
   function tombol(e: KeyboardEvent) {
     const ed = editor;
     if (!ed || layar !== 'editor' || bukaEkspor) return;
-    if (bukaGaleri && e.key === 'Escape') {
+    if (e.key === 'Escape' && (bukaGaleri || bukaPintasan)) {
       bukaGaleri = false;
+      bukaPintasan = false;
       return;
     }
     const t = e.target as HTMLElement;
@@ -189,18 +192,56 @@
       bilah?.fokusKetik();
       return;
     }
+    if (ctrl && k === 'e') {
+      e.preventDefault();
+      ed.pemutar?.jeda();
+      bukaEkspor = true;
+      return;
+    }
+    if (ctrl && k === 'g') {
+      e.preventDefault();
+      bukaGaleri = !bukaGaleri;
+      return;
+    }
+    if (e.key === 'F1') {
+      e.preventDefault();
+      bukaPintasan = !bukaPintasan;
+      return;
+    }
     if (sedangMengetik) return;
     if (ctrl && k === 'z' && !e.shiftKey) ed.urungkan();
     else if (ctrl && (k === 'y' || (k === 'z' && e.shiftKey))) ed.ulangi();
-    else if (ctrl) return;
+    else if (ctrl && k === 'b') ed.potong();
+    else if (ctrl || e.altKey) return;
     else if (e.key === ' ') ed.mainJeda();
     else if (k === 's') ed.potong();
+    else if (k === 'q') ed.pangkasKePlayhead('awal');
+    else if (k === 'w') ed.pangkasKePlayhead('akhir');
+    else if (k === 'm') ed.bisuTerpilih();
+    else if (k === 'r') void ed.gantiDenganFile();
+    else if (k === 'c') aturCrop(ed);
+    else if (e.key === '?') bukaPintasan = !bukaPintasan;
+    else if (e.key === '=' || e.key === '+') void timeline?.ubahZoom(1.5);
+    else if (e.key === '-' || e.key === '_') void timeline?.ubahZoom(1 / 1.5);
+    else if (e.key === 'Home') void ed.keFrame(0);
+    else if (e.key === 'End') void ed.keFrame(Infinity);
     else if (e.key === 'Delete' || e.key === 'Backspace') ed.hapusPilihan();
     else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !(t instanceof HTMLInputElement && t.type === 'range')) {
       const langkah = (e.shiftKey ? ed.proyek.fps : 1) * (e.key === 'ArrowLeft' ? -1 : 1);
       void ed.keFrame(ed.playhead + langkah);
     } else return;
     e.preventDefault();
+  }
+
+  /** C: lompat ke pengaturan crop klip terpilih. */
+  function aturCrop(ed: NonNullable<typeof editor>) {
+    const kotak = document.querySelector<HTMLInputElement>('[data-uji=crop-kiri]');
+    if (!kotak) {
+      ed.beritahu('Pilih klip video atau foto dulu, lalu tekan C untuk crop.', true);
+      return;
+    }
+    kotak.scrollIntoView({ block: 'center' });
+    kotak.focus();
   }
 
   // Seret bahan: label kecil mengikuti pointer.
@@ -247,7 +288,7 @@
 
 {#if layar === 'editor' && editor}
   <div class="editor" class:menyeret={!!editor.seret}>
-    <Bilah bind:this={bilah} {editor} onGaleri={() => (bukaGaleri = !bukaGaleri)} onEkspor={() => { editor?.pemutar?.jeda(); bukaEkspor = true; }} onTutup={() => tutup()} />
+    <Bilah bind:this={bilah} {editor} onGaleri={() => (bukaGaleri = !bukaGaleri)} onPintasan={() => (bukaPintasan = true)} onEkspor={() => { editor?.pemutar?.jeda(); bukaEkspor = true; }} onTutup={() => tutup()} />
     <div class="tengah">
       <Bahan {editor} />
       <div class="layar">
@@ -264,10 +305,25 @@
       </div>
       <Pengaturan {editor} />
     </div>
-    <Timeline {editor} />
+    <Timeline bind:this={timeline} {editor} />
   </div>
   {#if bukaGaleri}
     <Galeri {editor} pratinjau={pratinjauEfek} onTutup={() => (bukaGaleri = false)} />
+  {/if}
+  {#if bukaPintasan}
+    <div class="lapis" role="presentation" onclick={(e) => e.target === e.currentTarget && (bukaPintasan = false)}>
+      <div class="dialog pintasan" role="dialog" aria-label="Pintasan keyboard">
+        <h2>Pintasan keyboard</h2>
+        <table>
+          <tbody>
+            {#each PINTASAN as [tombolnya, guna] (tombolnya)}
+              <tr><td><kbd>{tombolnya}</kbd></td><td>{guna}</td></tr>
+            {/each}
+          </tbody>
+        </table>
+        <div class="tombol"><button onclick={() => (bukaPintasan = false)} aria-label="Tutup daftar pintasan">Tutup (Esc)</button></div>
+      </div>
+    </div>
   {/if}
   {#if bukaEkspor}
     <Ekspor proyek={editor.proyek} {pustaka} {backend} buatAlat={() => buatAlatEkspor(backend, (p) => backend.urlDari(p))} onTutup={() => (bukaEkspor = false)} />
@@ -368,5 +424,10 @@
   .pesan.galat { background: #3e2c2c; border-color: var(--galat); }
   .lapis { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); }
   .pulih { padding: 12px 16px; margin: 16px 0; border: 1px solid var(--aksen); border-radius: 8px; background: var(--panel); }
+  .pintasan { max-width: 520px; max-height: 85vh; overflow-y: auto; }
+  .pintasan h2 { margin: 0 0 10px; font-size: 16px; }
+  .pintasan table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  .pintasan td { padding: 4px 8px; border-bottom: 1px solid var(--garis); }
+  .pintasan kbd { white-space: nowrap; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--garis); background: var(--latar); font: inherit; }
   .dialog { padding: 20px; border-radius: 10px; background: var(--panel); border: 1px solid var(--garis); max-width: 440px; }
 </style>

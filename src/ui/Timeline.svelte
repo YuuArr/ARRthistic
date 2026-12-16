@@ -91,7 +91,10 @@
     const s = editor.seret;
     if (!s) return;
     editor.seret = null;
-    editor.tambahKeTimeline(s.bahanId, frameDiLajur(e), { shift: e.shiftKey, alt: e.altKey }, baris);
+    // Ctrl + lepas di atas klip = ganti file klip itu (replace).
+    const sasaran = e.ctrlKey ? (e.target as Element).closest<HTMLElement>('[data-uji=klip]')?.dataset.id : undefined;
+    if (sasaran) editor.gantiKlip(sasaran, s.bahanId);
+    else editor.tambahKeTimeline(s.bahanId, frameDiLajur(e), { shift: e.shiftKey, alt: e.altKey }, baris);
   }
 
   function pilihSaja(e: MouseEvent, jenis: JenisPilihan, id: string) {
@@ -173,7 +176,7 @@
     void editor.keFrame(frameDiLajur(e));
   }
 
-  async function ubahZoom(faktor: number, layarX = lebarTampak / 2) {
+  export async function ubahZoom(faktor: number, layarX = lebarTampak / 2) {
     const detik = (gulir.scrollLeft + layarX - LEBAR_LABEL) / zoom;
     zoom = jepitZoom(zoom * faktor);
     await tick();

@@ -9,6 +9,31 @@ export const LABEL_CAMPUR: Record<Campur, string> = {
   normal: 'Normal', screen: 'Terang (screen)', overlay: 'Kontras (overlay)', multiply: 'Gelap (multiply)', tambah: 'Tambah cahaya',
 };
 
+/** Daftar pintasan keyboard (ditampilkan lewat ? atau F1). */
+export const PINTASAN: [string, string][] = [
+  ['Spasi', 'Putar / jeda'],
+  ['S atau Ctrl+B', 'Potong klip di playhead'],
+  ['Delete', 'Hapus yang dipilih'],
+  ['Q', 'Pangkas awal yang dipilih sampai playhead'],
+  ['W', 'Pangkas akhir yang dipilih sampai playhead'],
+  ['M', 'Bisukan / bunyikan klip terpilih'],
+  ['C', 'Atur crop klip terpilih'],
+  ['R', 'Ganti file klip terpilih'],
+  ['Ctrl + seret bahan ke klip', 'Ganti file klip itu'],
+  ['← / →', 'Mundur / maju 1 frame'],
+  ['Shift + ← / →', 'Mundur / maju 1 detik'],
+  ['Home / End', 'Ke awal / akhir video'],
+  ['= / -', 'Perbesar / perkecil timeline'],
+  ['Ctrl+F', 'Ketik efek'],
+  ['Ctrl+G', 'Galeri efek'],
+  ['Ctrl+Z', 'Urungkan'],
+  ['Ctrl+Y', 'Ulangi'],
+  ['Ctrl+S', 'Simpan'],
+  ['Ctrl+Shift+S', 'Simpan sebagai'],
+  ['Ctrl+E', 'Ekspor MP4'],
+  ['? atau F1', 'Daftar pintasan ini'],
+];
+
 export const T = {
   masukkanFile: '＋ Masukkan file',
   tambahBaris: '＋ Baris ▾',

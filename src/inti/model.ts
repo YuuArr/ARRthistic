@@ -46,7 +46,18 @@ export interface Klip {
   paskan: Paskan;
   campur: Campur;
   opasitas: number;
+  /** Bagian gambar yang dibuang dari tiap sisi (0–0,45), arah tampilan setelah rotasi. Kosong = tanpa crop. */
+  crop?: Crop;
 }
+
+export interface Crop {
+  kiri: number;
+  kanan: number;
+  atas: number;
+  bawah: number;
+}
+/** Tiap sisi paling banyak 45 %, jadi selalu tersisa minimal 10 % gambar. */
+export const CROP_MAKS_SISI = 0.45;
 
 export type Easing = 'linear' | 'halus' | 'masuk' | 'keluar';
 export type NilaiParam = number | number[] | string | { awal: number; akhir: number; easing: Easing };
@@ -222,6 +233,10 @@ function cekProyek(x: unknown): Proyek {
     salahSatu(o.paskan, ['isi', 'muat-blur', 'muat-hitam'] as const, `${n}.paskan`);
     salahSatu(o.campur, ['normal', 'screen', 'overlay', 'multiply', 'tambah'] as const, `${n}.campur`);
     angka(o.opasitas, `${n}.opasitas`, 0, 1);
+    if (o.crop !== undefined) {
+      const c = objek(o.crop, `${n}.crop`);
+      for (const s of ['kiri', 'kanan', 'atas', 'bawah']) angka(c[s], `${n}.crop.${s}`, 0, CROP_MAKS_SISI);
+    }
     return o.id as string;
   });
 

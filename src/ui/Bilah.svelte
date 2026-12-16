@@ -10,9 +10,10 @@
     editor: Editor;
     onEkspor: () => void;
     onGaleri?: () => void;
+    onPintasan?: () => void;
     onTutup: () => void;
   }
-  let { editor, onEkspor, onGaleri, onTutup }: Props = $props();
+  let { editor, onEkspor, onGaleri, onPintasan, onTutup }: Props = $props();
 
   let kotak: HTMLInputElement;
   let kueri = $state('');
@@ -67,10 +68,11 @@
       </ul>
     {/if}
   </div>
-  {#if onGaleri}<button onclick={onGaleri}>{T.galeri}</button>{/if}
+  {#if onGaleri}<button onclick={onGaleri} title="Ctrl+G">{T.galeri}</button>{/if}
+  {#if onPintasan}<button onclick={onPintasan} title="Daftar pintasan keyboard (? atau F1)" aria-label="Pintasan keyboard">⌨</button>{/if}
   <span class="nama">{editor.proyek.nama}{editor.adaPerubahan ? ' •' : ''}</span>
   <button onclick={() => editor.simpan()}>{T.simpan}</button>
-  <button class="utama" onclick={onEkspor}>{T.ekspor}</button>
+  <button class="utama" onclick={onEkspor} title="Ctrl+E">{T.ekspor}</button>
   <button onclick={onTutup} aria-label="Tutup proyek" title="Tutup proyek">✕</button>
 </header>
 

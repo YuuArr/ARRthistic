@@ -110,8 +110,12 @@ Pilih klip, lalu di panel Pengaturan:
 - **Volume** dan **Bisu**.
 - **Muncul / hilang perlahan:** fade di awal dan akhir klip.
 - **Ukuran di layar:** isi penuh, utuh dengan latar blur, atau utuh dengan latar hitam.
+- **Crop:** buang tepi gambar dari kiri, kanan, atas, dan bawah (masing-masing paling banyak 45 %). Sisa gambar lalu dipaskan ke layar sesuai **Ukuran di layar**. Tekan **C** untuk langsung ke isian crop. **Reset crop** mengembalikan gambar utuh.
 - **Cara bercampur** dan **Opasitas** (untuk overlay).
 - **❄ Bekukan frame di sini:** menyisipkan gambar diam 3 detik dari posisi playhead.
+- **🔁 Ganti file… (R):** ganti isi klip dengan file lain. Posisi, panjang, volume, fade, dan pengaturan lain tetap. File baru diputar dari awal. Bila file baru lebih pendek, klip ikut memendek. Crop lama dihapus karena gambarnya berbeda.
+  - Cara lain: tahan **Ctrl** sambil menyeret bahan dari panel Bahan ke atas klip.
+  - Klip video atau foto hanya bisa diganti video atau foto. Klip suara hanya bisa diganti file suara.
 
 ## 9. Menyimpan
 
@@ -131,17 +135,31 @@ Hasilnya MP4 (H.264 + AAC) 1080p, siap diunggah ke YouTube, Instagram, atau TikT
 
 ## Pintasan keyboard
 
+Tekan **?** atau **F1** (atau tombol **⌨** di atas) untuk melihat daftar ini di dalam aplikasi.
+
 | Tombol | Fungsi |
 |---|---|
 | Spasi | putar / jeda |
-| S | potong di playhead |
+| S atau Ctrl+B | potong klip di playhead |
 | Delete | hapus yang dipilih |
+| Q | pangkas awal yang dipilih sampai playhead |
+| W | pangkas akhir yang dipilih sampai playhead |
+| M | bisukan / bunyikan klip terpilih |
+| C | atur crop klip terpilih |
+| R | ganti file klip terpilih |
+| Ctrl + seret bahan ke klip | ganti file klip itu |
 | ← / → | mundur / maju 1 frame |
 | Shift + ← / → | mundur / maju 1 detik |
+| Home / End | ke awal / akhir video |
+| = / - | perbesar / perkecil timeline |
+| Ctrl+F | ketik efek |
+| Ctrl+G | galeri efek |
 | Ctrl+Z | urungkan |
 | Ctrl+Y | ulangi |
 | Ctrl+S | simpan |
-| Ctrl+F | ketik efek |
+| Ctrl+Shift+S | simpan dengan nama lain |
+| Ctrl+E | ekspor MP4 |
+| ? atau F1 | daftar pintasan |
 
 ## Membersihkan ruang disk
 

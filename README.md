@@ -27,6 +27,7 @@ I edit narrated story videos on a mid-range laptop (Core i5-11300H, Iris Xe, 8 G
 
 - **Effects are small files, not code.** A `.efek` file is JSON with a GLSL shader, a recipe that stacks other effects, a text style, or a colour LUT. Install one by dropping it on the window. `.cube` LUTs from other tools also work. See [docs/format-efek.md](docs/format-efek.md).
 - **Save your own look.** Tweak an effect, then click *Simpan sebagai efek saya* to keep it.
+- **The everyday tools are one key away.** Split (`S`), trim to the playhead (`Q`/`W`), mute (`M`), crop (`C`), replace a clip's file (`R`), and more. Press `?` in the app for the full list.
 - **Safe by default.** The app saves 2 seconds after every change and keeps a recovery copy. If a media file moves, it is marked red and you can relink it.
 - **Preview matches export.** Both use the same WebGL2 renderer. Export renders every frame at full size, encodes H.264 with WebCodecs (on the GPU when available), and mixes the audio with FFmpeg.
 
