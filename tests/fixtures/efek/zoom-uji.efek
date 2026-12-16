@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "zoom-uji",
+  "versi": 1,
+  "nama": "Zoom uji",
+  "sinonim": ["zoom", "perbesar"],
+  "kelompok": "gerak",
+  "jenis": "efek",
+  "parameter": [
+    { "id": "skala", "label": "Zoom", "tipe": "angka", "min": 100, "maks": 200, "bawaan": 104, "satuan": "%", "animasi": true },
+    { "id": "arah", "label": "Arah", "tipe": "pilihan", "pilihan": ["masuk", "keluar"], "bawaan": "masuk" },
+    { "id": "titik", "label": "Titik", "tipe": "titik", "bawaan": [0.5, 0.5] },
+    { "id": "warna", "label": "Warna", "tipe": "warna", "bawaan": "#ffffff" }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv; out vec4 warna;\nuniform sampler2D u_sumber; uniform float u_skala;\nvoid main() { warna = texture(u_sumber, (v_uv - 0.5) * 100.0 / u_skala + 0.5); }",
+  "resep": null,
+  "teks": null
+}

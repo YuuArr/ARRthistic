@@ -20,6 +20,7 @@
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tauri-apps/cli": "^2.13.1",
     "@tsconfig/svelte": "^5.0.9",
+    "@types/node": "^22.20.8",
     "eslint": "^9.39.5",
     "eslint-plugin-svelte": "^3.24.1",
     "globals": "^17.15.0",
