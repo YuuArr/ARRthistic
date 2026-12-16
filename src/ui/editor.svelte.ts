@@ -10,6 +10,7 @@ import {
   aturBalok, aturKlip, gabung, hapus, potongDi, Riwayat, tambahBahan, tambahEfek, tambahKlip, tambahTeks, tambahTransisi, type Perintah,
 } from '../inti/perintah';
 import { akhirItem, akhirProyek, klipBaris } from '../inti/timeline';
+import { argsGelombang } from '../media/ffmpeg-args';
 import { AntreanImpor } from '../media/impor';
 import type { Pemutar } from '../render/pemutar';
 import { barisTransisi, barisUntukBahan, sasaranEfek, type Pilihan } from './aturan';
@@ -28,6 +29,8 @@ export class Editor {
   /** Bahan yang sedang diseret ke timeline. */
   seret = $state.raw<{ bahanId: string; x: number; y: number } | null>(null);
   pemutar = $state.raw<Pemutar | undefined>(undefined);
+  /** Gambar gelombang suara per bahan (path PNG di cache); tidak disimpan di proyek. */
+  gelombang = $state.raw<Record<string, string>>({});
   /** Naik tiap kali proyek berubah lewat riwayat (untuk simpan otomatis & tombol urung). */
   versi = $state(0);
   tersimpanDiVersi = $state(0);
@@ -114,6 +117,19 @@ export class Editor {
       this.aturStatus(b.id, { tahap: b.jenis === 'video' ? 'menyiapkan' : 'siap', persen: 0 });
     }
     if (bahan.length) this.beritahu(`${bahan.length} file dimasukkan.`);
+    for (const b of bahan) void this.buatGelombang(b);
+  }
+
+  /** Gelombang suara untuk balok timeline. Gagal = balok tanpa gelombang (tidak mengganggu). */
+  async buatGelombang(b: Bahan) {
+    if (b.jenis === 'foto' || !b.info.adaAudio || this.gelombang[b.id]) return;
+    try {
+      const keluar = `${await this.backend.folderCache()}/${b.id}-gelombang.png`;
+      const h = await this.backend.jalankanSidecar('ffmpeg', argsGelombang(b.path, keluar));
+      if (h.kode === 0) this.gelombang = { ...this.gelombang, [b.id]: keluar };
+    } catch {
+      /* tanpa gelombang */
+    }
   }
 
   /** Bahan dijatuhkan di timeline pada frame (dan baris bila tepat di atas baris). */

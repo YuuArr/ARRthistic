@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { argsAudio, argsFrameFoto, argsMux, argsNormalisasi, argsProbe, argsProxy } from '../../src/media/ffmpeg-args';
+import { argsAudio, argsFrameFoto, argsGelombang, argsMux, argsNormalisasi, argsProbe, argsProxy } from '../../src/media/ffmpeg-args';
 import { buatProyek, type Bahan, type Klip, type Proyek } from '../../src/inti/model';
 
 const bahan = (id: string, jenis: Bahan['jenis'], adaAudio = true): Bahan => ({
@@ -14,6 +14,13 @@ const proyek = (b: Bahan[], k: Klip[]): Proyek => ({ ...buatProyek('uji', '9:16'
 const pathBahan = (b: Bahan) => b.pathKerja ?? b.path;
 
 describe('argumen ffmpeg', () => {
+  it('args_gelombang: satu PNG gelombang audio 2000×40', () => {
+    expect(argsGelombang('C:/a b/narasi.wav', 'C:/cache/x-gelombang.png')).toEqual([
+      '-y', '-i', 'C:/a b/narasi.wav', '-filter_complex', 'aformat=channel_layouts=mono,showwavespic=s=2000x40:colors=#d8ccff',
+      '-frames:v', '1', 'C:/cache/x-gelombang.png',
+    ]);
+  });
+
   it('args_probe', () => {
     expect(argsProbe('C:/a b/é.mp4')).toEqual(['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', 'C:/a b/é.mp4']);
   });

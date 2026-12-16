@@ -49,7 +49,7 @@ test('pengaturan klip: ubah volume masuk riwayat', async ({ page }) => {
   await impor(page, ['C:/a.mp4']);
   await seretKeBaris(page, '[data-uji=bahan]', 'video1', 0.02);
   await page.locator('[data-uji=klip]').first().click();
-  await page.getByLabel('Bisu').check();
+  await page.getByLabel('Bisu', { exact: true }).check();
   expect(await page.evaluate(() => window.ARRT_UJI.editor!.proyek.klip[0].bisu)).toBe(true);
   await page.keyboard.press('Control+z');
   expect(await page.evaluate(() => window.ARRT_UJI.editor!.proyek.klip[0].bisu)).toBe(false);

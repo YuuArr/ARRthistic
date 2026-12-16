@@ -26,6 +26,12 @@ export const argsFrameFoto = (masuk: string, detik: number, keluar: string): str
   '-y', '-ss', n(detik), '-i', masuk, '-frames:v', '1', keluar,
 ];
 
+// Gambar gelombang suara untuk balok timeline (dibentangkan selebar seluruh bahan).
+export const argsGelombang = (masuk: string, keluarPng: string): string[] => [
+  '-y', '-i', masuk, '-filter_complex', 'aformat=channel_layouts=mono,showwavespic=s=2000x40:colors=#d8ccff',
+  '-frames:v', '1', keluarPng,
+];
+
 export const argsMux = (video: string, audio: string, keluar: string): string[] => [
   '-y', '-i', video, '-i', audio, '-map', '0:v:0', '-map', '1:a:0', '-c', 'copy', '-shortest', '-movflags', '+faststart', keluar,
 ];
