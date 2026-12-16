@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [],
+  "shader": null,
+  "resep": [
+    {
+      "efekId": "kabur-mendatar",
+      "nilai": {
+        "radius": {
+          "awal": 0,
+          "akhir": 15,
+          "easing": "masuk"
+        }
+      }
+    },
+    {
+      "efekId": "kabur-tegak",
+      "nilai": {
+        "radius": {
+          "awal": 0,
+          "akhir": 15,
+          "easing": "masuk"
+        }
+      }
+    }
+  ],
+  "teks": null,
+  "id": "kabur-bertahap",
+  "nama": "Kabur bertahap",
+  "kelompok": "fokus",
+  "sinonim": [
+    "blur bertahap",
+    "makin buram",
+    "blur out",
+    "kabur keluar"
+  ]
+}

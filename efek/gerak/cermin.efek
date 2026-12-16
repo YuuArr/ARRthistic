@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [
+    {
+      "id": "arah",
+      "label": "Arah",
+      "tipe": "pilihan",
+      "pilihan": [
+        "mendatar",
+        "tegak"
+      ],
+      "bawaan": "mendatar"
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nuniform float u_arah;\nvoid main() {\n  vec2 uv = v_uv;\n  if (u_arah < 0.5) uv.x = 1.0 - uv.x; else uv.y = 1.0 - uv.y;\n  warna = texture(u_sumber, uv);\n}",
+  "resep": null,
+  "teks": null,
+  "id": "cermin",
+  "nama": "Cermin",
+  "kelompok": "gerak",
+  "sinonim": [
+    "mirror",
+    "balik",
+    "flip",
+    "kaca"
+  ]
+}

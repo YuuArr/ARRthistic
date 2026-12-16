@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [
+    {
+      "id": "sudut",
+      "label": "Sudut",
+      "tipe": "angka",
+      "min": 0.5,
+      "maks": 15,
+      "bawaan": 2,
+      "satuan": "°",
+      "langkah": 0.5
+    },
+    {
+      "id": "frekuensi",
+      "label": "Ayunan per detik",
+      "tipe": "angka",
+      "min": 0.1,
+      "maks": 4,
+      "bawaan": 0.5,
+      "langkah": 0.1
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nuniform float u_sudut; uniform float u_frekuensi;\nvoid main() {\n  float a = radians(u_sudut) * sin(6.2831853 * u_waktu * u_frekuensi);\n  float asp = u_resolusi.x / u_resolusi.y;\n  float s = abs(cos(a)) + abs(sin(a)) * max(asp, 1.0 / asp);\n  vec2 d = v_uv - 0.5; d.x *= asp; d = mat2(cos(a), sin(a), -sin(a), cos(a)) * d; d.x /= asp;\n  warna = texture(u_sumber, clamp(0.5 + d / s, 0.0, 1.0));\n}",
+  "resep": null,
+  "teks": null,
+  "id": "goyang",
+  "nama": "Goyang",
+  "kelompok": "gerak",
+  "sinonim": [
+    "wobble",
+    "bandul",
+    "ayun",
+    "sway"
+  ]
+}

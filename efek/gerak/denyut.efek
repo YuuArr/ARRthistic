@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [
+    {
+      "id": "kuat",
+      "label": "Kekuatan",
+      "tipe": "angka",
+      "min": 1,
+      "maks": 30,
+      "bawaan": 5,
+      "satuan": "%"
+    },
+    {
+      "id": "frekuensi",
+      "label": "Ketukan per detik",
+      "tipe": "angka",
+      "min": 0.2,
+      "maks": 6,
+      "bawaan": 2,
+      "langkah": 0.1
+    },
+    {
+      "id": "titik",
+      "label": "Titik pusat",
+      "tipe": "titik",
+      "bawaan": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nuniform float u_kuat; uniform float u_frekuensi; uniform vec2 u_titik;\nvoid main() {\n  float s = 1.0 + u_kuat / 100.0 * (0.5 - 0.5 * cos(6.2831853 * u_waktu * u_frekuensi));\n  warna = texture(u_sumber, u_titik + (v_uv - u_titik) / s);\n}",
+  "resep": null,
+  "teks": null,
+  "id": "denyut",
+  "nama": "Denyut",
+  "kelompok": "gerak",
+  "sinonim": [
+    "pulse",
+    "detak",
+    "beat zoom",
+    "ketukan"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [
+    {
+      "id": "panjang",
+      "label": "Panjang",
+      "tipe": "angka",
+      "min": 0,
+      "maks": 120,
+      "bawaan": 30,
+      "satuan": "px",
+      "animasi": true
+    },
+    {
+      "id": "sudut",
+      "label": "Arah",
+      "tipe": "angka",
+      "min": 0,
+      "maks": 180,
+      "bawaan": 0,
+      "satuan": "°"
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nfloat skalaPx() { return min(u_resolusi.x, u_resolusi.y) / 1080.0; }\nvec2 pxKeUv(float px) { return vec2(px * skalaPx()) / u_resolusi; }\nuniform float u_panjang; uniform float u_sudut;\nvoid main() {\n  float a = radians(u_sudut);\n  vec2 arah = vec2(cos(a), sin(a)) * pxKeUv(u_panjang) / 7.0;\n  vec4 jumlah = vec4(0.0);\n  for (int i = -7; i <= 7; i++) jumlah += texture(u_sumber, v_uv + arah * float(i));\n  warna = jumlah / 15.0;\n}",
+  "resep": null,
+  "teks": null,
+  "id": "blur-gerak",
+  "nama": "Kabur gerak",
+  "kelompok": "fokus",
+  "sinonim": [
+    "motion blur",
+    "blur gerak",
+    "ngebut",
+    "kecepatan"
+  ]
+}

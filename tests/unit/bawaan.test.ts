@@ -22,3 +22,10 @@ describe('efek bawaan', () => {
     for (const e of efek) expect(KELOMPOK).toContain(e.kelompok);
   });
 });
+
+describe('jumlah efek per kelompok', () => {
+  const { efek } = muatBawaan();
+  const jumlah = (k: string) => efek.filter((e) => e.kelompok === k).length;
+  it('kelompok_gerak_minimal', () => expect(jumlah('gerak')).toBeGreaterThanOrEqual(20));
+  it('kelompok_fokus_minimal', () => expect(jumlah('fokus')).toBeGreaterThanOrEqual(10));
+});

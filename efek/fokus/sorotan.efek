@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [
+    {
+      "id": "titik",
+      "label": "Pusat sorotan",
+      "tipe": "titik",
+      "bawaan": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "ukuran",
+      "label": "Ukuran",
+      "tipe": "angka",
+      "min": 5,
+      "maks": 80,
+      "bawaan": 30,
+      "satuan": "%"
+    },
+    {
+      "id": "gelap",
+      "label": "Kegelapan luar",
+      "tipe": "angka",
+      "min": 0,
+      "maks": 100,
+      "bawaan": 70,
+      "satuan": "%"
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nuniform vec2 u_titik; uniform float u_ukuran; uniform float u_gelap;\nvoid main() {\n  vec4 c = texture(u_sumber, v_uv);\n  vec2 d = (v_uv - u_titik) * vec2(u_resolusi.x / u_resolusi.y, 1.0);\n  float v = smoothstep(u_ukuran / 100.0, u_ukuran / 100.0 * 1.6, length(d));\n  warna = vec4(c.rgb * (1.0 - v * u_gelap / 100.0), c.a);\n}",
+  "resep": null,
+  "teks": null,
+  "id": "sorotan",
+  "nama": "Sorotan",
+  "kelompok": "fokus",
+  "sinonim": [
+    "spotlight",
+    "lampu sorot",
+    "fokus cahaya",
+    "highlight"
+  ]
+}

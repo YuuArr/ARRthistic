@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [],
+  "shader": null,
+  "resep": [
+    {
+      "efekId": "kabur-mendatar",
+      "nilai": {
+        "radius": 14
+      }
+    },
+    {
+      "efekId": "kabur-tegak",
+      "nilai": {
+        "radius": 14
+      }
+    }
+  ],
+  "teks": null,
+  "id": "kabur",
+  "nama": "Kabur",
+  "kelompok": "fokus",
+  "sinonim": [
+    "blur",
+    "buram",
+    "gaussian blur",
+    "samar"
+  ]
+}

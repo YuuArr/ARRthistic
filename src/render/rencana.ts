@@ -29,6 +29,9 @@ function alfaKlip(k: Klip, f: number): number {
   return a;
 }
 
+// Kemajuan balok efek/teks: frame pertama 0, frame terakhir tepat 1.
+const kemajuan = (lewat: number, durasi: number) => (durasi > 1 ? lewat / (durasi - 1) : 0);
+
 export function rencanaFrame(p: Proyek, frame: number, pustaka: Pustaka): Lapisan[] {
   const bahan = new Map(p.bahan.map((b) => [b.id, b]));
   const sumber = (k: Klip, f: number): SumberKlip | null => {
@@ -65,7 +68,7 @@ export function rencanaFrame(p: Proyek, frame: number, pustaka: Pustaka): Lapisa
       } catch {
         continue; // resep rusak: lewati, jangan hentikan pratinjau
       }
-      hasil.push({ jenis: 'efek', balok: b, langkah, progres: (frame - b.mulai) / b.durasi, waktu: (frame - b.mulai) / p.fps });
+      hasil.push({ jenis: 'efek', balok: b, langkah, progres: kemajuan(frame - b.mulai, b.durasi), waktu: (frame - b.mulai) / p.fps });
     }
   }
 
@@ -74,7 +77,7 @@ export function rencanaFrame(p: Proyek, frame: number, pustaka: Pustaka): Lapisa
       if (!b.aktif || !aktifDi(b, frame)) continue;
       const def = pustaka.dapat(b.efekId);
       if (!def?.teks) continue;
-      hasil.push({ jenis: 'teks', balok: b, def, progres: (frame - b.mulai) / b.durasi, durasiDetik: b.durasi / p.fps });
+      hasil.push({ jenis: 'teks', balok: b, def, progres: kemajuan(frame - b.mulai, b.durasi), durasiDetik: b.durasi / p.fps });
     }
   }
   return hasil;

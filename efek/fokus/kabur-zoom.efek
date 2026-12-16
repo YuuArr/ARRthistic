@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [
+    {
+      "id": "titik",
+      "label": "Pusat",
+      "tipe": "titik",
+      "bawaan": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "kuat",
+      "label": "Kekuatan",
+      "tipe": "angka",
+      "min": 0,
+      "maks": 40,
+      "bawaan": 10,
+      "satuan": "%",
+      "animasi": true
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nuniform vec2 u_titik; uniform float u_kuat;\nvoid main() {\n  vec2 d = v_uv - u_titik;\n  vec4 jumlah = vec4(0.0);\n  for (int i = 0; i < 16; i++) jumlah += texture(u_sumber, u_titik + d * (1.0 - u_kuat / 100.0 * float(i) / 15.0));\n  warna = jumlah / 16.0;\n}",
+  "resep": null,
+  "teks": null,
+  "id": "kabur-zoom",
+  "nama": "Kabur zoom",
+  "kelompok": "fokus",
+  "sinonim": [
+    "zoom blur",
+    "radial blur",
+    "warp",
+    "lorong"
+  ]
+}

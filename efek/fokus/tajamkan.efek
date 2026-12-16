@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [
+    {
+      "id": "kuat",
+      "label": "Kekuatan",
+      "tipe": "angka",
+      "min": 0,
+      "maks": 100,
+      "bawaan": 30,
+      "satuan": "%"
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nfloat skalaPx() { return min(u_resolusi.x, u_resolusi.y) / 1080.0; }\nvec2 pxKeUv(float px) { return vec2(px * skalaPx()) / u_resolusi; }\nfloat luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }\nuniform float u_kuat;\nvoid main() {\n  vec2 p = pxKeUv(1.5);\n  vec4 c = texture(u_sumber, v_uv);\n  vec4 rata = (texture(u_sumber, v_uv + vec2(p.x, 0.0)) + texture(u_sumber, v_uv - vec2(p.x, 0.0))\n    + texture(u_sumber, v_uv + vec2(0.0, p.y)) + texture(u_sumber, v_uv - vec2(0.0, p.y))) * 0.25;\n  warna = vec4(clamp(c.rgb + (c.rgb - rata.rgb) * u_kuat / 25.0, 0.0, 1.0), c.a);\n}",
+  "resep": null,
+  "teks": null,
+  "id": "tajamkan",
+  "nama": "Tajamkan",
+  "kelompok": "fokus",
+  "sinonim": [
+    "sharpen",
+    "pertajam",
+    "jelas",
+    "detail"
+  ]
+}

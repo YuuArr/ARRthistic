@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [
+    {
+      "id": "amplitudo",
+      "label": "Kekuatan",
+      "tipe": "angka",
+      "min": 1,
+      "maks": 80,
+      "bawaan": 12,
+      "satuan": "px"
+    },
+    {
+      "id": "frekuensi",
+      "label": "Kecepatan",
+      "tipe": "angka",
+      "min": 2,
+      "maks": 30,
+      "bawaan": 15,
+      "satuan": "/dtk"
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\n\nuint pcg(uint v) { uint s = v * 747796405u + 2891336453u; uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return (w >> 22u) ^ w; }\nfloat acak3(float a, float b, float c) { return float(pcg(uint(int(a) + 4096) ^ pcg(uint(int(b) + 4096) ^ pcg(uint(int(c) + 4096))))) / 4294967295.0; }\nfloat acak2(vec2 p) { return acak3(p.x, p.y, u_seed); }\nfloat derau(vec2 p) {\n  vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);\n  return mix(mix(acak2(i), acak2(i + vec2(1, 0)), f.x), mix(acak2(i + vec2(0, 1)), acak2(i + vec2(1, 1)), f.x), f.y);\n}\nfloat skalaPx() { return min(u_resolusi.x, u_resolusi.y) / 1080.0; }\nvec2 pxKeUv(float px) { return vec2(px * skalaPx()) / u_resolusi; }\nuniform float u_amplitudo; uniform float u_frekuensi;\nvoid main() {\n  float sisa = 1.0 - clamp(u_progres, 0.0, 1.0);\n  float langkah = floor(u_waktu * u_frekuensi);\n  vec2 arah = vec2(acak3(langkah, 1.0, u_seed), acak3(langkah, 2.0, u_seed)) * 2.0 - 1.0;\n  vec2 amp = pxKeUv(u_amplitudo) * sisa;\n  float s = 1.0 + 2.0 * max(amp.x, amp.y);\n  warna = texture(u_sumber, clamp(0.5 + (v_uv - 0.5) / s + arah * amp, 0.0, 1.0));\n}",
+  "resep": null,
+  "teks": null,
+  "kelompok": "gerak",
+  "id": "guncangan",
+  "nama": "Guncangan",
+  "sinonim": [
+    "shake",
+    "gempa",
+    "getar",
+    "goncang"
+  ]
+}

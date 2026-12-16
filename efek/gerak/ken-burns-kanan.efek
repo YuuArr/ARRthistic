@@ -1,0 +1,85 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [
+    {
+      "id": "zoomAwal",
+      "label": "Zoom awal",
+      "tipe": "angka",
+      "min": 100,
+      "maks": 300,
+      "bawaan": 110,
+      "satuan": "%"
+    },
+    {
+      "id": "zoomAkhir",
+      "label": "Zoom akhir",
+      "tipe": "angka",
+      "min": 100,
+      "maks": 300,
+      "bawaan": 110,
+      "satuan": "%",
+      "animasi": true
+    },
+    {
+      "id": "geserX",
+      "label": "Geser kanan/kiri",
+      "tipe": "angka",
+      "min": -50,
+      "maks": 50,
+      "bawaan": 5,
+      "satuan": "%"
+    },
+    {
+      "id": "geserY",
+      "label": "Geser atas/bawah",
+      "tipe": "angka",
+      "min": -50,
+      "maks": 50,
+      "bawaan": 0,
+      "satuan": "%"
+    },
+    {
+      "id": "putar",
+      "label": "Putar",
+      "tipe": "angka",
+      "min": -45,
+      "maks": 45,
+      "bawaan": 0,
+      "satuan": "°"
+    },
+    {
+      "id": "titik",
+      "label": "Titik pusat",
+      "tipe": "titik",
+      "bawaan": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "gerak",
+      "label": "Gerakan",
+      "tipe": "pilihan",
+      "pilihan": [
+        "rata",
+        "halus",
+        "makin cepat",
+        "makin pelan"
+      ],
+      "bawaan": "halus"
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nuniform float u_zoomAwal; uniform float u_zoomAkhir; uniform float u_geserX; uniform float u_geserY;\nuniform float u_putar; uniform vec2 u_titik; uniform float u_gerak;\nfloat lengkung(float t) {\n  if (u_gerak < 0.5) return t;\n  if (u_gerak < 1.5) return t * t * (3.0 - 2.0 * t);\n  if (u_gerak < 2.5) return t * t;\n  return 1.0 - (1.0 - t) * (1.0 - t);\n}\nvoid main() {\n  float t = lengkung(clamp(u_progres, 0.0, 1.0));\n  float asp = u_resolusi.x / u_resolusi.y;\n  float a = radians(u_putar * t);\n  float s = max(1.0, mix(u_zoomAwal, u_zoomAkhir, t) / 100.0) * (abs(cos(a)) + abs(sin(a)) * max(asp, 1.0 / asp));\n  vec2 lo = u_titik * (1.0 - 1.0 / s);\n  vec2 hi = (1.0 - u_titik) * (1.0 - 1.0 / s);\n  vec2 geser = clamp(vec2(u_geserX, -u_geserY) / 100.0 * t, -lo, hi);\n  vec2 d = v_uv - u_titik;\n  d.x *= asp;\n  d = mat2(cos(a), sin(a), -sin(a), cos(a)) * d;\n  d.x /= asp;\n  warna = texture(u_sumber, clamp(u_titik + d / s + geser, 0.0, 1.0));\n}",
+  "resep": null,
+  "teks": null,
+  "kelompok": "gerak",
+  "id": "ken-burns-kanan",
+  "nama": "Ken Burns ke kanan",
+  "sinonim": [
+    "ken burns kanan",
+    "geser foto kanan",
+    "pan zoom kanan"
+  ]
+}

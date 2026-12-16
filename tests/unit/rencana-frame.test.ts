@@ -55,7 +55,10 @@ describe('rencanaFrame', () => {
     const [e1, , r] = efek;
     expect(e1.jenis === 'efek' && e1.langkah).toEqual([{ def: pustaka.dapat('a'), nilai: { kuat: 0.2 } }]);
     expect(r.jenis === 'efek' && r.langkah.map((x) => [x.def.id, x.nilai])).toEqual([['a', { kuat: 0.9 }], ['b', {}]]);
-    expect(e1).toMatchObject({ progres: 10 / 30, waktu: 10 / 30 });
+    // Frame terakhir balok = progres 1 (efek berakhir tepat di nilai akhirnya).
+    expect(e1).toMatchObject({ progres: 10 / 29, waktu: 10 / 30 });
+    const akhir = rencanaFrame(p, 29, pustaka).find((l) => l.jenis === 'efek' && l.balok.id === 'e1');
+    expect(akhir).toMatchObject({ progres: 1 });
   });
 
   it('transisi: jendela di tengah potongan, sumber kiri dibekukan', () => {

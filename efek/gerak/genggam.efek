@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [
+    {
+      "id": "amplitudo",
+      "label": "Jangkauan",
+      "tipe": "angka",
+      "min": 1,
+      "maks": 60,
+      "bawaan": 10,
+      "satuan": "px"
+    },
+    {
+      "id": "kecepatan",
+      "label": "Kecepatan",
+      "tipe": "angka",
+      "min": 0.1,
+      "maks": 5,
+      "bawaan": 0.8,
+      "langkah": 0.1
+    },
+    {
+      "id": "putar",
+      "label": "Miring",
+      "tipe": "angka",
+      "min": 0,
+      "maks": 5,
+      "bawaan": 0.6,
+      "satuan": "°",
+      "langkah": 0.1
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\n\nuint pcg(uint v) { uint s = v * 747796405u + 2891336453u; uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return (w >> 22u) ^ w; }\nfloat acak3(float a, float b, float c) { return float(pcg(uint(int(a) + 4096) ^ pcg(uint(int(b) + 4096) ^ pcg(uint(int(c) + 4096))))) / 4294967295.0; }\nfloat acak2(vec2 p) { return acak3(p.x, p.y, u_seed); }\nfloat derau(vec2 p) {\n  vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);\n  return mix(mix(acak2(i), acak2(i + vec2(1, 0)), f.x), mix(acak2(i + vec2(0, 1)), acak2(i + vec2(1, 1)), f.x), f.y);\n}\nfloat skalaPx() { return min(u_resolusi.x, u_resolusi.y) / 1080.0; }\nvec2 pxKeUv(float px) { return vec2(px * skalaPx()) / u_resolusi; }\nuniform float u_amplitudo; uniform float u_kecepatan; uniform float u_putar;\nvoid main() {\n  float w = u_waktu * u_kecepatan;\n  vec2 arah = vec2(derau(vec2(w, 3.1)), derau(vec2(7.7, w))) * 2.0 - 1.0;\n  vec2 amp = pxKeUv(u_amplitudo);\n  float a = radians(u_putar) * (derau(vec2(w * 0.7, 11.0)) * 2.0 - 1.0);\n  float asp = u_resolusi.x / u_resolusi.y;\n  float s = (1.0 + 2.0 * max(amp.x, amp.y)) * (abs(cos(a)) + abs(sin(a)) * max(asp, 1.0 / asp));\n  vec2 d = v_uv - 0.5; d.x *= asp; d = mat2(cos(a), sin(a), -sin(a), cos(a)) * d; d.x /= asp;\n  warna = texture(u_sumber, clamp(0.5 + d / s + arah * amp, 0.0, 1.0));\n}",
+  "resep": null,
+  "teks": null,
+  "kelompok": "gerak",
+  "id": "genggam",
+  "nama": "Kamera genggam",
+  "sinonim": [
+    "handheld",
+    "kamera tangan",
+    "goyang halus",
+    "dokumenter"
+  ]
+}
