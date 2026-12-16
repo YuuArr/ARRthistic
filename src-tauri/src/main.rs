@@ -5,6 +5,7 @@ mod berkas;
 mod cache;
 mod efek;
 mod ffmpeg;
+mod pelari;
 mod perintah;
 mod proyek;
 
@@ -27,6 +28,7 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .manage(berkas::PenulisBerkas::default())
+        .manage(pelari::PelariFfmpeg::default())
         .invoke_handler(tauri::generate_handler![
             ffmpeg::jalankan_sidecar,
             simpan_laporan,
@@ -47,6 +49,8 @@ fn main() {
             perintah::daftar_efek_pengguna,
             perintah::simpan_efek_pengguna,
             perintah::hapus_efek_pengguna,
+            perintah::jalankan_ffmpeg,
+            perintah::batal_ffmpeg,
         ])
         .run(tauri::generate_context!())
         .expect("ARRthistic gagal dijalankan");

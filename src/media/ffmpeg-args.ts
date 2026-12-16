@@ -1,0 +1,84 @@
+// Penyusun argumen FFmpeg. Selalu array (tanpa shell), jadi path berspasi/beraksara aman.
+import type { Bahan, Klip, Proyek } from '../inti/model';
+import { akhirItem, akhirProyek } from '../inti/timeline';
+
+const AUDIO_KELUAR = ['-c:a', 'aac', '-b:a', '192k', '-ar', '48000'];
+
+// Angka ringkas tanpa ekor nol: 2 → "2", 0.25 → "0.25".
+const n = (x: number): string => String(+x.toFixed(6));
+
+export const argsProbe = (path: string): string[] => [
+  '-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', path,
+];
+
+export const argsNormalisasi = (masuk: string, keluar: string, enc: string): string[] => [
+  '-y', '-i', masuk, '-map', '0:v:0', '-map', '0:a:0?',
+  '-c:v', enc, '-b:v', '12M', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', keluar,
+];
+
+export const argsProxy = (masuk: string, keluar: string, enc: string): string[] => [
+  '-y', '-i', masuk, '-map', '0:v:0',
+  '-vf', "scale='if(gt(iw,ih),-2,540)':'if(gt(iw,ih),540,-2)'",
+  '-c:v', enc, '-b:v', '2M', '-g', '15', '-an', keluar,
+];
+
+export const argsFrameFoto = (masuk: string, detik: number, keluar: string): string[] => [
+  '-y', '-ss', n(detik), '-i', masuk, '-frames:v', '1', keluar,
+];
+
+export const argsMux = (video: string, audio: string, keluar: string): string[] => [
+  '-y', '-i', video, '-i', audio, '-map', '0:v:0', '-map', '1:a:0', '-c', 'copy', '-shortest', '-movflags', '+faststart', keluar,
+];
+
+// atempo hanya menerima 0,5–2 per tahap; kecepatan di luar itu dirantai.
+function rantaiTempo(k: number): string[] {
+  const tahap: string[] = [];
+  while (k < 0.5) {
+    tahap.push('atempo=0.5');
+    k /= 0.5;
+  }
+  while (k > 2) {
+    tahap.push('atempo=2');
+    k /= 2;
+  }
+  if (Math.abs(k - 1) > 1e-9) tahap.push(`atempo=${n(k)}`);
+  return tahap;
+}
+
+function filterKlip(i: number, k: Klip, fps: number): string {
+  const awal = k.masuk;
+  const akhir = k.masuk + (k.durasi / fps) * k.kecepatan;
+  const langkah = [
+    `atrim=start=${n(awal)}:end=${n(akhir)}`,
+    'asetpts=PTS-STARTPTS',
+    'aresample=48000',
+    ...rantaiTempo(k.kecepatan),
+    `volume=${n(k.volume)}`,
+  ];
+  if (k.fadeMasuk > 0) langkah.push(`afade=t=in:st=0:d=${n(k.fadeMasuk / fps)}`);
+  if (k.fadeKeluar > 0) langkah.push(`afade=t=out:st=${n((k.durasi - k.fadeKeluar) / fps)}:d=${n(k.fadeKeluar / fps)}`);
+  const ms = Math.round((k.mulai / fps) * 1000);
+  langkah.push(`adelay=${ms}|${ms}`);
+  return `[${i}:a]${langkah.join(',')}[a${i}]`;
+}
+
+export function argsAudio(p: Proyek, pathBahan: (b: Bahan) => string, keluar: string): string[] {
+  const bahan = new Map(p.bahan.map((b) => [b.id, b]));
+  const total = n(akhirProyek(p) / p.fps);
+  const bersuara = p.klip
+    .filter((k) => !k.bisu && !p.barisMati.includes(k.baris) && k.volume > 0)
+    .map((k) => ({ k, b: bahan.get(k.bahanId) }))
+    .filter((x): x is { k: Klip; b: Bahan } => !!x.b && x.b.jenis !== 'foto' && x.b.info.adaAudio)
+    .sort((x, y) => x.k.mulai - y.k.mulai || akhirItem(x.k) - akhirItem(y.k));
+
+  if (bersuara.length === 0) {
+    return ['-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', total, ...AUDIO_KELUAR, keluar];
+  }
+  const masukan = bersuara.flatMap(({ b }) => ['-i', pathBahan(b)]);
+  const filter = bersuara.map(({ k }, i) => filterKlip(i, k, p.fps));
+  const label = bersuara.map((_, i) => `[a${i}]`).join('');
+  filter.push(
+    `${label}amix=inputs=${bersuara.length}:normalize=0:dropout_transition=0,apad=whole_dur=${total},atrim=end=${total}[keluar]`,
+  );
+  return ['-y', ...masukan, '-filter_complex', filter.join(';'), '-map', '[keluar]', ...AUDIO_KELUAR, keluar];
+}

@@ -16,12 +16,22 @@ export class BackendPalsu implements Backend {
     stdout: '',
     stderr: '',
   });
+  /** Bisa diganti di tes untuk meniru proses FFmpeg panjang. */
+  ffmpeg: (id: string, args: string[], durasi: number, onProgres?: (persen: number) => void) => Promise<void> =
+    async (_id, _args, _durasi, onProgres) => onProgres?.(100);
+  readonly dibatalkan: string[] = [];
   ruang = 50 * 1024 ** 3;
   private terbuka = new Map<number, { path: string; potong: Uint8Array[] }>();
   private berikut = 0;
 
   jalankanSidecar(nama: 'ffmpeg' | 'ffprobe', args: string[]): Promise<HasilSidecar> {
     return this.sidecar(nama, args);
+  }
+  jalankanFfmpeg(id: string, args: string[], durasi: number, onProgres?: (persen: number) => void): Promise<void> {
+    return this.ffmpeg(id, args, durasi, onProgres);
+  }
+  async batalFfmpeg(id: string): Promise<void> {
+    this.dibatalkan.push(id);
   }
   async simpanProyek(path: string, isi: string): Promise<void> {
     this.berkas.set(path, isi);

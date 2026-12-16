@@ -118,3 +118,29 @@ pub fn simpan_efek_pengguna(app: AppHandle, id: String, isi: String) -> Result<(
 pub fn hapus_efek_pengguna(app: AppHandle, id: String) -> Result<(), String> {
     efek::hapus(&folder_data(&app)?.join("efek"), &id)
 }
+
+#[derive(Clone, serde::Serialize)]
+struct Progres {
+    id: String,
+    persen: f64,
+}
+
+// Proses panjang berjalan di thread terpisah; progres dikirim lewat event `ffmpeg://progres`.
+#[tauri::command]
+pub async fn jalankan_ffmpeg(app: AppHandle, id: String, args: Vec<String>, durasi: f64) -> Result<(), String> {
+    use tauri::Emitter;
+    let program = crate::pelari::path_sidecar("ffmpeg")?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let pelari = app.state::<crate::pelari::PelariFfmpeg>();
+        pelari.jalankan(&program, &id, &args, durasi, |persen| {
+            let _ = app.emit("ffmpeg://progres", Progres { id: id.clone(), persen });
+        })
+    })
+    .await
+    .map_err(|e| format!("FFmpeg berhenti tidak normal: {e}"))?
+}
+
+#[tauri::command]
+pub fn batal_ffmpeg(pelari: State<'_, crate::pelari::PelariFfmpeg>, id: String) {
+    pelari.batal(&id);
+}

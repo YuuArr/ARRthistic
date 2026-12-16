@@ -1,5 +1,6 @@
 // Jembatan ke backend Rust (Tauri). Di luar Tauri (tes, browser biasa) dipakai backend palsu di memori.
 import { invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
 import { BackendPalsu } from './backend-palsu';
 
 export interface HasilSidecar {
@@ -10,6 +11,9 @@ export interface HasilSidecar {
 
 export interface Backend {
   jalankanSidecar(nama: 'ffmpeg' | 'ffprobe', args: string[]): Promise<HasilSidecar>;
+  /** Proses FFmpeg panjang dengan progres (0–100). Gagal/dibatalkan → Promise ditolak. */
+  jalankanFfmpeg(id: string, args: string[], durasi: number, onProgres?: (persen: number) => void): Promise<void>;
+  batalFfmpeg(id: string): Promise<void>;
   simpanProyek(path: string, isi: string): Promise<void>;
   bacaProyek(path: string): Promise<string>;
   simpanPemulihan(isi: string): Promise<void>;
@@ -33,6 +37,17 @@ export interface Backend {
 
 export const backendTauri: Backend = {
   jalankanSidecar: (nama, args) => invoke<HasilSidecar>('jalankan_sidecar', { nama, args }),
+  async jalankanFfmpeg(id, args, durasi, onProgres) {
+    const lepas = await listen<{ id: string; persen: number }>('ffmpeg://progres', (e) => {
+      if (e.payload.id === id) onProgres?.(e.payload.persen);
+    });
+    try {
+      await invoke('jalankan_ffmpeg', { id, args, durasi });
+    } finally {
+      lepas();
+    }
+  },
+  batalFfmpeg: (id) => invoke('batal_ffmpeg', { id }),
   simpanProyek: (path, isi) => invoke('simpan_proyek', { path, isi }),
   bacaProyek: (path) => invoke<string>('baca_proyek', { path }),
   simpanPemulihan: (isi) => invoke('simpan_pemulihan', { isi }),

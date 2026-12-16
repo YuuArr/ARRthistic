@@ -1,0 +1,61 @@
+// Menjalankan argumen hasil penyusun dengan ffmpeg/ffprobe sistem, supaya sintaks filter terbukti valid.
+// Dilewati bila ffmpeg tidak terpasang. Encoder mpeg4 dipakai karena hardware encoder tidak ada di CI.
+import { describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { argsAudio, argsFrameFoto, argsMux, argsNormalisasi, argsProbe, argsProxy } from '../../src/media/ffmpeg-args';
+import { bacaProbe } from '../../src/media/probe';
+import { buatProyek, type Bahan, type Klip } from '../../src/inti/model';
+
+const ada = (() => {
+  try {
+    execFileSync('ffmpeg', ['-version']);
+    return true;
+  } catch {
+    return false;
+  }
+})();
+const ff = (args: string[]) => execFileSync('ffmpeg', ['-v', 'error', ...args]);
+const probe = (path: string) => bacaProbe(execFileSync('ffprobe', argsProbe(path)).toString(), path);
+
+describe.skipIf(!ada)('ffmpeg sungguhan', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'uji spasi é '));
+  const sumber = join(dir, 'sumber klip.mkv');
+  ff(['-y', '-f', 'lavfi', '-i', 'testsrc2=s=1280x720:r=30:d=2', '-f', 'lavfi', '-i', 'sine=d=2', '-c:v', 'mpeg4', '-c:a', 'aac', '-shortest', sumber]);
+
+  it('normalisasi, proxy, frame foto dan mux menghasilkan berkas yang terbaca', () => {
+    const kerja = join(dir, 'kerja.mp4');
+    ff(argsNormalisasi(sumber, kerja, 'mpeg4'));
+    expect(probe(kerja).info).toMatchObject({ lebar: 1280, tinggi: 720, adaAudio: true });
+    const proxy = join(dir, 'proxy.mp4');
+    ff(argsProxy(kerja, proxy, 'mpeg4'));
+    expect(probe(proxy).info).toMatchObject({ lebar: 960, tinggi: 540, adaAudio: false });
+    const foto = join(dir, 'beku.png');
+    ff(argsFrameFoto(kerja, 1, foto));
+    expect(probe(foto).jenis).toBe('foto');
+    const hasil = join(dir, 'hasil.mp4');
+    ff(argsMux(proxy, kerja, hasil));
+    expect(probe(hasil).info.adaAudio).toBe(true);
+  });
+
+  it('graf audio valid dan panjangnya sama dengan proyek', () => {
+    const b: Bahan = { id: 'a', path: sumber, pathKerja: null, pathProxy: null, ...probe(sumber) };
+    const k = (id: string, ubah: Partial<Klip>): Klip => ({
+      id, bahanId: 'a', baris: 'video1', mulai: 0, durasi: 30, masuk: 0, kecepatan: 1, volume: 1, bisu: false,
+      fadeMasuk: 0, fadeKeluar: 0, paskan: 'isi', campur: 'normal', opasitas: 1, ...ubah,
+    });
+    const p = {
+      ...buatProyek('uji', '16:9', 30),
+      bahan: [b],
+      klip: [k('1', { fadeMasuk: 10, fadeKeluar: 10 }), k('2', { baris: 'narasi', mulai: 45, durasi: 60, kecepatan: 0.25, masuk: 0.5 }), k('3', { baris: 'musik', mulai: 30, durasi: 30, kecepatan: 3 })],
+    };
+    const keluar = join(dir, 'audio.m4a');
+    ff(argsAudio(p, (x) => x.path, keluar));
+    expect(probe(keluar).info.durasi).toBeCloseTo(3.5, 1);
+    const sunyi = join(dir, 'sunyi.m4a');
+    ff(argsAudio({ ...p, klip: [k('1', { bisu: true })] }, (x) => x.path, sunyi));
+    expect(probe(sunyi).info.durasi).toBeCloseTo(1, 1);
+  });
+});
