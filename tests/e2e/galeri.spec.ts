@@ -69,3 +69,16 @@ test('simpan_resep_muncul_di_efek_saya', async ({ page }) => {
   await page.getByRole('tab', { name: 'Efek saya' }).click();
   await expect(page.locator('[data-uji=kartu-efek]')).toContainText('Gaya kelam');
 });
+
+test('masukkan_file_bisa_memasang_efek', async ({ page }) => {
+  await proyekBaru(page);
+  await page.evaluate(async () => {
+    const isi = await (await fetch('/tests/fixtures/efek/zoom-uji.efek')).text();
+    const b = window.ARRT_UJI.backend;
+    b.berkas.set('C:/Unduhan/zoom-uji.efek', isi);
+    b.jawabanBuka.push(['C:/Unduhan/zoom-uji.efek']);
+  });
+  await page.getByRole('button', { name: /Masukkan file/ }).click();
+  await expect(page.locator('[data-uji=pesan]')).toContainText('dipasang');
+  await expect(page.locator('[data-uji=bahan]')).toHaveCount(0);
+});

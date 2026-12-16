@@ -114,7 +114,11 @@ export class Editor {
 
   async pilihDanImpor() {
     const paths = await this.backend.dialogBuka({ judul: 'Masukkan file', filter: FILTER_MEDIA, banyak: true });
-    if (paths?.length) await this.impor(paths);
+    if (!paths?.length) return;
+    const efek = paths.filter((p) => /\.(efek|cube)$/i.test(p));
+    const media = paths.filter((p) => !/\.(efek|cube)$/i.test(p));
+    if (efek.length) await this.pasang(efek);
+    if (media.length) await this.impor(media);
   }
 
   async impor(paths: string[]) {
