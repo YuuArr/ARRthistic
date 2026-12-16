@@ -161,3 +161,17 @@ test('golden_deterministik', async ({ page }) => {
   const lain = await jalankan(page, { id: 'grain', progres: 0.4, waktu: 0.80, seed: 7 });
   expect(selisihMaks(satu.keluar, lain.keluar), 'grain berubah tiap frame').toBeGreaterThan(4);
 });
+
+test('golden_transisi_ujung', async ({ page }) => {
+  test.setTimeout(240_000);
+  const ids = await page.evaluate(() => window.ARR.bawaan.efek.filter((e) => e.jenis === 'transisi').map((e) => e.id));
+  expect(ids.length).toBeGreaterThanOrEqual(25);
+  for (const id of ids) {
+    const awal = await jalankan(page, { id, progres: 0, masukan: 'kiri', waktu: 0.5 });
+    expect(selisihMaks(awal.keluar, awal.a), `${id} progres 0 = klip kiri`).toBeLessThanOrEqual(2);
+    const akhir = await jalankan(page, { id, progres: 1, masukan: 'kiri', waktu: 0.5 });
+    expect(selisihMaks(akhir.keluar, akhir.b), `${id} progres 1 = klip kanan`).toBeLessThanOrEqual(2);
+    const tengah = await jalankan(page, { id, progres: 0.5, masukan: 'kiri', waktu: 0.5 });
+    expect(selisihMaks(tengah.keluar, tengah.a), `${id} tengah berubah`).toBeGreaterThan(8);
+  }
+});

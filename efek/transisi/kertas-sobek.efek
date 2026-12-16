@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "transisi",
+  "parameter": [],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nuniform sampler2D u_tujuan;\n\nfloat halus(float p) { p = clamp(p, 0.0, 1.0); return p * p * (3.0 - 2.0 * p); }\nfloat puncak(float p) { p = clamp(p, 0.0, 1.0); return 4.0 * p * (1.0 - p); }\nvec2 rasio() { return vec2(u_resolusi.x / min(u_resolusi.x, u_resolusi.y), u_resolusi.y / min(u_resolusi.x, u_resolusi.y)); }\n\nuint pcg(uint v) { uint s = v * 747796405u + 2891336453u; uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return (w >> 22u) ^ w; }\nfloat acak3(float a, float b, float c) { return float(pcg(uint(int(a) + 4096) ^ pcg(uint(int(b) + 4096) ^ pcg(uint(int(c) + 4096))))) / 4294967295.0; }\nfloat acak2(vec2 p) { return acak3(p.x, p.y, u_seed); }\nfloat derau(vec2 p) {\n  vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);\n  return mix(mix(acak2(i), acak2(i + vec2(1, 0)), f.x), mix(acak2(i + vec2(0, 1)), acak2(i + vec2(1, 1)), f.x), f.y);\n}\n\nvoid main() {\n  float p = clamp(u_progres, 0.0, 1.0);\n  float s = 1.0 - v_uv.y;\n  float tepi = mix(-0.15, 1.15, halus(p)) + (derau(vec2(v_uv.x * 18.0, 3.0)) - 0.5) * 0.12 + (derau(vec2(v_uv.x * 60.0, 7.0)) - 0.5) * 0.03;\n  vec4 a = texture(u_sumber, v_uv);\n  vec4 b = texture(u_tujuan, v_uv);\n  if (s < tepi - 0.015) warna = b;\n  else if (s < tepi) warna = vec4(vec3(0.96, 0.94, 0.88) * (0.9 + 0.1 * derau(v_uv * 200.0)), 1.0);\n  else warna = a;\n}",
+  "resep": null,
+  "teks": null,
+  "id": "kertas-sobek",
+  "nama": "Kertas sobek",
+  "sinonim": [
+    "paper tear",
+    "sobek",
+    "robek",
+    "kertas"
+  ],
+  "kelompok": "transisi"
+}

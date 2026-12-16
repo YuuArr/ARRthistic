@@ -3,16 +3,16 @@
   "versi": 1,
   "jenis": "transisi",
   "parameter": [],
-  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nuniform sampler2D u_tujuan;\n\nvoid main() { warna = mix(texture(u_sumber, v_uv), texture(u_tujuan, v_uv), u_progres); }",
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nuniform sampler2D u_tujuan;\n\nfloat halus(float p) { p = clamp(p, 0.0, 1.0); return p * p * (3.0 - 2.0 * p); }\nfloat puncak(float p) { p = clamp(p, 0.0, 1.0); return 4.0 * p * (1.0 - p); }\nvec2 rasio() { return vec2(u_resolusi.x / min(u_resolusi.x, u_resolusi.y), u_resolusi.y / min(u_resolusi.x, u_resolusi.y)); }\n\nvoid main() { warna = mix(texture(u_sumber, v_uv), texture(u_tujuan, v_uv), u_progres); }",
   "resep": null,
   "teks": null,
   "id": "larut",
   "nama": "Larut (dissolve)",
-  "kelompok": "transisi",
   "sinonim": [
     "dissolve",
     "cross dissolve",
     "pudar silang",
     "crossfade"
-  ]
+  ],
+  "kelompok": "transisi"
 }

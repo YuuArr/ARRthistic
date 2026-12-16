@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "transisi",
+  "parameter": [
+    {
+      "id": "lembut",
+      "label": "Kelembutan tepi",
+      "tipe": "angka",
+      "min": 0,
+      "maks": 30,
+      "bawaan": 5,
+      "satuan": "%"
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nuniform sampler2D u_tujuan;\n\nfloat halus(float p) { p = clamp(p, 0.0, 1.0); return p * p * (3.0 - 2.0 * p); }\nfloat puncak(float p) { p = clamp(p, 0.0, 1.0); return 4.0 * p * (1.0 - p); }\nvec2 rasio() { return vec2(u_resolusi.x / min(u_resolusi.x, u_resolusi.y), u_resolusi.y / min(u_resolusi.x, u_resolusi.y)); }\nuniform float u_lembut;\nvoid main() {\n  vec2 d = normalize(vec2(1.0, 0.0));\n  float s = dot(v_uv - 0.5, d) / dot(abs(d), vec2(1.0)) + 0.5;\n  float w = max(0.0005, u_lembut / 200.0);\n  float tepi = mix(-w, 1.0 + w, u_progres);\n  float m = 1.0 - smoothstep(tepi - w, tepi + w, s);\n  warna = mix(texture(u_sumber, v_uv), texture(u_tujuan, v_uv), m);\n}",
+  "resep": null,
+  "teks": null,
+  "id": "sapu-kanan",
+  "nama": "Sapu ke kanan",
+  "sinonim": [
+    "wipe right",
+    "sapu",
+    "wipe",
+    "sapuan"
+  ],
+  "kelompok": "transisi"
+}
