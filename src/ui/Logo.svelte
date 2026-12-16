@@ -1,22 +1,26 @@
 <script lang="ts">
-  // Logo ARRthistic: segitiga play berisi huruf "ART" (sumber: docs/logo.svg).
-  let { ukuran = 48, latar = true }: { ukuran?: number; latar?: boolean } = $props();
-  const id = `logo-g-${Math.random().toString(36).slice(2, 8)}`;
+  // Logo ARRthistic: huruf A dan R menyatu menjadi anak panah ke tombol play (sumber: docs/logo.svg).
+  let { ukuran = 48 }: { ukuran?: number } = $props();
+  const akhiran = Math.random().toString(36).slice(2, 8);
+  const g = `logo-g-${akhiran}`;
+  const c = `logo-c-${akhiran}`;
 </script>
 
-<svg width={ukuran} height={ukuran} viewBox="0 0 512 512" role="img" aria-label="Logo ARRthistic">
+<svg width={ukuran} height={ukuran} viewBox="131 25 700 700" role="img" aria-label="Logo ARRthistic">
   <defs>
-    <linearGradient {id} gradientUnits="userSpaceOnUse" x1="80" y1="80" x2="440" y2="440">
-      <stop offset="0" stop-color="#7f9bff" />
-      <stop offset=".55" stop-color="#b46cff" />
-      <stop offset="1" stop-color="#ff5fa2" />
+    <linearGradient id={g} gradientUnits="userSpaceOnUse" x1="250" y1="150" x2="760" y2="560">
+      <stop offset="0" stop-color="#ef7060"/>
+      <stop offset=".5" stop-color="#b04fae"/>
+      <stop offset="1" stop-color="#6a36f2"/>
     </linearGradient>
+    <clipPath id={c}><rect x="0" y="212" width="900" height="600"/></clipPath>
   </defs>
-  {#if latar}<rect width="512" height="512" rx="112" fill="#14141a" />{/if}
-  <path d="M96 66 Q70 52 70 82 V430 Q70 460 96 446 L448 272 Q476 256 448 240 Z" fill="url(#{id})" />
-  <g fill="none" stroke="#14141a" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" transform="translate(222 256) scale(.74) translate(-256 -256)">
-    <path d="M96 404 L156 108 L216 404" /><path d="M122 314 H190" />
-    <path d="M252 350 V162 H290 A43 43 0 0 1 290 248 H252" /><path d="M284 248 L322 350" />
-    <path d="M360 212 H420" /><path d="M390 212 V300" />
+  <g fill="none" stroke="url(#{g})" stroke-width="56">
+    <path d="M190 650 L300 200 L355 360" clip-path="url(#{c})" stroke-linejoin="miter"/>
+    <path d="M192 652 C236 480 335 385 480 376 L620 383" stroke-width="54"/>
+    <path d="M312 138 L425 196 Q497 232 497 305 L497 368" stroke-linecap="round"/>
+    <path d="M368 452 L398 612" stroke-width="46"/>
+    <path d="M455 412 L508 548" stroke-width="46"/>
   </g>
+  <path d="M565 248 L772 366 Q792 380 772 394 L560 517 L614 411 L602 357 Z M650 352 L700 383 L650 410 Z" fill="url(#{g})" fill-rule="evenodd"/>
 </svg>

@@ -136,13 +136,13 @@
   .beranda { position: relative; min-height: 100vh; box-sizing: border-box; max-width: 880px; margin: 0 auto; padding: 56px 32px 32px; font-family: Inter, 'Segoe UI', system-ui, sans-serif; }
   .cahaya { position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background:
-      radial-gradient(600px 380px at 15% 0%, rgba(127, 155, 255, 0.18), transparent 70%),
-      radial-gradient(520px 360px at 85% 10%, rgba(180, 108, 255, 0.16), transparent 70%),
-      radial-gradient(700px 400px at 60% 110%, rgba(255, 95, 162, 0.10), transparent 70%); }
+      radial-gradient(600px 380px at 15% 0%, rgba(239, 112, 96, 0.14), transparent 70%),
+      radial-gradient(520px 360px at 85% 10%, rgba(106, 54, 242, 0.18), transparent 70%),
+      radial-gradient(700px 400px at 60% 110%, rgba(176, 79, 174, 0.12), transparent 70%); }
   .pahlawan { display: flex; align-items: center; gap: 20px; margin-bottom: 36px; }
-  .pahlawan :global(svg) { filter: drop-shadow(0 8px 24px rgba(180, 108, 255, 0.35)); flex: none; }
+  .pahlawan :global(svg) { filter: drop-shadow(0 8px 24px rgba(176, 79, 174, 0.45)); flex: none; }
   h1 { margin: 0; font-size: 40px; font-weight: 800; letter-spacing: -0.02em;
-    background: linear-gradient(90deg, #fff 0%, #d9ccff 60%, #ffb3d1 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    background: linear-gradient(90deg, #fff 0%, #ffd2c8 45%, #d7c4ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .tagline { margin: 4px 0 0; color: var(--redup); font-size: 16px; }
   h2 { margin: 0 0 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--redup); }
 
@@ -154,18 +154,18 @@
     fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .kartu b { font-size: 16px; }
   .kartu span { color: var(--redup); font-size: 13px; }
-  .kartu:hover:not(:disabled), .kartu:focus-visible { transform: translateY(-3px); border-color: rgba(180, 108, 255, 0.6); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
-  .kartu.utama { border: none; color: #fff; background: linear-gradient(135deg, #6c8cff 0%, #a160ff 60%, #e0559a 120%); }
+  .kartu:hover:not(:disabled), .kartu:focus-visible { transform: translateY(-3px); border-color: rgba(176, 79, 174, 0.7); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+  .kartu.utama { border: none; color: #fff; background: linear-gradient(135deg, #b8484a 0%, #9a3f95 50%, #6a36f2 100%); }
   .kartu.utama span { color: rgba(255, 255, 255, 0.85); }
   .kartu.utama svg { background: rgba(255, 255, 255, 0.18); }
-  .kartu.utama:hover { box-shadow: 0 12px 34px rgba(161, 96, 255, 0.45); }
+  .kartu.utama:hover { box-shadow: 0 12px 34px rgba(168, 71, 159, 0.5); }
 
   .terakhir ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .terakhir li { position: relative; }
   .proyek { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 44px 10px 12px; text-align: left;
     border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; background: rgba(34, 34, 42, 0.6); transition: border-color 150ms ease, background-color 150ms ease; }
   .proyek:hover:not(:disabled) { border-color: rgba(127, 155, 255, 0.55); background: rgba(44, 44, 56, 0.8); }
-  .bentuk { flex: none; width: 48px; height: 27px; border-radius: 5px; background: linear-gradient(135deg, #3c4a8a, #6a3f9e); }
+  .bentuk { flex: none; width: 48px; height: 27px; border-radius: 5px; background: linear-gradient(135deg, #8a3f4f, #4a2f9e); }
   .bentuk.tegak { width: 24px; height: 42px; margin: 0 12px; }
   .teks { display: flex; flex-direction: column; min-width: 0; }
   .teks b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -194,13 +194,13 @@
   .pilih-rasio { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .opsi { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 150px; padding: 16px; border-radius: 14px; border: 2px solid var(--garis); background: rgba(34, 34, 42, 0.7); transition: border-color 150ms ease, background-color 150ms ease; }
   .opsi small { color: var(--redup); }
-  .opsi.aktif { border-color: #a160ff; background: rgba(161, 96, 255, 0.12); }
+  .opsi.aktif { border-color: #b04fae; background: rgba(176, 79, 174, 0.14); }
   .layar-kecil { width: 80px; height: 45px; margin: 6px 0 10px; border-radius: 6px; border: 2px solid currentColor; opacity: 0.8; }
   .layar-kecil.tegak { width: 34px; height: 60px; margin-bottom: 0; }
   .segmen { display: inline-flex; padding: 3px; gap: 3px; border-radius: 10px; background: var(--panel); border: 1px solid var(--garis); }
   .segmen button { border: none; background: transparent; border-radius: 7px; }
   .segmen button.aktif { background: var(--aksen); color: #fff; }
-  .besar { min-height: 44px; padding: 0 28px; margin-top: 8px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; background: linear-gradient(135deg, #6c8cff 0%, #a160ff 100%); }
+  .besar { min-height: 44px; padding: 0 28px; margin-top: 8px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; background: linear-gradient(135deg, #b8484a 0%, #9a3f95 50%, #6a36f2 100%); }
 
   .muncul { animation: muncul 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--tunda, 0ms); }
   @keyframes muncul { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

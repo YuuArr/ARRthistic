@@ -20,7 +20,7 @@ First version.
 - Undo and redo for every change.
 
 ### Start screen and logo
-- New logo: a play button with the letters "ART" carved into it. Used for the app icon, installer and window.
+- New logo: the letters A and R joined into an arrow that ends in a play button, in an orange-to-purple gradient. Used for the app icon, installer, window and README.
 - Redesigned start screen with large cards for New project, Open project and Check laptop.
 - "Recent projects" list (up to 6) to reopen a project in one click. Removing an entry never deletes the file.
 - New project form uses picture cards for 9:16 and 16:9.
