@@ -16,6 +16,8 @@
   import Bahan from './ui/Bahan.svelte';
   import Beranda from './ui/Beranda.svelte';
   import Bilah from './ui/Bilah.svelte';
+  import MenuTataLetak from './ui/MenuTataLetak.svelte';
+  import { aturUkuran, bacaTataLetak, NAMA_PANEL, pindahKe, sembunyikan, simpanTataLetak, slotDari, TATA_BAWAAN, terlihat, type Panel, type Slot, type TataLetak, type UkuranSlot } from './ui/tata-letak';
   import { Editor, namaBerkas } from './ui/editor.svelte';
   import Ekspor from './ui/Ekspor.svelte';
   import { muatKemampuan } from './ui/kemampuan';
@@ -46,6 +48,63 @@
   let bilah = $state<ReturnType<typeof Bilah>>();
   let timeline = $state<ReturnType<typeof Timeline>>();
   let bukaPintasan = $state(false);
+
+  // Tata letak ruang kerja (panel bisa dipindah, diubah ukurannya, disembunyikan).
+  let tata = $state<TataLetak>(bacaTataLetak());
+  function ubahTata(t: TataLetak) {
+    tata = t;
+    simpanTataLetak(t);
+  }
+  const tampilSlot = (s: Slot) => terlihat(tata, tata.slot[s]);
+  const kolomTengah = $derived(
+    [tampilSlot('kiri') ? `${tata.kiri}px 6px` : '', 'minmax(0, 1fr)', tampilSlot('kanan') ? `6px ${tata.kanan}px` : ''].filter(Boolean).join(' '),
+  );
+  const barisEditor = $derived(`auto minmax(0, 1fr)${tampilSlot('bawah') ? ` 6px ${tata.bawah}px` : ''}`);
+
+  function mulaiUbahUkuran(e: PointerEvent, s: UkuranSlot) {
+    e.preventDefault();
+    const el = e.currentTarget as HTMLElement;
+    el.setPointerCapture(e.pointerId);
+    const awal = { x: e.clientX, y: e.clientY, ukuran: tata[s] };
+    const gerak = (ev: PointerEvent) => {
+      const beda = s === 'kiri' ? ev.clientX - awal.x : s === 'kanan' ? awal.x - ev.clientX : awal.y - ev.clientY;
+      tata = aturUkuran(tata, s, awal.ukuran + beda);
+    };
+    const lepas = () => {
+      el.removeEventListener('pointermove', gerak);
+      el.removeEventListener('pointerup', lepas);
+      el.removeEventListener('pointercancel', lepas);
+      simpanTataLetak(tata);
+    };
+    el.addEventListener('pointermove', gerak);
+    el.addEventListener('pointerup', lepas);
+    el.addEventListener('pointercancel', lepas);
+  }
+
+  // Seret bilah judul panel ke panel lain → bertukar tempat.
+  let seretPanel = $state<Panel | null>(null);
+  let sasaranPanel = $state<Panel | null>(null);
+  function panelDi(x: number, y: number): Panel | null {
+    const el = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-panel]');
+    return (el?.dataset.panel as Panel | undefined) ?? null;
+  }
+  function mulaiSeretPanel(e: PointerEvent, panel: Panel) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    seretPanel = panel;
+    sasaranPanel = panel;
+    const gerak = (ev: PointerEvent) => (sasaranPanel = panelDi(ev.clientX, ev.clientY));
+    const lepas = (ev: PointerEvent) => {
+      window.removeEventListener('pointermove', gerak);
+      window.removeEventListener('pointerup', lepas);
+      const ke = panelDi(ev.clientX, ev.clientY);
+      if (ke && ke !== panel) ubahTata(pindahKe(tata, panel, slotDari(tata, ke)));
+      seretPanel = null;
+      sasaranPanel = null;
+    };
+    window.addEventListener('pointermove', gerak);
+    window.addEventListener('pointerup', lepas);
+  }
 
 
   if (!diAplikasi) {
@@ -306,27 +365,65 @@
 <svelte:window onkeydown={tombol} onpointermove={gerakPointer} />
 
 {#if layar === 'editor' && editor}
-  <div class="editor" class:menyeret={!!editor.seret}>
-    <Bilah bind:this={bilah} {editor} onGaleri={() => (bukaGaleri = !bukaGaleri)} onPintasan={() => (bukaPintasan = true)} onEkspor={() => { editor?.pemutar?.jeda(); bukaEkspor = true; }} onTutup={() => tutup()} />
-    <div class="tengah">
-      <Bahan {editor} />
-      <div class="layar">
-        <Pratinjau
-          proyek={editor.proyek}
-          {pustaka}
-          urlDari={(p) => backend.urlDari(p)}
-          bind:pemutar={editor.pemutar}
-          onFrame={(f) => editor && (editor.playhead = f)}
-        />
-        <div class="kendali">
-          <button onclick={() => editor?.mainJeda()}>{editor.pemutar?.berjalan ? '⏸ Jeda (Spasi)' : '▶ Putar (Spasi)'}</button>
-          <button onclick={() => editor?.simpanFrame()} title="Simpan frame di playhead sebagai gambar PNG ukuran penuh, misalnya untuk thumbnail">📷 Simpan gambar (F)</button>
-        </div>
-      </div>
-      <Pengaturan {editor} />
+  <div class="editor" class:menyeret={!!editor.seret || !!seretPanel} style:grid-template-rows={barisEditor}>
+    <Bilah bind:this={bilah} {editor} onGaleri={() => (bukaGaleri = !bukaGaleri)} onPintasan={() => (bukaPintasan = true)} onEkspor={() => { editor?.pemutar?.jeda(); bukaEkspor = true; }} onTutup={() => tutup()}>
+      {#snippet tambahan()}
+        <MenuTataLetak tata={tata} onPindah={(p, ke) => ubahTata(pindahKe(tata, p, ke))} onSembunyi={(p, ya) => ubahTata(sembunyikan(tata, p, ya))} onReset={() => ubahTata(TATA_BAWAAN)} />
+      {/snippet}
+    </Bilah>
+    <div class="tengah" style:grid-template-columns={kolomTengah}>
+      {#if tampilSlot('kiri')}
+        {@render slot('kiri')}
+        <div class="pemisah tegak" role="separator" aria-orientation="vertical" aria-label="Ubah lebar panel kiri" title="Seret untuk mengubah lebar (klik dua kali: ukuran awal)"
+          onpointerdown={(e) => mulaiUbahUkuran(e, 'kiri')} ondblclick={() => ubahTata(aturUkuran(tata, 'kiri', TATA_BAWAAN.kiri))}></div>
+      {/if}
+      {@render slot('tengah')}
+      {#if tampilSlot('kanan')}
+        <div class="pemisah tegak" role="separator" aria-orientation="vertical" aria-label="Ubah lebar panel kanan" title="Seret untuk mengubah lebar (klik dua kali: ukuran awal)"
+          onpointerdown={(e) => mulaiUbahUkuran(e, 'kanan')} ondblclick={() => ubahTata(aturUkuran(tata, 'kanan', TATA_BAWAAN.kanan))}></div>
+        {@render slot('kanan')}
+      {/if}
     </div>
-    <Timeline bind:this={timeline} {editor} />
+    {#if tampilSlot('bawah')}
+      <div class="pemisah datar" role="separator" aria-orientation="horizontal" aria-label="Ubah tinggi panel bawah" title="Seret untuk mengubah tinggi (klik dua kali: ukuran awal)"
+        onpointerdown={(e) => mulaiUbahUkuran(e, 'bawah')} ondblclick={() => ubahTata(aturUkuran(tata, 'bawah', TATA_BAWAAN.bawah))}></div>
+      {@render slot('bawah')}
+    {/if}
   </div>
+
+  {#snippet slot(s: Slot)}
+    {@const panel = tata.slot[s]}
+    <div class="slot" data-panel={panel} data-slot={s} class:sasaran={seretPanel && sasaranPanel === panel && seretPanel !== panel}>
+      <div class="kepala" role="button" tabindex="-1" aria-label="Seret panel {NAMA_PANEL[panel]} ke panel lain untuk bertukar tempat"
+        title="Seret ke panel lain untuk bertukar tempat" onpointerdown={(e) => mulaiSeretPanel(e, panel)}>⠿ {NAMA_PANEL[panel]}</div>
+      <div class="badan">
+        {#if !editor}
+          <!-- editor belum siap -->
+        {:else if panel === 'bahan'}
+          <Bahan {editor} />
+        {:else if panel === 'pengaturan'}
+          <Pengaturan {editor} />
+        {:else if panel === 'timeline'}
+          <Timeline bind:this={timeline} {editor} />
+        {:else}
+          <div class="layar">
+            <Pratinjau
+              proyek={editor.proyek}
+              {pustaka}
+              urlDari={(p) => backend.urlDari(p)}
+              bind:pemutar={editor.pemutar}
+              frameAwal={editor.playhead}
+              onFrame={(f) => editor && (editor.playhead = f)}
+            />
+            <div class="kendali">
+              <button onclick={() => editor?.mainJeda()}>{editor.pemutar?.berjalan ? '⏸ Jeda (Spasi)' : '▶ Putar (Spasi)'}</button>
+              <button onclick={() => editor?.simpanFrame()} title="Simpan frame di playhead sebagai gambar PNG ukuran penuh, misalnya untuk thumbnail">📷 Simpan gambar (F)</button>
+            </div>
+          </div>
+        {/if}
+      </div>
+    </div>
+  {/snippet}
   {#if bukaGaleri}
     <Galeri {editor} pratinjau={pratinjauEfek} onTutup={() => (bukaGaleri = false)} />
   {/if}
@@ -395,7 +492,17 @@
   .tombol { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
   .editor { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) minmax(220px, 34vh); height: 100vh; overflow: hidden; }
   .editor.menyeret { cursor: grabbing; user-select: none; }
-  .tengah { display: grid; grid-template-columns: 220px minmax(0, 1fr) 280px; min-height: 0; }
+  .tengah { display: grid; min-height: 0; }
+  .slot { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+  .slot.sasaran { outline: 2px dashed #b04fae; outline-offset: -2px; }
+  .kepala { flex: none; padding: 2px 8px; font-size: 11px; letter-spacing: 0.04em; color: var(--redup); background: var(--latar); border-bottom: 1px solid var(--garis); cursor: grab; user-select: none; }
+  .kepala:hover { color: var(--teks); }
+  .badan { flex: 1; display: grid; min-width: 0; min-height: 0; overflow: hidden; }
+  .badan > :global(*) { min-width: 0; min-height: 0; }
+  .pemisah { background: var(--garis); transition: background-color 120ms ease; touch-action: none; }
+  .pemisah:hover { background: #b04fae; }
+  .pemisah.tegak { cursor: col-resize; }
+  .pemisah.datar { cursor: row-resize; }
   .layar { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; background: #000; }
   .kendali { display: flex; justify-content: center; gap: 8px; padding: 6px; background: var(--latar); }
   .hantu { position: fixed; z-index: 50; pointer-events: none; padding: 4px 8px; border-radius: 6px; background: var(--aksen); color: #fff; font-size: 12px; }

@@ -156,6 +156,15 @@ Tekan **F** atau klik **📷 Simpan gambar (F)** di bawah pratinjau. Frame di pl
 
 Hasilnya MP4 (H.264 + AAC), siap diunggah ke YouTube, Instagram, atau TikTok.
 
+## Tata letak ruang kerja
+
+Keempat panel (Bahan, Pratinjau, Pengaturan, Timeline) bisa diatur sesuai selera. Tata letak tersimpan otomatis dan tetap sama saat aplikasi dibuka lagi.
+
+- **Pindah panel:** seret judul panel (tanda ⠿) ke panel lain. Keduanya bertukar tempat.
+- **Ubah ukuran:** seret garis tipis di antara panel. Klik dua kali garis itu untuk kembali ke ukuran awal.
+- **Sembunyikan panel:** klik **▦ Tata letak** di bilah atas, lalu matikan centang Bahan atau Pengaturan. Pratinjau dan Timeline selalu tampil.
+- **Kembali ke awal:** di menu yang sama, klik **Reset tata letak**.
+
 ## Pintasan keyboard
 
 Hurufnya diambil dari kata Indonesia (**P**otong, **H**apus, **B**isu, …) dan semuanya ada di keyboard 60 % (tanpa tombol panah, F1, Home, atau End). Tekan **?** atau tombol **⌨** di atas untuk melihat daftar ini di dalam aplikasi.

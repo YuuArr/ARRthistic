@@ -18,6 +18,7 @@ First version.
 - Replace a clip's file (R, or Ctrl + drag a file onto the clip). Position, length and settings stay.
 - Keyboard shortcuts with Indonesian letters that fit a 60 % keyboard (no arrows, F-keys, Home or End needed): P split, H delete, A/U trim to playhead, B mute, T crop, G replace, R close gaps, `,` `.` step, `[` `]` start/end, Ctrl+K type an effect. Press ? for the list.
 - Undo and redo for every change.
+- Adjustable workspace: drag a panel's title onto another panel to swap them, drag the dividers to resize, hide the Media or Settings panel, and reset from the Layout menu. The layout is saved automatically.
 
 ### Start screen and logo
 - New logo: the letters A and R joined into an arrow that ends in a play button, in an orange-to-purple gradient. Used for the app icon, installer, window and README.

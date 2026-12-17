@@ -1,6 +1,7 @@
 <script lang="ts">
   // Bilah atas: masukkan file, kotak "Ketik efek", simpan, ekspor.
   import { cari } from '../efek/cari';
+  import type { Snippet } from 'svelte';
   import type { DefEfek } from '../efek/format';
   import type { Editor } from './editor.svelte';
   import { bacaFavorit, bacaPakai } from './simpanan-lokal';
@@ -12,8 +13,10 @@
     onGaleri?: () => void;
     onPintasan?: () => void;
     onTutup: () => void;
+    /** Tombol tambahan sebelum tombol pintasan (mis. menu Tata letak). */
+    tambahan?: Snippet;
   }
-  let { editor, onEkspor, onGaleri, onPintasan, onTutup }: Props = $props();
+  let { editor, onEkspor, onGaleri, onPintasan, onTutup, tambahan }: Props = $props();
 
   let kotak: HTMLInputElement;
   let kueri = $state('');
@@ -69,6 +72,7 @@
     {/if}
   </div>
   {#if onGaleri}<button onclick={onGaleri} title="Ctrl+G">{T.galeri}</button>{/if}
+  {@render tambahan?.()}
   {#if onPintasan}<button onclick={onPintasan} title="Daftar pintasan keyboard (?)" aria-label="Pintasan keyboard">⌨</button>{/if}
   <span class="nama">{editor.proyek.nama}{editor.adaPerubahan ? ' •' : ''}</span>
   <button onclick={() => editor.simpan()}>{T.simpan}</button>

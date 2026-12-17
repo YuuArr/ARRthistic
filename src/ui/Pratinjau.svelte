@@ -17,8 +17,10 @@
     pemutar?: Pemutar;
     onFrame?: (frame: number) => void;
     onKlikTitik?: (x: number, y: number) => void;
+    /** Frame awal saat panel dibuat (mis. setelah panel dipindah tempat). */
+    frameAwal?: number;
   }
-  let { proyek, pustaka, urlDari, modeCek = false, pemutar = $bindable(), onFrame, onKlikTitik }: Props = $props();
+  let { proyek, pustaka, urlDari, modeCek = false, pemutar = $bindable(), onFrame, onKlikTitik, frameAwal = 0 }: Props = $props();
 
   const SISI_PENDEK = 540;
   let kanvas: HTMLCanvasElement;
@@ -57,7 +59,7 @@
     p.onFrame = (f) => onFrame?.(f);
     p.onBerhenti = () => sumber?.hentikan();
     pemutar = p;
-    void siapkanFont().then(() => p.ke(p.frame));
+    void siapkanFont().then(() => p.ke(frameAwal));
   });
 
   // Proyek berubah (edit/undo) saat diam → gambar ulang frame sekarang.
