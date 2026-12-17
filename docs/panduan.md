@@ -95,6 +95,8 @@ Pilih balok efek untuk mengatur nilainya di panel **Pengaturan** (kanan). **Mati
 
 **Menyimpan efek sendiri:** setelah mengatur nilai, klik **💾 Simpan sebagai efek saya**, beri nama, lalu klik Simpan. Efek muncul di galeri, tab **Efek saya**.
 
+**Tampilan film:** di tab Warna ada 22 efek bernama **Film …** (misalnya Film Portra 400, Film Velvia 50, Film H/P Tri-X 400). Warnanya meniru rol film lama, diambil dari koleksi t3mujinpack (lisensi MIT). Ketik nama filmnya, misalnya `portra`, lalu kecilkan **Kekuatan** bila terlalu kuat.
+
 **Memasang efek dari orang lain:** seret berkas `.efek` atau LUT `.cube` ke jendela, atau pilih lewat **＋ Masukkan file**. Efek yang rusak ditolak dengan pesan alasannya.
 
 ## 6. Transisi

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { muatBawaan } from '../../src/efek/bawaan';
 import { KELOMPOK } from '../../src/efek/format';
+import { bacaCube } from '../../src/efek/cube';
 
 describe('efek bawaan', () => {
   const { efek, galat } = muatBawaan();
@@ -11,6 +12,31 @@ describe('efek bawaan', () => {
     expect(new Set(efek.map((e) => e.id)).size).toBe(efek.length);
     expect(new Set(efek.map((e) => e.nama.toLowerCase())).size).toBe(efek.length);
     for (const e of efek) expect(e.sinonim.length, e.id).toBeGreaterThanOrEqual(2);
+  });
+
+  it('lut_film_t3mujinpack_utuh_dan_sumbunya_benar', () => {
+    const film = efek.filter((e) => e.shader?.includes('t3mujinpack'));
+    expect(film.length).toBe(22);
+    for (const e of film) {
+      const l = bacaCube(e.lut ?? '');
+      expect(l.ukuran, e.id).toBe(17);
+      const n = l.ukuran - 1;
+      const px = (r: number, g: number, b: number) => {
+        const i = ((b * l.ukuran + g) * l.ukuran + r) * 3;
+        return [l.data[i], l.data[i + 1], l.data[i + 2]];
+      };
+      const [mr, mg, mb] = px(n, 0, 0);
+      const [br, bg, bb] = px(0, 0, n);
+      if (e.id.startsWith('film-') && Math.abs(mr - mg) < 0.01 && Math.abs(mg - mb) < 0.01) {
+        // hitam putih: merah dan biru sama-sama abu-abu
+        expect(Math.abs(br - bb), e.id).toBeLessThan(0.01);
+      } else {
+        expect(mr, e.id).toBeGreaterThan(Math.max(mg, mb) + 0.5);
+        expect(bb, e.id).toBeGreaterThan(Math.max(br, bg) + 0.5);
+      }
+      const [pr, pg, pb] = px(n, n, n);
+      expect(Math.min(pr, pg, pb), e.id).toBeGreaterThan(0.9);
+    }
   });
 
   it('resep_hanya_merujuk_efek_yang_ada', () => {

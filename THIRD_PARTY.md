@@ -74,6 +74,13 @@ mediabunny is used unmodified. Its source is available at the link above, as MPL
 - WindowBlinds by Fabien Benetou (`gl-window-blinds`, "Kerai jendela")
 - WindowSlices by gre (`gl-window-slices`, "Irisan jendela")
 
+## t3mujinpack film looks
+
+- **What:** 22 film-emulation colour looks in `efek/warna/film-*.efek` (for example Portra 400, Velvia 50, Tri-X 400), taken from [t3mujinpack](https://github.com/t3mujinpack/t3mujinpack), a film-emulation pack for darktable.
+- **Licence:** MIT, Copyright (c) 2017 João Almeida. The full text and the list of looks are in `public/lisensi/t3mujinpack-MIT.txt`, which ships with the app.
+- **Changes:** the pack's HaldCLUT images were converted to 17×17×17 `.cube` LUTs. The grid was fitted to the whole HaldCLUT, so the average difference on real photos is about 1–2 of 255 levels.
+- Film names are trademarks of their owners. The looks are emulations by the t3mujinpack authors.
+
 ## Rust crates
 
 Tauri 2, `tauri-plugin-shell`, `tauri-plugin-dialog`, `serde` and `serde_json`, all under MIT or Apache-2.0. The full dependency list is in `src-tauri/Cargo.lock`.

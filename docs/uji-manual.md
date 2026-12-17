@@ -61,6 +61,7 @@ Isi kolom **Hasil** dengan ✓ atau ✗. Tulis apa yang terjadi di **Catatan**, 
 | 44 | Beri Kabur radius 60 dan Blur gerak panjang 120 pada video bertulisan, ekspor | Kabur halus, tulisan tidak tampak berlapis/berbayang | | |
 | 45 | Tekan F (simpan frame) | PNG berisi gambar frame, bukan hitam | | |
 | 46 | Pasang Kubus 3D, Tetes air dan Transisi semut TV di sambungan dua klip, putar lalu ekspor | Mulai dari klip pertama, berakhir tepat di klip kedua, tanpa kedip hitam | | |
+| 47 | Ketik `portra` lalu pasang Film Portra 400 pada video wajah; coba juga Film Velvia 50 pada pemandangan dan Film H/P Tri-X 400 | Kulit tetap natural, langit/daun tidak bergaris, hitam putih tanpa sisa warna | | |
 
 ## Bila ada ✗
 

@@ -29,8 +29,9 @@ First version.
 
 ### Effects
 - Clean up audio per clip (Off, Light, Strong): reduces steady hiss, hum and background noise. A cleaned copy is made in the background so the preview sounds the same as the export.
-- 167 built-in effects: 21 motion, 33 colour, 22 texture and film, 12 focus and blur, 61 transitions, 17 text styles.
+- 189 built-in effects: 21 motion, 55 colour, 22 texture and film, 12 focus and blur, 61 transitions, 17 text styles.
 - 35 of the transitions come from gl-transitions (MIT), a shader collection also used by editly and ffmpeg-gl-transition, with every transition checked by its CI. Examples: 3D cube, page flip, water drop, glitch, swirl, film burn, TV static. Each one was also checked here to start on clip A and end on clip B in both 9:16 and 16:9. Authors are listed in THIRD_PARTY.md.
+- 22 film looks from t3mujinpack (MIT), a film-emulation pack for darktable: 5 black-and-white (Tri-X, HP5, Acros…), 11 colour negative (Portra, Ektar, Gold, Superia…) and 6 slide films (Velvia, Provia, Kodachrome…). Search by film name, for example `portra` or `velvia`. Each has a Strength slider.
 - Effects sit on their own row and apply to everything below them.
 - "Type an effect" search (Ctrl+K) with typo tolerance and synonyms.
 - Gallery with animated previews, tabs, search and favourites.
