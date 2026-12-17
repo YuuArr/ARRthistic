@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "gl-perlin-dissolve",
+  "versi": 1,
+  "nama": "Larut noise",
+  "sinonim": [
+    "perlin",
+    "dissolve noise",
+    "noise",
+    "dissolve"
+  ],
+  "kelompok": "transisi",
+  "jenis": "transisi",
+  "parameter": [],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform sampler2D u_tujuan;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\n// Lingkungan spesifikasi gl-transitions v1.\nfloat progress;\nfloat ratio;\nvec4 getFromColor(vec2 uv) { return texture(u_sumber, uv); }\nvec4 getToColor(vec2 uv) { return texture(u_tujuan, uv); }\n#define texture2D texture\n// PerlinDissolve oleh Rich Harris, lisensi MIT, dari github.com/gl-transitions/gl-transitions\n// Author: Rich Harris\n// License: MIT\n// Description: The incoming image appears through blobs of Perlin noise\n// Tags: noise, dissolve\n\n// @param Scale of the noise; higher values make smaller blobs\nfloat scale = 4.0;\n// @param Softness of the blob edges\nfloat smoothness = 0.01;\n\n// @param Random seed\nfloat seed = 12.9898;\n\n// http://byteblacksmith.com/improvements-to-the-canonical-one-liner-glsl-rand-for-opengl-es-2-0/\nfloat random(vec2 co)\n{\n    float a = seed;\n    float b = 78.233;\n    float c = 43758.5453;\n    float dt= dot(co.xy ,vec2(a,b));\n    float sn= mod(dt,3.14);\n    return fract(sin(sn) * c);\n}\n\n// 2D Noise based on Morgan McGuire @morgan3d\n// https://www.shadertoy.com/view/4dS3Wd\nfloat noise (in vec2 st) {\n    vec2 i = floor(st);\n    vec2 f = fract(st);\n\n    float a = random(i);\n    float b = random(i + vec2(1.0, 0.0));\n    float c = random(i + vec2(0.0, 1.0));\n    float d = random(i + vec2(1.0, 1.0));\n\n    vec2 u = f*f*(3.0-2.0*f);\n\n    return mix(a, b, u.x) +\n            (c - a)* u.y * (1.0 - u.x) +\n            (d - b) * u.x * u.y;\n}\n\nvec4 transition (vec2 uv) {\n  vec4 from = getFromColor(uv);\n  vec4 to = getToColor(uv);\n  float n = noise(uv * scale);\n\n  float p = mix(-smoothness, 1.0 + smoothness, progress);\n  float lower = p - smoothness;\n  float higher = p + smoothness;\n\n  float q = smoothstep(lower, higher, n);\n\n  return mix(\n    from,\n    to,\n    1.0 - q\n  );\n}\n\nvoid main() {\n  progress = clamp(u_progres, 0.0, 1.0);\n  ratio = u_resolusi.x / u_resolusi.y;\n  warna = transition(v_uv);\n}\n",
+  "resep": null,
+  "teks": null
+}

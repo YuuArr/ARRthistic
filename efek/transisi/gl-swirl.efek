@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "gl-swirl",
+  "versi": 1,
+  "nama": "Pusaran",
+  "sinonim": [
+    "swirl",
+    "putar pusar",
+    "swirl",
+    "rotate",
+    "blend"
+  ],
+  "kelompok": "transisi",
+  "jenis": "transisi",
+  "parameter": [],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform sampler2D u_tujuan;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\n// Lingkungan spesifikasi gl-transitions v1.\nfloat progress;\nfloat ratio;\nvec4 getFromColor(vec2 uv) { return texture(u_sumber, uv); }\nvec4 getToColor(vec2 uv) { return texture(u_tujuan, uv); }\n#define texture2D texture\n// Swirl oleh Sergey Kosarevsky, lisensi MIT, dari github.com/gl-transitions/gl-transitions\n// License: MIT\n// Author: Sergey Kosarevsky\n// Description: The image twists into a round swirl around the center that peaks mid-way, where the outgoing image dissolves into the incoming one, then untwists\n// Tags: swirl, rotate, blend\n// ( http://www.linderdaum.com )\n// ported by gre from https://gist.github.com/corporateshark/cacfedb8cca0f5ce3f7c\n\n// @range(-3, 3) Turns of the swirl at its center at the peak (negative turns clockwise)\nfloat strength = 1.0;\n// @range(0.1, 2) Radius of the swirl, in frame heights\nfloat radius = 0.9;\n// Center of the swirl\nvec2 center = vec2(0.5, 0.5);\n\nconst float PI = 3.141592653589793;\nconst float TAU = 6.283185307179586;\nconst float ZOOM = 0.12;\n// spread of the motion blur, as a fraction of the swirl's speed\nconst float BLUR = 0.05;\nconst int TAPS = 12;\n\n// fold the coordinates back into the frame, so the image stays filled without smearing its border\nvec2 mirrored(vec2 v) {\n  vec2 m = mod(v, 2.0);\n  return mix(m, 2.0 - m, step(1.0, m));\n}\n\nvec4 transition(vec2 uv) {\n  // the swirl eases in and out, and is exactly 0 at both ends\n  float s = sin(PI * progress);\n  float amount = s * s;\n  // its speed, used for the motion blur, also 0 at both ends\n  float speed = PI * sin(TAU * progress);\n  float reveal = smoothstep(0.3, 0.7, progress);\n\n  vec2 aspect = vec2(ratio, 1.0);\n  vec2 d = (uv - center) * aspect;\n  float x = clamp(length(d) / max(radius, 1e-3), 0.0, 1.0);\n  float falloff = (1.0 - x) * (1.0 - x);\n  float twist = strength * TAU * falloff;\n  float angle = twist * amount;\n  // capped so the blur taps never spread apart into visible streaks\n  float spread = clamp(twist * speed * BLUR, -1.2, 1.2);\n  d *= 1.0 - ZOOM * amount * falloff;\n\n  vec4 col = vec4(0.0);\n  float total = 0.0;\n  for (int i = 0; i < TAPS; i++) {\n    float k = float(i) / float(TAPS - 1) - 0.5;\n    float w = 1.0 - abs(k);\n    float a = angle + spread * k;\n    float c = cos(a);\n    float sn = sin(a);\n    vec2 q = mirrored(center + vec2(c * d.x - sn * d.y, sn * d.x + c * d.y) / aspect);\n    col += mix(getFromColor(q), getToColor(q), reveal) * w;\n    total += w;\n  }\n  return col / total;\n}\n\nvoid main() {\n  progress = clamp(u_progres, 0.0, 1.0);\n  ratio = u_resolusi.x / u_resolusi.y;\n  warna = transition(v_uv);\n}\n",
+  "resep": null,
+  "teks": null
+}

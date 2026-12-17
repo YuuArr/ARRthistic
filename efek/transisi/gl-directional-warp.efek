@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "gl-directional-warp",
+  "versi": 1,
+  "nama": "Sapu melengkung",
+  "sinonim": [
+    "directional warp",
+    "wipe warp",
+    "wipe",
+    "warp",
+    "directional"
+  ],
+  "kelompok": "transisi",
+  "jenis": "transisi",
+  "parameter": [],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform sampler2D u_tujuan;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\n// Lingkungan spesifikasi gl-transitions v1.\nfloat progress;\nfloat ratio;\nvec4 getFromColor(vec2 uv) { return texture(u_sumber, uv); }\nvec4 getToColor(vec2 uv) { return texture(u_tujuan, uv); }\n#define texture2D texture\n// DirectionalWarp oleh pschroen, lisensi MIT, dari github.com/gl-transitions/gl-transitions\n// Author: pschroen\n// License: MIT\n// Description: A diagonal wipe with a warped, smeared edge\n// Tags: wipe, warp, directional\n\n// @param Softness of the edge\nfloat smoothness = 0.1;\n// @param Direction of the wipe\nvec2 direction = vec2(-1.0, 1.0);\n\nconst vec2 center = vec2(0.5, 0.5);\n\nvec4 transition (vec2 uv) {\n  vec2 v = normalize(direction);\n  v /= abs(v.x) + abs(v.y);\n  float d = v.x * center.x + v.y * center.y;\n  float m = 1.0 - smoothstep(-smoothness, 0.0, v.x * uv.x + v.y * uv.y - (d - 0.5 + progress * (1.0 + smoothness)));\n  return mix(getFromColor((uv - 0.5) * (1.0 - m) + 0.5), getToColor((uv - 0.5) * m + 0.5), m);\n}\n\nvoid main() {\n  progress = clamp(u_progres, 0.0, 1.0);\n  ratio = u_resolusi.x / u_resolusi.y;\n  warna = transition(v_uv);\n}\n",
+  "resep": null,
+  "teks": null
+}

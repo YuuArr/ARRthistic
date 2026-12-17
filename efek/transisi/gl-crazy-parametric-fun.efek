@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "gl-crazy-parametric-fun",
+  "versi": 1,
+  "nama": "Spiral parametrik",
+  "sinonim": [
+    "crazy parametric fun",
+    "distort",
+    "psychedelic"
+  ],
+  "kelompok": "transisi",
+  "jenis": "transisi",
+  "parameter": [],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform sampler2D u_tujuan;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\n// Lingkungan spesifikasi gl-transitions v1.\nfloat progress;\nfloat ratio;\nvec4 getFromColor(vec2 uv) { return texture(u_sumber, uv); }\nvec4 getToColor(vec2 uv) { return texture(u_tujuan, uv); }\n#define texture2D texture\n// CrazyParametricFun oleh mandubian, lisensi MIT, dari github.com/gl-transitions/gl-transitions\n// Author: mandubian\n// License: MIT\n// Description: The outgoing image is pulled along a parametric curve into a psychedelic swirl\n// Tags: distort, psychedelic\nfloat a = 4.0;\nfloat b = 1.0;\nfloat amplitude = 120.0;\nfloat smoothness = 0.1;\n\nvec4 transition(vec2 uv) {\n  vec2 p = uv.xy / vec2(1.0).xy;\n  vec2 dir = p - vec2(.5);\n  float dist = length(dir);\n  float x = (a - b) * cos(progress) + b * cos(progress * ((a / b) - 1.) );\n  float y = (a - b) * sin(progress) - b * sin(progress * ((a / b) - 1.));\n  vec2 offset = dir * vec2(sin(progress  * dist * amplitude * x), sin(progress * dist * amplitude * y)) / smoothness;\n  return mix(getFromColor(p + offset), getToColor(p), smoothstep(0.2, 1.0, progress));\n}\n\nvoid main() {\n  progress = clamp(u_progres, 0.0, 1.0);\n  ratio = u_resolusi.x / u_resolusi.y;\n  warna = transition(v_uv);\n}\n",
+  "resep": null,
+  "teks": null
+}

@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "gl-hexagonalize",
+  "versi": 1,
+  "nama": "Heksagon",
+  "sinonim": [
+    "hexagonalize",
+    "segi enam",
+    "pixelate",
+    "hexagon",
+    "blend"
+  ],
+  "kelompok": "transisi",
+  "jenis": "transisi",
+  "parameter": [],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform sampler2D u_tujuan;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\n// Lingkungan spesifikasi gl-transitions v1.\nfloat progress;\nfloat ratio;\nvec4 getFromColor(vec2 uv) { return texture(u_sumber, uv); }\nvec4 getToColor(vec2 uv) { return texture(u_tujuan, uv); }\n#define texture2D texture\n// Hexagonalize oleh Fernando Kuteken, lisensi MIT, dari github.com/gl-transitions/gl-transitions\n// Author: Fernando Kuteken\n// License: MIT\n// Description: Both images turn into hexagons, crossfade, then sharpen again\n// Tags: pixelate, hexagon, blend\n// Hexagonal math from: http://www.redblobgames.com/grids/hexagons/\nint steps = 50;\n// @param Number of hexagons across\nfloat horizontalHexagons = 20.0;\n\nstruct Hexagon {\n  float q;\n  float r;\n  float s;\n};\n\nHexagon createHexagon(float q, float r){\n  Hexagon hex;\n  hex.q = q;\n  hex.r = r;\n  hex.s = -q - r;\n  return hex;\n}\n\nHexagon roundHexagon(Hexagon hex){\n  \n  float q = floor(hex.q + 0.5);\n  float r = floor(hex.r + 0.5);\n  float s = floor(hex.s + 0.5);\n\n  float deltaQ = abs(q - hex.q);\n  float deltaR = abs(r - hex.r);\n  float deltaS = abs(s - hex.s);\n\n  if (deltaQ > deltaR && deltaQ > deltaS)\n    q = -r - s;\n  else if (deltaR > deltaS)\n    r = -q - s;\n  else\n    s = -q - r;\n\n  return createHexagon(q, r);\n}\n\nHexagon hexagonFromPoint(vec2 point, float size) {\n  \n  point.y /= ratio;\n  point = (point - 0.5) / size;\n  \n  float q = (sqrt(3.0) / 3.0) * point.x + (-1.0 / 3.0) * point.y;\n  float r = 0.0 * point.x + 2.0 / 3.0 * point.y;\n\n  Hexagon hex = createHexagon(q, r);\n  return roundHexagon(hex);\n  \n}\n\nvec2 pointFromHexagon(Hexagon hex, float size) {\n  \n  float x = (sqrt(3.0) * hex.q + (sqrt(3.0) / 2.0) * hex.r) * size + 0.5;\n  float y = (0.0 * hex.q + (3.0 / 2.0) * hex.r) * size + 0.5;\n  \n  return vec2(x, y * ratio);\n}\n\nvec4 transition (vec2 uv) {\n  \n  float dist = 2.0 * min(progress, 1.0 - progress);\n  dist = steps > 0 ? ceil(dist * float(steps)) / float(steps) : dist;\n  \n  float size = (sqrt(3.0) / 3.0) * dist / horizontalHexagons;\n  \n  vec2 point = dist > 0.0 ? pointFromHexagon(hexagonFromPoint(uv, size), size) : uv;\n\n  return mix(getFromColor(point), getToColor(point), progress);\n  \n}\n\nvoid main() {\n  progress = clamp(u_progres, 0.0, 1.0);\n  ratio = u_resolusi.x / u_resolusi.y;\n  warna = transition(v_uv);\n}\n",
+  "resep": null,
+  "teks": null
+}

@@ -1,0 +1,62 @@
+MIT License
+
+Copyright (c) 2017-present gl-transitions contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Note: Individual transitions in the transitions/ directory may have their own
+license specified in their file header comments. When no license is specified,
+the transition is covered by this MIT license.
+
+Transitions used in ARRthistic (shader code converted to GLSL ES 3.00, logic unchanged):
+- BookFlip by hong (gl-book-flip, "Balik halaman buku")
+- Bounce by Adrian Purser (gl-bounce, "Pantul")
+- ButterflyWaveScrawler by mandubian (gl-butterfly-wave-scrawler, "Gelombang kupu-kupu")
+- ColorPhase by gre (gl-color-phase, "Fase warna")
+- CrazyParametricFun by mandubian (gl-crazy-parametric-fun, "Spiral parametrik")
+- CrossWarp by Eke Péter (gl-cross-warp, "Lengkung silang")
+- CrossZoom by rectalogic (gl-cross-zoom, "Zoom silang")
+- Cube by gre (gl-cube, "Kubus 3D")
+- DirectionalWarp by pschroen (gl-directional-warp, "Sapu melengkung")
+- DoomMelt by Zeh Fernando (gl-doom-melt, "Meleleh")
+- Doorway by gre (gl-doorway, "Pintu terbuka")
+- DreamyZoom by Zeh Fernando (gl-dreamy-zoom, "Zoom mimpi")
+- Dreamy by mikolalysenko (gl-dreamy, "Mimpi bergelombang")
+- FadeGrayscale by gre (gl-fade-grayscale, "Pudar lewat hitam-putih")
+- FilmBurn by Anastasia Dunbar (gl-film-burn, "Transisi film terbakar")
+- GlitchMemories by Gunnar Roth (gl-glitch-memories, "Kenangan glitch")
+- GridFlip by TimDonselaar (gl-grid-flip, "Balik kisi")
+- HeartWipe by gre (gl-heart-wipe, "Sapu hati")
+- Hexagonalize by Fernando Kuteken (gl-hexagonalize, "Heksagon")
+- Kaleidoscope by nwoeanhinnogaehr (gl-kaleidoscope, "Kaleidoskop")
+- Morph by paniq (gl-morph, "Morf")
+- Mosaic by Xaychru (gl-mosaic, "Mozaik")
+- PerlinDissolve by Rich Harris (gl-perlin-dissolve, "Larut noise")
+- PolkaDotsCurtain by bobylito (gl-polka-dots-curtain, "Tirai polkadot")
+- RotateScaleFade by Fernando Kuteken (gl-rotate-scale-fade, "Putar mengecil")
+- SimpleZoom by 0gust1 (gl-simple-zoom, "Zoom masuk")
+- Squeeze by gre (gl-squeeze, "Peras")
+- Swap by gre (gl-swap, "Tukar kartu")
+- Swirl by Sergey Kosarevsky (gl-swirl, "Pusaran")
+- TvStatic by Brandon Anzaldi (gl-tv-static, "Transisi semut TV")
+- UndulatingBurnOut by pthrasher (gl-undulating-burn-out, "Terbakar bergelombang")
+- WaterDrop by Paweł Płóciennik (gl-water-drop, "Tetes air")
+- Wind by gre (gl-wind, "Tertiup angin")
+- WindowBlinds by Fabien Benetou (gl-window-blinds, "Kerai jendela")
+- WindowSlices by gre (gl-window-slices, "Irisan jendela")

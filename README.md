@@ -16,7 +16,7 @@ I edit narrated story videos on a mid-range laptop (Core i5-11300H, Iris Xe, 8 G
 
 - **Effects live on their own layer.** An effect is a block on the *Efek* row above your clips. Stretch it, and everything under it gets the effect. You never need to copy effects from clip to clip. Need more layers? Add extra video, audio or effect rows (up to 6 of each); an extra effect row only changes the rows below it.
 - **Type to find an effect.** Press `Ctrl+K` and type in Indonesian or English (`zoom pelan`, `warm`, `glitch`). Search allows typos and synonyms. Press Enter to apply.
-- **132 built-in effects** in six groups, each with an animated preview in the gallery:
+- **167 built-in effects** in six groups, each with an animated preview in the gallery:
 
   | Group | Count | Examples |
   |---|---|---|
@@ -24,7 +24,7 @@ I edit narrated story videos on a mid-range laptop (Core i5-11300H, Iris Xe, 8 G
   | Colour | 33 | warm moody, teal-orange, sepia, bleach bypass, colour correction |
   | Texture & film | 22 | film grain, VHS, glitch, light leaks, rain, snow, bokeh |
   | Focus & blur | 12 | blur, tilt-shift, vignette, zoom blur, sharpen |
-  | Transitions | 26 | dissolve, push, wipe, iris, glitch, paper tear, clock wipe |
+  | Transitions | 61 | dissolve, push, wipe, iris, paper tear, clock wipe, plus 35 from [gl-transitions](https://github.com/gl-transitions/gl-transitions) (MIT): 3D cube, page flip, water drop, swirl, film burn |
   | Text | 17 | dramatic centre text, typewriter, chapter card, lower third |
 
 - **Effects are small files, not code.** A `.efek` file is JSON with a GLSL shader, a recipe that stacks other effects, a text style, or a colour LUT. Install one by dropping it on the window. `.cube` LUTs from other tools also work. See [docs/format-efek.md](docs/format-efek.md).

@@ -60,6 +60,7 @@ Isi kolom **Hasil** dengan ✓ atau ✗. Tulis apa yang terjadi di **Catatan**, 
 | 43 | Rekam video 4K di HP, pasang di proyek 1080p, beri efek Ken Burns zoom 150 %, ekspor; bandingkan dengan zoom 150 % di Premiere | Detail (rambut, tulisan) sama tajamnya |  | |
 | 44 | Beri Kabur radius 60 dan Blur gerak panjang 120 pada video bertulisan, ekspor | Kabur halus, tulisan tidak tampak berlapis/berbayang | | |
 | 45 | Tekan F (simpan frame) | PNG berisi gambar frame, bukan hitam | | |
+| 46 | Pasang Kubus 3D, Tetes air dan Transisi semut TV di sambungan dua klip, putar lalu ekspor | Mulai dari klip pertama, berakhir tepat di klip kedua, tanpa kedip hitam | | |
 
 ## Bila ada ✗
 

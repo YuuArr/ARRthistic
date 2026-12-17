@@ -103,6 +103,8 @@ Pilih balok efek untuk mengatur nilainya di panel **Pengaturan** (kanan). **Mati
 2. Pilih transisi dari galeri (tab **Transisi**) atau ketik namanya.
 3. Transisi tampil sebagai penanda kecil di sambungan. Pilih untuk mengatur panjangnya.
 
+Ada 61 transisi. 35 di antaranya diambil dari koleksi **gl-transitions** (lisensi MIT), koleksi yang juga dipakai editly dan FFmpeg. Contohnya Kubus 3D, Tetes air, Transisi film terbakar dan Transisi semut TV. Cari dengan nama Inggrisnya juga bisa, misalnya `cube` atau `glitch`. Transisi ini belum punya pengaturan tambahan, hanya panjang.
+
 ## 7. Teks
 
 1. Pilih gaya teks dari galeri (tab **Teks**) atau ketik, misalnya `bab` atau `ketik`.

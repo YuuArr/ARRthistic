@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "gl-heart-wipe",
+  "versi": 1,
+  "nama": "Sapu hati",
+  "sinonim": [
+    "heart wipe",
+    "love",
+    "hati",
+    "shape",
+    "wipe",
+    "heart"
+  ],
+  "kelompok": "transisi",
+  "jenis": "transisi",
+  "parameter": [],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform sampler2D u_tujuan;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\n// Lingkungan spesifikasi gl-transitions v1.\nfloat progress;\nfloat ratio;\nvec4 getFromColor(vec2 uv) { return texture(u_sumber, uv); }\nvec4 getToColor(vec2 uv) { return texture(u_tujuan, uv); }\n#define texture2D texture\n// HeartWipe oleh gre, lisensi MIT, dari github.com/gl-transitions/gl-transitions\n// Author: gre\n// License: MIT\n// Description: A heart grows from the center with a little heartbeat to reveal the incoming image\n// Tags: shape, wipe, heart\n\n// @param Center of the heart\nvec2 center = vec2(0.5, 0.5);\n// @range(0, 0.1) Softness of the heart's edge\nfloat smoothness = 0.006;\n// @range(0, 1) Strength of the heartbeat throb as the heart grows\nfloat pulse = 0.5;\n// @color Color of the soft light glowing along the heart's edge\nvec3 glowColor = vec3(1.0, 0.85, 0.9);\n// @range(0, 1) Strength of the glow (0 for a clean edge)\nfloat glow = 0.3;\n\n// The heart shape: tip at (0, 0), notch at (0, 1), lobes are circles of radius sqrt(2)/4\n// centered at (+-0.25, 0.75), tangent to the lines y = |x|. HEART_O is its center.\n#define HEART_O vec2(0.0, 0.55)\n#define LOBE vec2(0.25, 0.75)\n#define LOBE_R 0.35355339\n\nfloat dot2(vec2 v) { return dot(v, v); }\n\nfloat sdHeart(vec2 p) {\n  p.x = abs(p.x);\n  if (p.x + p.y > 1.0) return sqrt(dot2(p - LOBE)) - LOBE_R;\n  return sqrt(min(dot2(p - vec2(0.0, 1.0)), dot2(p - 0.5 * max(p.x + p.y, 0.0)))) * sign(p.x - p.y);\n}\n\n// Scale of the smallest heart (centered on HEART_O) that contains p: the heart is the union of a\n// lobe disk and the triangle |x| <= y, |x| + y <= 1, both convex around HEART_O, so the boundary\n// along a ray is the farthest of their exits.\nfloat heartScale(vec2 p) {\n  float l = length(p);\n  if (l < 1e-6) return 0.0;\n  vec2 d = vec2(abs(p.x), p.y) / l;\n  vec2 m = HEART_O - LOBE;\n  float b = dot(m, d);\n  float tDisk = -b + sqrt(b * b - dot2(m) + LOBE_R * LOBE_R);\n  float tSide = d.x > d.y ? HEART_O.y / (d.x - d.y) : 1e6;\n  float tTop = d.x + d.y > 0.0 ? (1.0 - HEART_O.y) / (d.x + d.y) : 1e6;\n  return l / max(tDisk, min(tSide, tTop));\n}\n\nvec4 transition (vec2 uv) {\n  vec4 a = getFromColor(uv);\n  vec4 b = getToColor(uv);\n  vec2 asp = vec2(ratio, 1.0);\n  vec2 c = center * asp;\n  // Scale at which the heart covers the whole frame: the corners, plus the point of the top edge\n  // in line with the notch (the only concave part of the heart)\n  float cx = clamp(center.x, 0.0, 1.0) * ratio;\n  float full = max(\n    max(max(heartScale(vec2(0.0, 0.0) - c), heartScale(vec2(ratio, 0.0) - c)),\n        max(heartScale(vec2(0.0, 1.0) - c), heartScale(vec2(ratio, 1.0) - c))),\n    heartScale(vec2(cx, 1.0) - c));\n  float sm = max(smoothness, 0.001);\n  // Margin so the soft edge is past the frame at progress = 1\n  full += 4.0 * sm;\n\n  float p = progress;\n  float e = p * p * (2.0 - p);\n  float env = max(sin(3.14159265 * p), 0.0);\n  float beat = sin(6.28318531 * 2.0 * p) * env * env;\n  float s = full * clamp(e + 0.09 * pulse * beat, 0.0, 1.0);\n  if (s <= 0.0) return a;\n\n  vec2 q = uv * asp - c;\n  float d = s * sdHeart(q / s + HEART_O);\n  float m = smoothstep(0.0, sm, -d);\n  vec4 col = mix(a, b, m);\n  // Soft light just outside the edge, faded in and out with the transition (adds no alpha)\n  float light = exp(-max(d, 0.0) / (0.008 + sm)) * (1.0 - m) * glow * min(1.0, 4.0 * env);\n  return col + vec4(glowColor * light, 0.0);\n}\n\nvoid main() {\n  progress = clamp(u_progres, 0.0, 1.0);\n  ratio = u_resolusi.x / u_resolusi.y;\n  warna = transition(v_uv);\n}\n",
+  "resep": null,
+  "teks": null
+}

@@ -31,6 +31,49 @@ The full licence texts are in `public/font/OFL-Inter.txt` and `public/font/OFL-C
 
 mediabunny is used unmodified. Its source is available at the link above, as MPL-2.0 requires.
 
+## gl-transitions
+
+- **What:** 35 transition shaders in `efek/transisi/gl-*.efek`, taken from [gl-transitions](https://github.com/gl-transitions/gl-transitions). The same collection is used by editly, ffmpeg-gl-transition and other tools, and every transition in it is compiled and checked by that project's CI.
+- **Licence:** MIT, Copyright (c) 2017-present gl-transitions contributors. The full text and the author of each transition are in `public/lisensi/gl-transitions-MIT.txt`, which ships with the app.
+- **Changes:** each shader is wrapped in a small GLSL ES 3.00 header (`getFromColor`, `getToColor`, `progress`, `ratio`), and its parameters are fixed to their default values. The transition logic itself is unchanged. Each file names its author in a comment.
+- **Not taken:** transitions under other licences (InvertedPageCurl, StereoViewer: BSD), ones that need extra textures (LumaWipe, DisplacementMap), ZoomInCircles (does not end on the second clip in 9:16) and CircleOpen (same as the built-in iris).
+
+- BookFlip by hong (`gl-book-flip`, "Balik halaman buku")
+- Bounce by Adrian Purser (`gl-bounce`, "Pantul")
+- ButterflyWaveScrawler by mandubian (`gl-butterfly-wave-scrawler`, "Gelombang kupu-kupu")
+- ColorPhase by gre (`gl-color-phase`, "Fase warna")
+- CrazyParametricFun by mandubian (`gl-crazy-parametric-fun`, "Spiral parametrik")
+- CrossWarp by Eke Péter (`gl-cross-warp`, "Lengkung silang")
+- CrossZoom by rectalogic (`gl-cross-zoom`, "Zoom silang")
+- Cube by gre (`gl-cube`, "Kubus 3D")
+- DirectionalWarp by pschroen (`gl-directional-warp`, "Sapu melengkung")
+- DoomMelt by Zeh Fernando (`gl-doom-melt`, "Meleleh")
+- Doorway by gre (`gl-doorway`, "Pintu terbuka")
+- DreamyZoom by Zeh Fernando (`gl-dreamy-zoom`, "Zoom mimpi")
+- Dreamy by mikolalysenko (`gl-dreamy`, "Mimpi bergelombang")
+- FadeGrayscale by gre (`gl-fade-grayscale`, "Pudar lewat hitam-putih")
+- FilmBurn by Anastasia Dunbar (`gl-film-burn`, "Transisi film terbakar")
+- GlitchMemories by Gunnar Roth (`gl-glitch-memories`, "Kenangan glitch")
+- GridFlip by TimDonselaar (`gl-grid-flip`, "Balik kisi")
+- HeartWipe by gre (`gl-heart-wipe`, "Sapu hati")
+- Hexagonalize by Fernando Kuteken (`gl-hexagonalize`, "Heksagon")
+- Kaleidoscope by nwoeanhinnogaehr (`gl-kaleidoscope`, "Kaleidoskop")
+- Morph by paniq (`gl-morph`, "Morf")
+- Mosaic by Xaychru (`gl-mosaic`, "Mozaik")
+- PerlinDissolve by Rich Harris (`gl-perlin-dissolve`, "Larut noise")
+- PolkaDotsCurtain by bobylito (`gl-polka-dots-curtain`, "Tirai polkadot")
+- RotateScaleFade by Fernando Kuteken (`gl-rotate-scale-fade`, "Putar mengecil")
+- SimpleZoom by 0gust1 (`gl-simple-zoom`, "Zoom masuk")
+- Squeeze by gre (`gl-squeeze`, "Peras")
+- Swap by gre (`gl-swap`, "Tukar kartu")
+- Swirl by Sergey Kosarevsky (`gl-swirl`, "Pusaran")
+- TvStatic by Brandon Anzaldi (`gl-tv-static`, "Transisi semut TV")
+- UndulatingBurnOut by pthrasher (`gl-undulating-burn-out`, "Terbakar bergelombang")
+- WaterDrop by Paweł Płóciennik (`gl-water-drop`, "Tetes air")
+- Wind by gre (`gl-wind`, "Tertiup angin")
+- WindowBlinds by Fabien Benetou (`gl-window-blinds`, "Kerai jendela")
+- WindowSlices by gre (`gl-window-slices`, "Irisan jendela")
+
 ## Rust crates
 
 Tauri 2, `tauri-plugin-shell`, `tauri-plugin-dialog`, `serde` and `serde_json`, all under MIT or Apache-2.0. The full dependency list is in `src-tauri/Cargo.lock`.

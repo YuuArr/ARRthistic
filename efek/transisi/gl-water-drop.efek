@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "gl-water-drop",
+  "versi": 1,
+  "nama": "Tetes air",
+  "sinonim": [
+    "water drop",
+    "riak air",
+    "ripple",
+    "water",
+    "refraction",
+    "circle"
+  ],
+  "kelompok": "transisi",
+  "jenis": "transisi",
+  "parameter": [],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform sampler2D u_tujuan;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\n// Lingkungan spesifikasi gl-transitions v1.\nfloat progress;\nfloat ratio;\nvec4 getFromColor(vec2 uv) { return texture(u_sumber, uv); }\nvec4 getToColor(vec2 uv) { return texture(u_tujuan, uv); }\n#define texture2D texture\n// WaterDrop oleh Paweł Płóciennik, lisensi MIT, dari github.com/gl-transitions/gl-transitions\n// Author: Paweł Płóciennik\n// License: MIT\n// Description: A drop falls into the image like into still water: round ripples spread out from where it hits, bending the image with glints on their slopes, the incoming image shows up inside the leading ripple, and the water calms down\n// Tags: ripple, water, refraction, circle\n// @range(10, 80) Frequency of the ripples: higher makes them closer together\nfloat amplitude = 30.0;\n// @range(0, 80) Speed of the ripples as they run outward through the spreading rings\nfloat speed = 30.0;\n// @param Where the drop falls, in texture coordinates\nvec2 center = vec2(0.5, 0.5);\n// @range(0, 0.08) How far the ripples bend the image, in frame heights\nfloat refraction = 0.015;\n// @range(0, 1) Brightness of the glints on the ripples\nfloat highlight = 0.5;\n\nvec2 mirror(vec2 v) {\n  return 1.0 - abs(1.0 - mod(v, 2.0));\n}\n\n// height of the water, from -1 to 1, at a distance s inside the front\nfloat wave(float s, float k, float lambda, float t) {\n  float env = smoothstep(-0.3 * lambda, 0.6 * lambda, s) * exp(-s / (3.5 * lambda));\n  // the ripples run out through the train, faster than the train itself spreads\n  return env * sin(k * s + speed * t);\n}\n\nvec4 transition(vec2 uv) {\n  float k = 2.0 * max(amplitude, 1.0);\n  float lambda = 6.2831853 / k;\n  // measured in square pixels, so the ripples are round\n  vec2 q = (uv - center) * vec2(ratio, 1.0);\n  float r = length(q);\n  vec2 dir = r > 0.0 ? q / r : vec2(0.0);\n  vec2 far = max(center, 1.0 - center) * vec2(ratio, 1.0);\n  float R = length(far);\n\n  float edge = 0.35 * lambda;\n  float soft = 0.1 * lambda;\n  // the front spreads out, slowing down a little, from just before the drop hits until\n  // its revealed area is past the farthest corner\n  float t = progress;\n  float e = mix(t, 1.0 - (1.0 - t) * (1.0 - t), 0.4);\n  float front = mix(-0.3 * lambda, R + edge + soft + 0.01, e);\n  float s = front - r;\n\n  float calm = 1.0 - smoothstep(0.55, 1.0, t);\n  calm *= calm;\n  // slope of the water along the radius, normalized to at most about 1\n  // (one-sided at the very center)\n  float d = 0.02 * lambda;\n  float r0 = max(r - d, 0.0);\n  float slope = calm * (wave(front - r - d, k, lambda, t) - wave(front - r0, k, lambda, t)) / ((r + d - r0) * k);\n  vec2 offset = dir * slope * refraction / vec2(ratio, 1.0);\n\n  vec4 ca = getFromColor(mirror(uv - offset));\n  vec4 cb = getToColor(mirror(uv - offset));\n  float m = smoothstep(edge - soft, edge + soft, s);\n  // mixed premultiplied, so transparent images do not bleed their color\n  vec4 c = mix(vec4(ca.rgb * ca.a, ca.a), vec4(cb.rgb * cb.a, cb.a), m);\n\n  float h = calm * wave(s, k, lambda, t);\n  float lit = -dot(dir, normalize(vec2(-0.6, 0.8))) * slope;\n  float glint = highlight * (0.2 * h + 0.6 * smoothstep(0.2, 0.9, lit) - 0.3 * smoothstep(0.2, 0.9, -lit));\n  c.rgb = clamp(c.rgb + glint * c.a, 0.0, c.a);\n  return c.a > 0.0 ? vec4(c.rgb / c.a, c.a) : vec4(0.0);\n}\n\nvoid main() {\n  progress = clamp(u_progres, 0.0, 1.0);\n  ratio = u_resolusi.x / u_resolusi.y;\n  warna = transition(v_uv);\n}\n",
+  "resep": null,
+  "teks": null
+}
