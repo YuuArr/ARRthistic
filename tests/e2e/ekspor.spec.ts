@@ -101,6 +101,84 @@ test('ekspor_warna_bt709_tepat_dan_berlabel', async ({ page }) => {
   expect(Math.abs(v - 194.7)).toBeLessThanOrEqual(2);
 });
 
+test('simpan_frame_png_berisi_gambar', async ({ page }) => {
+  await page.goto('/tests/gl/halaman.html');
+  await page.waitForFunction(() => !!window.ARR);
+  const px = await page.evaluate(async () => {
+    const A = window.ARR;
+    const b = new A.BackendPalsu();
+    const k = A.kanvas(360, 640, [{ x: 0, y: 0, l: 360, t: 640, w: [200, 50, 30, 255] as never }]);
+    const path = k.toDataURL('image/png');
+    const proyek = {
+      ...A.buatProyek('uji', '9:16', 30), lebar: 360, tinggi: 640,
+      bahan: [{ ...A.bahan('f', 'foto'), path }],
+      klip: [A.klip('k', 'f', 'video1', { durasi: 10 })],
+    };
+    const png = await A.gambarFramePng(proyek, new A.Pustaka(), 0, A.buatAlatEkspor(b, (p) => p, 'vp9'));
+    const bmp = await createImageBitmap(new Blob([png as BlobPart], { type: 'image/png' }));
+    const c = new OffscreenCanvas(bmp.width, bmp.height);
+    const ctx = c.getContext('2d')!;
+    ctx.drawImage(bmp, 0, 0);
+    return Array.from(ctx.getImageData(180, 320, 1, 1).data);
+  });
+  expect(px.slice(0, 3)).toEqual([200, 50, 30]);
+});
+
+test('ekspor_zoom_tetap_tajam_dari_sumber_besar', async ({ page }) => {
+  let ffmpegAda = true;
+  try {
+    execFileSync('ffmpeg', ['-version']);
+  } catch {
+    ffmpegAda = false;
+  }
+  test.skip(!ffmpegAda, 'butuh ffmpeg');
+  await page.goto('/tests/gl/halaman.html');
+  await page.waitForFunction(() => !!window.ARR);
+  const bita = await page.evaluate(async () => {
+    const A = window.ARR;
+    const b = new A.BackendPalsu();
+    // Foto 720×1280 (2× hasil) berpola papan catur 1 piksel: detail yang hanya terlihat bila dibaca dari sumber penuh.
+    const k = document.createElement('canvas');
+    k.width = 720;
+    k.height = 1280;
+    const ctx = k.getContext('2d')!;
+    const img = ctx.createImageData(720, 1280);
+    for (let y = 0; y < 1280; y++) for (let x = 0; x < 720; x++) {
+      const v = (x + y) % 2 ? 230 : 25;
+      img.data.set([v, v, v, 255], (y * 720 + x) * 4);
+    }
+    ctx.putImageData(img, 0, 0);
+    const path = k.toDataURL('image/png');
+    b.berkas.set(path, new Uint8Array(1));
+    let video: Uint8Array | null = null;
+    b.ffmpeg = async (id, args) => {
+      if (id === 'ekspor-mux') video = b.berkas.get(args[2]) as Uint8Array;
+      b.berkas.set(args[args.length - 1], new Uint8Array(1));
+    };
+    const pustaka = new A.Pustaka();
+    for (const d of A.bawaan.efek) pustaka.tambah(d, 'bawaan');
+    const proyek = {
+      ...A.buatProyek('uji', '9:16', 30), lebar: 360, tinggi: 640,
+      bahan: [{ ...A.bahan('f', 'foto'), path }],
+      klip: [A.klip('k', 'f', 'video1', { durasi: 3 })],
+      efek: [{ id: 'e', efekId: 'ken-burns-kiri', versiEfek: 1, mulai: 0, durasi: 3, aktif: true, seed: 1,
+        nilai: { zoomAwal: 200, zoomAkhir: 200, geserX: 0, geserY: 0, putar: 0 } }],
+    };
+    const h = await A.eksporProyek(proyek, pustaka, { path: '/keluar/z.mp4', kualitas: 'tinggi' }, A.buatAlatEkspor(b, (p) => p, 'vp9'), () => {}, new AbortController().signal);
+    if (!h.ok) throw new Error(h.pesan);
+    return Array.from(video as unknown as Uint8Array);
+  });
+  const berkas = join(mkdtempSync(join(tmpdir(), 'zoom-')), 'z.mp4');
+  writeFileSync(berkas, Buffer.from(bita));
+  const y = execFileSync('ffmpeg', ['-v', 'error', '-i', berkas, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'gray', '-']);
+  // Simpangan baku terang di tengah: tanpa supersampling pola hilang (0); dengan supersampling ≈ 25 (sisa kompresi).
+  const nilai: number[] = [];
+  for (let r = 270; r < 370; r++) for (let c = 130; c < 230; c++) nilai.push(y[r * 360 + c]);
+  const rata = nilai.reduce((a, b) => a + b, 0) / nilai.length;
+  const sb = Math.sqrt(nilai.reduce((a, b) => a + (b - rata) ** 2, 0) / nilai.length);
+  expect(sb).toBeGreaterThan(15);
+});
+
 test('ekspor_pilih_ukuran_hasil', async ({ page }) => {
   await proyekBaru(page);
   await page.keyboard.press('Control+e');

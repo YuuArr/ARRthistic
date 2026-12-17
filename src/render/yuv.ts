@@ -10,6 +10,7 @@ out vec4 warna;
 uniform sampler2D u_sumber;
 uniform ivec2 u_ukuran;
 uniform uint u_seed;
+uniform int u_faktor;
 
 uint pcg(uint v) {
   uint s = v * 747796405u + 2891336453u;
@@ -18,8 +19,21 @@ uint pcg(uint v) {
 }
 float acak(uint v) { return float(pcg(v)) / 4294967295.0; }
 
-// Piksel (x, y) dari kiri atas; komposit tersimpan kiri bawah.
-vec3 rgb(ivec2 p) { return texelFetch(u_sumber, ivec2(p.x, u_ukuran.y - 1 - p.y), 0).rgb; }
+// Piksel keluaran (x, y) dari kiri atas; komposit tersimpan kiri bawah dan bisa u_faktor× lebih besar
+// (supersampling): rata-rata u_faktor×u_faktor texel per piksel.
+vec3 rgb(ivec2 p) {
+  int f = u_faktor;
+  ivec2 a = ivec2(p.x, u_ukuran.y - 1 - p.y) * f;
+  vec3 s = vec3(0.0);
+  for (int j = 0; j < 4; j++) {
+    if (j >= f) break;
+    for (int i = 0; i < 4; i++) {
+      if (i >= f) break;
+      s += texelFetch(u_sumber, a + ivec2(i, j), 0).rgb;
+    }
+  }
+  return s / float(f * f);
+}
 
 const vec3 KY = vec3(0.2126, 0.7152, 0.0722);
 
@@ -59,10 +73,12 @@ export class PengubahYuv {
   private readonly fb: WebGLFramebuffer;
   private readonly tekstur: WebGLTexture;
   private readonly program: WebGLProgram;
-  private readonly lokasi: { sumber: WebGLUniformLocation | null; ukuran: WebGLUniformLocation | null; seed: WebGLUniformLocation | null };
+  private readonly lokasi: Record<'sumber' | 'ukuran' | 'seed' | 'faktor', WebGLUniformLocation | null>;
   readonly data: Uint8Array;
 
-  constructor(private readonly g: Penggambar, readonly lebar: number, readonly tinggi: number) {
+  /** lebar×tinggi = ukuran keluaran; komposit boleh faktor× lebih besar (1–4). */
+  constructor(private readonly g: Penggambar, readonly lebar: number, readonly tinggi: number, readonly faktor = 1) {
+    if (!Number.isInteger(faktor) || faktor < 1 || faktor > 4) throw new Error(`Faktor supersampling ${faktor} tidak didukung.`);
     if (!bisaYuv(lebar, tinggi)) throw new Error(`Ukuran ${lebar}×${tinggi} tidak bisa dikemas I420.`);
     const gl = g.gl;
     this.tekstur = gl.createTexture() as WebGLTexture;
@@ -76,6 +92,7 @@ export class PengubahYuv {
       sumber: gl.getUniformLocation(this.program, 'u_sumber'),
       ukuran: gl.getUniformLocation(this.program, 'u_ukuran'),
       seed: gl.getUniformLocation(this.program, 'u_seed'),
+      faktor: gl.getUniformLocation(this.program, 'u_faktor'),
     };
     this.data = new Uint8Array((lebar * tinggi * 3) / 2);
   }
@@ -91,6 +108,7 @@ export class PengubahYuv {
     gl.uniform1i(this.lokasi.sumber, 0);
     gl.uniform2i(this.lokasi.ukuran, this.lebar, this.tinggi);
     gl.uniform1ui(this.lokasi.seed, seed >>> 0);
+    gl.uniform1i(this.lokasi.faktor, this.faktor);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.pixelStorei(gl.PACK_ALIGNMENT, 1);
     gl.readPixels(0, 0, this.lebar / 4, (this.tinggi * 3) / 2, gl.RGBA, gl.UNSIGNED_BYTE, this.data);

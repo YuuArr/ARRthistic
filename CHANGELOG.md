@@ -47,4 +47,7 @@ First version.
 - Frames are converted to YUV with the BT.709 formula by the app itself and the file is labelled BT.709 (TV range). Before, the label said sRGB, which some players read wrongly.
 - Downscaled video and photos are averaged over the whole source area (no shimmering on fine detail); upscaled ones use bicubic.
 - Audio is exported as AAC 256 kbps (was 192 kbps).
+- Projects that use a motion effect (zoom, pan, rotate) are rendered at 2× and scaled down when exporting up to 1080p, so zooming in keeps the detail of the original file.
+- Blur, motion blur, zoom blur, focus, tilt-shift and the blur transition now take samples every pixel (or rotate them per pixel), so large radii no longer show doubled edges.
+- Fixed: saving a frame as PNG (F) gave a black image in the previous build.
 - HDR video from phones (PQ or HLG) is tone-mapped to SDR BT.709 when imported. If the FFmpeg build has no zscale filter, it falls back to the old conversion.

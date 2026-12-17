@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "versi": 1,
+  "versi": 2,
   "jenis": "efek",
   "parameter": [
     {
@@ -23,7 +23,7 @@
       "animasi": true
     }
   ],
-  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nuniform vec2 u_titik; uniform float u_kuat;\nvoid main() {\n  vec2 d = v_uv - u_titik;\n  vec4 jumlah = vec4(0.0);\n  for (int i = 0; i < 16; i++) jumlah += texture(u_sumber, u_titik + d * (1.0 - u_kuat / 100.0 * float(i) / 15.0));\n  warna = jumlah / 16.0;\n}",
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nuniform vec2 u_titik; uniform float u_kuat;\nfloat acakPiksel() { return fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); }\nvoid main() {\n  vec2 d = v_uv - u_titik;\n  float k = u_kuat / 100.0;\n  float panjangPx = k * length(d * u_resolusi);\n  int n = int(clamp(ceil(panjangPx / 2.0), 16.0, 96.0));\n  float geser = acakPiksel();\n  vec4 jumlah = vec4(0.0);\n  for (int i = 0; i < n; i++) jumlah += texture(u_sumber, u_titik + d * (1.0 - k * (float(i) + geser) / float(n)));\n  warna = jumlah / float(n);\n}",
   "resep": null,
   "teks": null,
   "id": "kabur-zoom",

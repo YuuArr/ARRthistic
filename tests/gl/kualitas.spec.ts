@@ -63,3 +63,31 @@ test('pengecilan_4x_sama_dengan_rata_rata_area', async ({ page }) => {
   });
   expect(r).toBeLessThanOrEqual(2);
 });
+
+// Garis putih tipis di-blur pada radius/panjang maksimum: hasilnya harus satu gundukan halus,
+// bukan deretan salinan garis (tanda titik sampel terlalu jarang).
+for (const [id, nilai] of [
+  ['kabur-mendatar', { radius: 60 }],
+  ['blur-gerak', { panjang: 120, sudut: 0 }],
+] as const) {
+  test(`blur_halus_tanpa_bayangan_${id}`, async ({ page }) => {
+    const profil = await page.evaluate(({ id, nilai }) => {
+      const A = window.ARR;
+      const L = 1080, T = 1080;
+      const a = A.kanvas(L, T, [{ x: 536, y: 0, l: 8, t: T, w: [255, 255, 255, 255] as never }]);
+      const px = A.renderShader({ id, progres: 0.5, nilai: nilai as never, a, lebar: L, tinggi: T });
+      return Array.from({ length: L }, (_, x) => px[(540 * L + x) * 4]);
+    }, { id, nilai });
+    // Berapa kali arah naik/turun berganti. Gundukan halus: 1 (naik lalu turun) atau 0 (dataran rata).
+    let ganti = 0;
+    let arah = 0;
+    for (let x = 1; x < profil.length; x++) {
+      const d = Math.sign(profil[x] - profil[x - 1]);
+      if (d !== 0 && arah !== 0 && d !== arah) ganti++;
+      if (d !== 0) arah = d;
+    }
+    expect(Math.max(...profil)).toBeGreaterThan(5);
+    expect(Math.max(...profil)).toBeLessThan(200);
+    expect(ganti).toBeLessThanOrEqual(1);
+  });
+}

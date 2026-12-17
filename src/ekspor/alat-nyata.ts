@@ -77,11 +77,14 @@ export function buatAlatEkspor(backend: Backend, urlDari: (path: string) => stri
       return { gambar: bmp, rotasi: 0, tutup: () => bmp.close() };
     },
 
-    buatPenggambar(lebar, tinggi) {
-      const kanvas = new OffscreenCanvas(lebar, tinggi);
-      const penggambar = new Penggambar(kanvas, lebar, tinggi);
-      if (bisaYuv(lebar, tinggi)) {
-        const yuv = new PengubahYuv(penggambar, lebar, tinggi);
+    buatPenggambar(lebar, tinggi, opsi = {}) {
+      const faktor = opsi.faktor ?? 1;
+      const pakaiYuv = !!opsi.yuv && bisaYuv(lebar, tinggi);
+      if (faktor !== 1 && !pakaiYuv) throw new Error('Supersampling hanya untuk ekspor YUV.');
+      const kanvas = new OffscreenCanvas(lebar * faktor, tinggi * faktor);
+      const penggambar = new Penggambar(kanvas, lebar * faktor, tinggi * faktor);
+      if (pakaiYuv) {
+        const yuv = new PengubahYuv(penggambar, lebar, tinggi, faktor);
         yuvPenggambar.set(penggambar, yuv);
         yuvKanvas.set(kanvas, yuv);
       }

@@ -9,6 +9,7 @@ import { argsAudio, argsMux } from '../media/ffmpeg-args';
 import type { gambarFrame, Rotasi, SumberFrame } from '../render/compositor';
 import type { Penggambar } from '../render/gl';
 import { rencanaFrame, type SumberKlip } from '../render/rencana';
+import { bisaYuv } from '../render/yuv';
 import { ukuranKeluaran, type KualitasEkspor, type UkuranEkspor } from './ukuran';
 
 export interface OpsiEkspor {
@@ -46,7 +47,9 @@ export interface AlatEkspor {
   backend: Backend;
   buatDekoder(b: Bahan, path: string, k: Klip): DekoderBahan;
   muatFoto(b: Bahan, path: string): Promise<FrameEkspor>;
-  buatPenggambar(lebar: number, tinggi: number): { penggambar: Penggambar; kanvas: OffscreenCanvas | HTMLCanvasElement };
+  /** lebar×tinggi = ukuran keluaran. opsi.yuv: siapkan konversi YUV untuk encoder (hanya ekspor video).
+   *  opsi.faktor: penggambar dibuat faktor× lebih besar lalu diperkecil saat konversi YUV (butuh yuv). */
+  buatPenggambar(lebar: number, tinggi: number, opsi?: { yuv?: boolean; faktor?: number }): { penggambar: Penggambar; kanvas: OffscreenCanvas | HTMLCanvasElement };
   buatEnkoder(o: {
     kanvas: OffscreenCanvas | HTMLCanvasElement; lebar: number; tinggi: number; fps: number; bitrate: number;
     tulis: (data: Uint8Array) => Promise<void>;
@@ -123,7 +126,8 @@ export async function eksporProyek(
     lapor(0);
     idTulis = await backend.tulisMulai(pathVideo);
     const id = idTulis;
-    const { penggambar, kanvas } = alat.buatPenggambar(keluar.lebar, keluar.tinggi);
+    const faktor = faktorSupersampel(p, pustaka, keluar.lebar, keluar.tinggi);
+    const { penggambar, kanvas } = alat.buatPenggambar(keluar.lebar, keluar.tinggi, { yuv: true, faktor });
     enkoder = await alat.buatEnkoder({ kanvas, lebar: keluar.lebar, tinggi: keluar.tinggi, fps: p.fps, bitrate: keluar.bitrate, tulis: (d) => backend.tulisTambah(id, d) });
 
     for (let f = 0; f < akhir; f++) {
@@ -158,7 +162,7 @@ export async function eksporProyek(
             return fr ? { gambar: fr.gambar, rotasi: fr.rotasi } : null;
           },
         };
-        alat.gambar(penggambar, p, f, sumber, pustaka, keluar.skala);
+        alat.gambar(penggambar, p, f, sumber, pustaka, keluar.skala * faktor);
         await enkoder.tambah(f / p.fps, 1 / p.fps);
       } finally {
         for (const fr of dibuka) fr.tutup();
@@ -200,6 +204,19 @@ export async function eksporProyek(
     else await backend.hapusSementara(pathVideo).catch(() => {});
     await backend.hapusSementara(pathAudio).catch(() => {});
   }
+}
+
+/** Efek gerak (zoom, geser, putar) memperbesar komposit. Agar tetap setajam file aslinya, ekspor sampai 1080p
+ *  dirender 2× lalu diperkecil (supersampling). 4K tidak, karena sumber jarang lebih besar dari 4K. */
+export function faktorSupersampel(p: Proyek, pustaka: Pustaka, lebar: number, tinggi: number): number {
+  if (lebar * tinggi > 1920 * 1080 || !bisaYuv(lebar, tinggi)) return 1;
+  const gerak = (id: string, dalam = 0): boolean => {
+    const def = pustaka.dapat(id);
+    if (!def) return false;
+    if (def.kelompok === 'gerak') return true;
+    return dalam < 3 && (def.resep ?? []).some((r) => gerak(r.efekId, dalam + 1));
+  };
+  return p.efek.some((e) => e.aktif && gerak(e.efekId)) ? 2 : 1;
 }
 
 export function sumberDi(p: Proyek, f: number, pustaka: Pustaka): SumberKlip[] {

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "versi": 1,
+  "versi": 2,
   "jenis": "efek",
   "parameter": [
     {
@@ -31,7 +31,7 @@
       "satuan": "px"
     }
   ],
-  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nfloat skalaPx() { return min(u_resolusi.x, u_resolusi.y) / 1080.0; }\nvec2 pxKeUv(float px) { return vec2(px * skalaPx()) / u_resolusi; }\n\nvec4 kaburCakram(vec2 uv, float r) {\n  if (r < 0.0005) return texture(u_sumber, uv);\n  vec4 jumlah = texture(u_sumber, uv); float total = 1.0;\n  for (int i = 0; i < 24; i++) {\n    float a = float(i) * 2.39996;\n    float d = sqrt(float(i) + 0.5) / sqrt(24.0);\n    vec2 o = vec2(cos(a), sin(a)) * d * r * vec2(u_resolusi.y / u_resolusi.x, 1.0);\n    jumlah += texture(u_sumber, uv + o); total += 1.0;\n  }\n  return jumlah / total;\n}uniform float u_posisi; uniform float u_lebar; uniform float u_radius;\nvoid main() {\n  float jarak = abs((1.0 - v_uv.y) - u_posisi / 100.0);\n  float k = smoothstep(u_lebar / 200.0, u_lebar / 200.0 + 0.2, jarak);\n  warna = kaburCakram(v_uv, k * u_radius * skalaPx() / u_resolusi.y);\n}",
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nfloat skalaPx() { return min(u_resolusi.x, u_resolusi.y) / 1080.0; }\nvec2 pxKeUv(float px) { return vec2(px * skalaPx()) / u_resolusi; }\n\nfloat acakPiksel() { return fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); }\nvec4 kaburCakram(vec2 uv, float r) {\n  if (r < 0.0005) return texture(u_sumber, uv);\n  // Spiral sudut emas, jumlah titik mengikuti jari-jari (px) dan diputar acak per piksel: sisa pola jadi butir halus.\n  float rpx = r * u_resolusi.y;\n  int n = int(clamp(ceil(rpx * 1.5), 24.0, 128.0));\n  float putar = acakPiksel() * 6.2831853;\n  vec4 jumlah = texture(u_sumber, uv); float total = 1.0;\n  for (int i = 0; i < n; i++) {\n    float a = float(i) * 2.39996 + putar;\n    float d = sqrt((float(i) + 0.5) / float(n));\n    vec2 o = vec2(cos(a), sin(a)) * d * r * vec2(u_resolusi.y / u_resolusi.x, 1.0);\n    jumlah += texture(u_sumber, uv + o); total += 1.0;\n  }\n  return jumlah / total;\n}uniform float u_posisi; uniform float u_lebar; uniform float u_radius;\nvoid main() {\n  float jarak = abs((1.0 - v_uv.y) - u_posisi / 100.0);\n  float k = smoothstep(u_lebar / 200.0, u_lebar / 200.0 + 0.2, jarak);\n  warna = kaburCakram(v_uv, k * u_radius * skalaPx() / u_resolusi.y);\n}",
   "resep": null,
   "teks": null,
   "id": "tilt-shift",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BackendPalsu } from '../../src/backend-palsu';
-import { eksporProyek, type AlatEkspor } from '../../src/ekspor/ekspor';
+import { eksporProyek, faktorSupersampel, type AlatEkspor } from '../../src/ekspor/ekspor';
 import { Pustaka } from '../../src/efek/pustaka';
 import { buatProyek, type Bahan, type Klip, type Proyek } from '../../src/inti/model';
 
@@ -59,6 +59,11 @@ function siapkan(o: { batalDi?: number; ruang?: number } = {}) {
 }
 
 const opsi = { path: 'C:/hasil/video.mp4' };
+
+const defMinimal = (id: string) => ({
+  format: 1, id, versi: 1, nama: id, sinonim: [], jenis: 'efek', parameter: [],
+  shader: '#version 300 es\nprecision highp float;\nout vec4 warna;\nvoid main(){ warna = vec4(1.0); }', resep: null, teks: null, lut: null,
+});
 
 describe('eksporProyek', () => {
   it('ekspor_jumlah_frame dan hasil akhir', async () => {
@@ -190,5 +195,25 @@ describe('eksporProyek', () => {
     };
     await eksporProyek(proyek(), new Pustaka(), opsi, alat, () => {}, pengendali.signal);
     expect(argsMux[0]).not.toContain('-bsf:v');
+  });
+
+  it('ekspor_dengan_efek_gerak_dirender_2x_lalu_diperkecil', async () => {
+    const { alat, pengendali } = siapkan();
+    const pustaka = new Pustaka();
+    pustaka.tambah({ ...defMinimal('zoom'), kelompok: 'gerak' } as never, 'bawaan');
+    pustaka.tambah({ ...defMinimal('warna'), kelompok: 'warna' } as never, 'bawaan');
+    const opsiPenggambar: unknown[] = [];
+    const skala: number[] = [];
+    const asli = alat.buatPenggambar;
+    alat.buatPenggambar = (l, t, o) => (opsiPenggambar.push([l, t, o]), asli(l, t, o));
+    alat.gambar = (_g, _p, _f, _s, _pu, sk) => (skala.push(sk), []);
+    const balok = (efekId: string, aktif = true) => ({ id: efekId, efekId, versiEfek: 1, mulai: 0, durasi: 30, nilai: {}, aktif, seed: 1 });
+    const p = { ...proyek(), efek: [balok('zoom')] };
+    expect((await eksporProyek(p, pustaka, opsi, alat, () => {}, pengendali.signal)).ok).toBe(true);
+    expect(opsiPenggambar[0]).toEqual([1080, 1920, { yuv: true, faktor: 2 }]);
+    expect(new Set(skala)).toEqual(new Set([2]));
+    expect(faktorSupersampel({ ...p, efek: [balok('warna')] }, pustaka, 1080, 1920)).toBe(1);
+    expect(faktorSupersampel({ ...p, efek: [balok('zoom', false)] }, pustaka, 1080, 1920)).toBe(1);
+    expect(faktorSupersampel(p, pustaka, 2160, 3840)).toBe(1);
   });
 });

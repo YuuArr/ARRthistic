@@ -8,6 +8,7 @@ import { PratinjauEfek, proyekContoh } from '../../src/efek/pratinjau-efek';
 import { siapkanFont } from '../../src/render/font';
 import { Pemutar } from '../../src/render/pemutar';
 import { buatAlatEkspor } from '../../src/ekspor/alat-nyata';
+import { gambarFramePng } from '../../src/ekspor/frame-gambar';
 import { eksporProyek } from '../../src/ekspor/ekspor';
 import { BackendPalsu } from '../../src/backend-palsu';
 import { SumberPratinjau } from '../../src/render/sumber-pratinjau';
@@ -126,7 +127,7 @@ async function gambarContoh(): Promise<HTMLImageElement[]> {
 }
 
 const ARR = {
-  bawaan, renderShader, renderBawaan, gambarContoh, proyekContoh, Penggambar, render, kanvas, bahan, klip, efek, SHADER_LUT, siapkanFont, Pemutar, SumberPratinjau, Pustaka, gambarFrame, buatProyek, buatAlatEkspor, eksporProyek, BackendPalsu };
+  bawaan, renderShader, renderBawaan, gambarContoh, proyekContoh, Penggambar, render, kanvas, bahan, klip, efek, SHADER_LUT, siapkanFont, Pemutar, SumberPratinjau, Pustaka, gambarFrame, buatProyek, buatAlatEkspor, eksporProyek, BackendPalsu, gambarFramePng };
 declare global {
   interface Window {
     ARR: typeof ARR;

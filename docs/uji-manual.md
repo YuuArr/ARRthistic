@@ -57,6 +57,9 @@ Isi kolom **Hasil** dengan ✓ atau ✗. Tulis apa yang terjadi di **Catatan**, 
 | 40 | Seret judul Timeline ke panel kanan, perlebar panel kiri, sembunyikan Pengaturan, tutup lalu buka lagi aplikasi, lalu **Reset tata letak** | Panel bertukar dan berubah ukuran; susunan sama setelah dibuka lagi; Reset mengembalikan susunan awal | | |
 | 41 | Ekspor klip yang sama dari ARRthistic (Kualitas Tinggi) dan Premiere, putar berdampingan layar penuh; pilih adegan gelap, langit, gerakan cepat | Tidak ada beda yang terlihat; langit tidak bergaris; warna sama di HP dan laptop | | |
 | 42 | Rekam video HDR10+ di S24, masukkan, tunggu siap, lalu ekspor | Warna wajar, tidak pucat dan tidak terlalu gelap dibanding di galeri HP | | |
+| 43 | Rekam video 4K di HP, pasang di proyek 1080p, beri efek Ken Burns zoom 150 %, ekspor; bandingkan dengan zoom 150 % di Premiere | Detail (rambut, tulisan) sama tajamnya |  | |
+| 44 | Beri Kabur radius 60 dan Blur gerak panjang 120 pada video bertulisan, ekspor | Kabur halus, tulisan tidak tampak berlapis/berbayang | | |
+| 45 | Tekan F (simpan frame) | PNG berisi gambar frame, bukan hitam | | |
 
 ## Bila ada ✗
 

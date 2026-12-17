@@ -162,6 +162,8 @@ Agar hasilnya setara aplikasi besar seperti Premiere:
 - Warna dihitung dengan presisi tinggi di antara efek, lalu dibulatkan dengan *dither* halus, jadi langit atau dinding polos tidak bergaris.
 - Video yang diperkecil (misalnya rekaman 4K ke 1080p) dirata-ratakan per piksel sehingga detail halus tidak bergerigi; yang diperbesar memakai bicubic.
 - Berkas diberi label warna standar BT.709, jadi warnanya sama di YouTube, HP, dan pemutar di laptop.
+- Bila proyek memakai efek gerak (zoom, geser, putar), ekspor sampai 1080p dirender 2× lebih besar lalu diperkecil. Zoom tetap setajam file aslinya, tapi ekspor sekitar 2–4× lebih lama.
+- Blur di radius besar halus, tanpa tepi berbayang.
 
 Hasilnya tidak akan sama persis per piksel dengan Premiere (rumus efek dan encoder berbeda), tapi mata tidak bisa membedakannya.
 
