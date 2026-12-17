@@ -1,21 +1,31 @@
 // Alat ekspor sungguhan untuk WebView2: mediabunny (demux + WebCodecs decode/encode + mux MP4).
 // MP4 ditulis "fragmented" agar data keluar berurutan dan bisa dikirim bertahap ke disk lewat Tauri;
 // FFmpeg kemudian menyalinnya menjadi MP4 biasa saat menggabung suara.
+// Warna: komposit float diubah sendiri ke YUV 4:2:0 BT.709 (render/yuv.ts) lalu diberikan ke encoder apa adanya,
+// sehingga encoder tidak menebak rumus warna. Ukuran yang tidak bisa dikemas memakai jalur kanvas lama.
 import {
-  ALL_FORMATS, CanvasSource, Input, Mp4OutputFormat, Output, StreamTarget, UrlSource, VideoSampleSink,
-  type StreamTargetChunk, type VideoSample,
+  ALL_FORMATS, CanvasSource, Input, Mp4OutputFormat, Output, StreamTarget, UrlSource, VideoSample, VideoSampleSink,
+  VideoSampleSource, type StreamTargetChunk,
 } from 'mediabunny';
 import type { Backend } from '../backend';
 import { gambarFrame } from '../render/compositor';
 import { Penggambar } from '../render/gl';
+import { bisaYuv, PengubahYuv, WARNA_BT709 } from '../render/yuv';
 import type { AlatEkspor, DekoderBahan } from './ekspor';
 
 const UKURAN_POTONGAN = 4 * 1024 * 1024;
 
+// Pengubah YUV per penggambar ekspor, dicari juga lewat kanvasnya saat encoder dibuat.
+const yuvPenggambar = new WeakMap<object, PengubahYuv>();
+const yuvKanvas = new WeakMap<object, PengubahYuv>();
+
 export function buatAlatEkspor(backend: Backend, urlDari: (path: string) => string, codec: 'avc' | 'vp9' = 'avc'): AlatEkspor {
   return {
     backend,
-    gambar: gambarFrame,
+    gambar: (g, p, f, s, pustaka, skala) => {
+      const yuv = yuvPenggambar.get(g);
+      return gambarFrame(g, p, f, s, pustaka, skala, yuv ? (t) => void yuv.ubah(t, f + 1) : undefined);
+    },
 
     buatDekoder(b, path): DekoderBahan {
       const input = new Input({ source: new UrlSource(urlDari(path)), formats: ALL_FORMATS });
@@ -69,7 +79,13 @@ export function buatAlatEkspor(backend: Backend, urlDari: (path: string) => stri
 
     buatPenggambar(lebar, tinggi) {
       const kanvas = new OffscreenCanvas(lebar, tinggi);
-      return { kanvas, penggambar: new Penggambar(kanvas, lebar, tinggi) };
+      const penggambar = new Penggambar(kanvas, lebar, tinggi);
+      if (bisaYuv(lebar, tinggi)) {
+        const yuv = new PengubahYuv(penggambar, lebar, tinggi);
+        yuvPenggambar.set(penggambar, yuv);
+        yuvKanvas.set(kanvas, yuv);
+      }
+      return { kanvas, penggambar };
     },
 
     async buatEnkoder({ kanvas, fps, bitrate, tulis }) {
@@ -85,11 +101,32 @@ export function buatAlatEkspor(backend: Backend, urlDari: (path: string) => stri
         format: new Mp4OutputFormat({ fastStart: 'fragmented' }),
         target: new StreamTarget(writable, { chunked: true, chunkSize: UKURAN_POTONGAN }),
       });
-      const sumber = new CanvasSource(kanvas, { codec, bitrate, keyFrameInterval: 2, latencyMode: 'quality' });
+      const config = { codec, bitrate, keyFrameInterval: 2, latencyMode: 'quality' } as const;
+      const yuv = yuvKanvas.get(kanvas);
+      if (!yuv) {
+        const sumber = new CanvasSource(kanvas, config);
+        output.addVideoTrack(sumber, { frameRate: fps });
+        await output.start();
+        return { tambah: (detik, durasi) => sumber.add(detik, durasi), selesai: () => output.finalize(), batal: () => output.cancel() };
+      }
+      const sumber = new VideoSampleSource(config);
       output.addVideoTrack(sumber, { frameRate: fps });
       await output.start();
       return {
-        tambah: (detik, durasi) => sumber.add(detik, durasi),
+        bt709: codec === 'avc',
+        async tambah(detik, durasi) {
+          // VideoFrame menyalin data saat dibuat, jadi penyangga yuv.data aman dipakai ulang frame berikutnya.
+          const frame = new VideoFrame(yuv.data, {
+            format: 'I420', codedWidth: yuv.lebar, codedHeight: yuv.tinggi,
+            timestamp: Math.round(detik * 1e6), duration: Math.round(durasi * 1e6), colorSpace: WARNA_BT709,
+          });
+          const sampel = new VideoSample(frame);
+          try {
+            await sumber.add(sampel);
+          } finally {
+            sampel.close();
+          }
+        },
         selesai: () => output.finalize(),
         batal: () => output.cancel(),
       };

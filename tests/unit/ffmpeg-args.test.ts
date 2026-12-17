@@ -36,14 +36,28 @@ describe('argumen ffmpeg', () => {
   it('args_normalisasi', () => {
     expect(argsNormalisasi('in.mov', 'out.mp4', 'h264_mf')).toEqual([
       '-y', '-i', 'in.mov', '-map', '0:v:0', '-map', '0:a:0?',
-      '-c:v', 'h264_mf', '-b:v', '12M', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', 'out.mp4',
+      '-c:v', 'h264_mf', '-b:v', '12M', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', 'out.mp4',
     ]);
+  });
+
+  it('args_normalisasi_hdr_dipetakan_ke_sdr_bt709', () => {
+    const a = argsNormalisasi('hdr.mp4', 'out.mp4', 'h264_qsv', { hdr: true });
+    const vf = a[a.indexOf('-vf') + 1];
+    expect(vf).toContain('zscale=t=linear');
+    expect(vf).toContain('tonemap=tonemap=mobius');
+    expect(vf).toContain('zscale=t=bt709:m=bt709:r=tv');
+    expect(a).toEqual(expect.arrayContaining(['-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709']));
+    expect(a.at(-1)).toBe('out.mp4');
   });
 
   it('args_frame_foto dan mux', () => {
     expect(argsFrameFoto('in.mp4', 2.5, 'f.png')).toEqual(['-y', '-ss', '2.5', '-i', 'in.mp4', '-frames:v', '1', 'f.png']);
     expect(argsMux('v.mp4', 'a.m4a', 'hasil.mp4')).toEqual([
       '-y', '-i', 'v.mp4', '-i', 'a.m4a', '-map', '0:v:0', '-map', '1:a:0', '-c', 'copy', '-shortest', '-movflags', '+faststart', 'hasil.mp4',
+    ]);
+    const bt = argsMux('v.mp4', 'a.m4a', 'hasil.mp4', { bt709: true });
+    expect(bt.slice(bt.indexOf('-bsf:v'), bt.indexOf('-bsf:v') + 2)).toEqual([
+      '-bsf:v', 'h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0',
     ]);
   });
 
@@ -56,7 +70,7 @@ describe('argumen ffmpeg', () => {
     expect(graf).toContain('volume=0.8');
     expect(graf).toContain('adelay=1000|1000');
     expect(graf).toContain('amix=inputs=1:normalize=0:dropout_transition=0');
-    expect(a.slice(-9)).toEqual(['-map', '[keluar]', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', 'audio.m4a']);
+    expect(a.slice(-9)).toEqual(['-map', '[keluar]', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', 'audio.m4a']);
 
     const lambat = proyek([bahan('n', 'audio')], [klip('k', 'n', 'narasi', { kecepatan: 0.25 })]);
     const g2 = argsAudio(lambat, pathBahan, 'o.m4a').join(' ');
@@ -90,7 +104,7 @@ describe('argumen ffmpeg', () => {
   it('args_audio_kosong', () => {
     const p = proyek([bahan('f', 'foto', false)], [klip('b', 'f', 'video1', { durasi: 90 })]);
     expect(argsAudio(p, pathBahan, 'o.m4a')).toEqual([
-      '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', '3', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', 'o.m4a',
+      '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', '3', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', 'o.m4a',
     ]);
   });
 

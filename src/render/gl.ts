@@ -12,6 +12,17 @@ export interface Fbo {
   tekstur: WebGLTexture;
 }
 
+/** Bungkus shader agar keluarannya dijepit 0–1. Framebuffer antara memakai float16, jadi tanpa jepit nilai di luar
+ *  rentang (yang dulu terpotong otomatis di 8-bit) akan terbawa ke efek berikutnya dan mengubah hasilnya. */
+export function denganJepit(frag: string): string {
+  const keluar = /\bout\s+(?:(?:highp|mediump|lowp)\s+)?vec4\s+(\w+)\s*;/.exec(frag);
+  const utama = /\bvoid\s+main\s*\(\s*(?:void\s*)?\)/.exec(frag);
+  if (!keluar || !utama) return frag;
+  const nama = keluar[1];
+  return `${frag.slice(0, utama.index)}void arrt_utama()${frag.slice(utama.index + utama[0].length)}
+void main() { arrt_utama(); ${nama} = clamp(${nama}, 0.0, 1.0); }`;
+}
+
 export type NilaiUniform = number | number[] | WebGLTexture | null;
 
 interface InfoProgram {
@@ -28,6 +39,8 @@ export class Penggambar {
   private fboBebas: Fbo[] = [];
   private fboSemua: Fbo[] = [];
   private vs: WebGLShader;
+  /** Framebuffer antara memakai float16 (gradasi halus tanpa garis bertingkat); false bila GPU tidak mendukung. */
+  readonly warnaFloat: boolean;
 
   constructor(canvas: HTMLCanvasElement | OffscreenCanvas, lebar: number, tinggi: number) {
     const gl = canvas.getContext('webgl2', {
@@ -48,6 +61,22 @@ export class Penggambar {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    this.warnaFloat = !!gl.getExtension('EXT_color_buffer_float') && this.cobaFbo(gl.RGBA16F, gl.HALF_FLOAT);
+  }
+
+  private cobaFbo(format: number, tipe: number): boolean {
+    const gl = this.gl;
+    const t = gl.createTexture();
+    const fb = gl.createFramebuffer();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, format, 4, 4, 0, gl.RGBA, tipe, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(fb);
+    gl.deleteTexture(t);
+    return ok;
   }
 
   ubahUkuran(lebar: number, tinggi: number) {
@@ -86,7 +115,7 @@ export class Penggambar {
     const ada = this.program_.get(kunci);
     if (ada) return ada;
     const gl = this.gl;
-    const fs = this.kompilasi(gl.FRAGMENT_SHADER, frag);
+    const fs = this.kompilasi(gl.FRAGMENT_SHADER, denganJepit(frag));
     const program = gl.createProgram() as WebGLProgram;
     gl.attachShader(program, this.vs);
     gl.attachShader(program, fs);
@@ -163,7 +192,8 @@ export class Penggambar {
     if (bebas) return bebas;
     const gl = this.gl;
     const tekstur = this.teksturBaru();
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, this.lebar, this.tinggi, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    if (this.warnaFloat) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, this.lebar, this.tinggi, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, this.lebar, this.tinggi, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     const fb = gl.createFramebuffer() as WebGLFramebuffer;
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tekstur, 0);

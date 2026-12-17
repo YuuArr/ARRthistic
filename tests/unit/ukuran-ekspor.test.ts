@@ -21,6 +21,14 @@ describe('ukuran ekspor', () => {
     expect(ukuranKeluaran(p, '4k').bitrate).toBe(40_000_000);
   });
 
+  it('kualitas_tinggi_menaikkan_bitrate', () => {
+    const p = buatProyek('a', '16:9', 30);
+    expect(ukuranKeluaran(p, '1080p', 'tinggi').bitrate).toBe(20_000_000);
+    expect(ukuranKeluaran(p, '4k', 'tinggi').bitrate).toBe(80_000_000);
+    expect(ukuranKeluaran(p, '720p', 'tinggi').bitrate).toBeGreaterThan(ukuranKeluaran(p, '720p', 'standar').bitrate);
+    expect(ukuranKeluaran(p, '1080p', 'standar').bitrate).toBe(12_000_000);
+  });
+
   it('ukuran_selalu_genap', () => {
     const p = { ...buatProyek('a', '9:16', 30), lebar: 1081, tinggi: 1921 };
     for (const u of ['720p', '1080p', '4k'] as const) {

@@ -17,11 +17,15 @@ interface Stream {
   height?: number;
   avg_frame_rate?: string;
   r_frame_rate?: string;
+  color_transfer?: string;
   duration?: string;
   tags?: Record<string, string>;
   side_data_list?: { rotation?: number }[];
   disposition?: { attached_pic?: number };
 }
+
+// PQ (HDR10/HDR10+) dan HLG.
+const TRANSFER_HDR = ['smpte2084', 'arib-std-b67'];
 
 function pecahan(s: string | undefined): number {
   if (!s) return 0;
@@ -72,6 +76,7 @@ export function bacaProbe(json: string, path: string): { jenis: JenisBahan; info
       codecVideo: video?.codec_name ?? null,
       codecAudio: jenis === 'foto' ? null : (audio?.codec_name ?? null),
       adaAudio: jenis !== 'foto' && !!audio,
+      ...(jenis === 'video' && TRANSFER_HDR.includes(video?.color_transfer ?? '') ? { hdr: true } : {}),
     },
   };
 }
@@ -79,7 +84,7 @@ export function bacaProbe(json: string, path: string): { jenis: JenisBahan; info
 export function perluNormalisasi(info: InfoMedia, path: string, k: Kemampuan): boolean {
   const ext = ekstensi(path);
   if (info.codecVideo === null || EKSTENSI_FOTO.includes(ext)) return false;
-  if (!EKSTENSI_VIDEO_AMAN.includes(ext)) return true;
+  if (!EKSTENSI_VIDEO_AMAN.includes(ext) || info.hdr) return true;
   if (info.codecVideo === 'h264') return false;
   if (info.codecVideo === 'hevc' && k.hevcDecode) return false;
   return true;

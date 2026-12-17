@@ -9,12 +9,14 @@ import { argsAudio, argsMux } from '../media/ffmpeg-args';
 import type { gambarFrame, Rotasi, SumberFrame } from '../render/compositor';
 import type { Penggambar } from '../render/gl';
 import { rencanaFrame, type SumberKlip } from '../render/rencana';
-import { ukuranKeluaran, type UkuranEkspor } from './ukuran';
+import { ukuranKeluaran, type KualitasEkspor, type UkuranEkspor } from './ukuran';
 
 export interface OpsiEkspor {
   path: string;
   /** Ukuran hasil; bawaan 1080p. Bitrate mengikuti ukuran. */
   ukuran?: UkuranEkspor;
+  /** Bitrate: standar (12 Mbps di 1080p) atau tinggi (20 Mbps). Bawaan standar. */
+  kualitas?: KualitasEkspor;
   /** Samakan kerasnya suara ke −14 LUFS. */
   samakanVolume?: boolean;
 }
@@ -36,6 +38,8 @@ export interface EnkoderVideo {
   tambah(detik: number, durasi: number): Promise<void>;
   selesai(): Promise<void>;
   batal(): Promise<void>;
+  /** true bila frame diubah ke YUV dengan rumus BT.709 rentang TV (render/yuv.ts): berkas boleh diberi label itu. */
+  bt709?: boolean;
 }
 
 export interface AlatEkspor {
@@ -70,7 +74,7 @@ export async function eksporProyek(
   const akhir = akhirProyek(p);
   if (akhir === 0) return { ok: false, pesan: 'Proyek masih kosong.' };
   const durasi = akhir / p.fps;
-  const keluar = ukuranKeluaran(p, opsi.ukuran ?? '1080p');
+  const keluar = ukuranKeluaran(p, opsi.ukuran ?? '1080p', opsi.kualitas ?? 'standar');
 
   // Bahan yang benar-benar terpakai (baris yang tidak dimatikan).
   const dipakai = new Map<string, Bahan>();
@@ -85,7 +89,7 @@ export async function eksporProyek(
   if (hilang.length) return { ok: false, pesan: `File berikut tidak ditemukan: ${hilang.join(', ')}` };
 
   const folder = opsi.path.replace(/[\\/][^\\/]*$/, '') || opsi.path;
-  const perlu = durasi * (keluar.bitrate / 8) * 1.5 + durasi * (192_000 / 8) * 3;
+  const perlu = durasi * (keluar.bitrate / 8) * 1.5 + durasi * (256_000 / 8) * 3;
   if ((await backend.ruangKosong(folder)) < perlu) {
     const gb = (perlu / 1024 ** 3).toLocaleString('id-ID', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
     return { ok: false, pesan: `Ruang disk kurang: butuh sekitar ${gb} GB kosong di folder tujuan.` };
@@ -169,6 +173,7 @@ export async function eksporProyek(
       }
       lapor(((f + 1) / akhir) * PORSI_VIDEO);
     }
+    const bt709 = enkoder.bt709 === true;
     await enkoder.selesai();
     enkoder = null;
     await backend.tulisSelesai(id);
@@ -179,7 +184,7 @@ export async function eksporProyek(
     await backend.jalankanFfmpeg(ffmpegJalan, argsAudio(p, pathBahan, pathAudio, { samakanVolume: opsi.samakanVolume }), durasi, (x) => lapor(PORSI_VIDEO + (x / 100) * (PORSI_AUDIO - PORSI_VIDEO)));
     cek();
     ffmpegJalan = 'ekspor-mux';
-    await backend.jalankanFfmpeg(ffmpegJalan, argsMux(pathVideo, pathAudio, opsi.path), durasi, (x) => lapor(PORSI_AUDIO + (x / 100) * (100 - PORSI_AUDIO)));
+    await backend.jalankanFfmpeg(ffmpegJalan, argsMux(pathVideo, pathAudio, opsi.path, { bt709 }), durasi, (x) => lapor(PORSI_AUDIO + (x / 100) * (100 - PORSI_AUDIO)));
     ffmpegJalan = null;
     lapor(100);
     return { ok: true, path: opsi.path };

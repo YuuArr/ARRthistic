@@ -42,3 +42,9 @@ First version.
 ### Export
 - Choose the output size when exporting: 720p, 1080p (default) or 4K. 4K is offered only when the laptop can encode it.
 - MP4 (H.264 + AAC) at 1080p, rendered with the same engine as the preview.
+- Quality setting: High (default, 20 Mbps at 1080p, up to 80 Mbps at 4K) or Standard (12 Mbps).
+- Colours are mixed in 16-bit float between effects and dithered when rounded to 8-bit, so smooth gradients do not band. Effects still see values clamped to 0–1, as before.
+- Frames are converted to YUV with the BT.709 formula by the app itself and the file is labelled BT.709 (TV range). Before, the label said sRGB, which some players read wrongly.
+- Downscaled video and photos are averaged over the whole source area (no shimmering on fine detail); upscaled ones use bicubic.
+- Audio is exported as AAC 256 kbps (was 192 kbps).
+- HDR video from phones (PQ or HLG) is tone-mapped to SDR BT.709 when imported. If the FFmpeg build has no zscale filter, it falls back to the old conversion.

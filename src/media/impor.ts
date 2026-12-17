@@ -69,7 +69,13 @@ export class AntreanImpor {
     if (perluNormalisasi(b.info, b.path, this.kemampuan)) {
       const keluar = `${folder}/${b.id}-kerja.mp4`;
       try {
-        await this.jalankan(b, 'normalisasi', argsNormalisasi(b.path, keluar, this.enc), folder);
+        try {
+          await this.jalankan(b, 'normalisasi', argsNormalisasi(b.path, keluar, this.enc, { hdr: b.info.hdr }), folder);
+        } catch (e) {
+          // Build FFmpeg tanpa zscale: tetap ubah format tanpa pemetaan HDR (warna lebih kalem, tapi bisa dipakai).
+          if (!b.info.hdr) throw e;
+          await this.jalankan(b, 'normalisasi', argsNormalisasi(b.path, keluar, this.enc), folder);
+        }
         const { info } = await this.probe(keluar);
         b = { ...b, pathKerja: keluar, info };
         this.onBahanSiap(b);

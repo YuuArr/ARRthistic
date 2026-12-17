@@ -6,7 +6,7 @@
   import { timecode } from '../inti/waktu';
   import { akhirProyek } from '../inti/timeline';
   import { eksporProyek, type AlatEkspor } from '../ekspor/ekspor';
-  import { UKURAN_EKSPOR, ukuranKeluaran, type UkuranEkspor } from '../ekspor/ukuran';
+  import { KUALITAS_EKSPOR, UKURAN_EKSPOR, ukuranKeluaran, type KualitasEkspor, type UkuranEkspor } from '../ekspor/ukuran';
   import { dukungEnkode4k } from '../cek/cek';
 
   interface Props {
@@ -29,7 +29,9 @@
 
   const durasi = $derived(timecode(akhirProyek(proyek), proyek.fps));
   let ukuran = $state<UkuranEkspor>('1080p');
-  const keluar = $derived(ukuranKeluaran(proyek, ukuran));
+  let kualitas = $state<KualitasEkspor>('tinggi');
+  const keluar = $derived(ukuranKeluaran(proyek, ukuran, kualitas));
+  const mbps = (b: number) => Math.round(b / 1e6);
   // 4K hanya bisa dipilih bila encoder laptop sanggup (dicek sekali saat dialog dibuka).
   let bisa4k = $state<boolean | null>(null);
   $effect(() => {
@@ -54,7 +56,7 @@
     pesan = '';
     persen = 0;
     pengendali = new AbortController();
-    const h = await eksporProyek(proyek, pustaka, { path, ukuran, samakanVolume }, buatAlat(), (p, s) => {
+    const h = await eksporProyek(proyek, pustaka, { path, ukuran, kualitas, samakanVolume }, buatAlat(), (p, s) => {
       persen = p;
       sisa = s;
     }, pengendali.signal);
@@ -69,7 +71,7 @@
 <div class="latar" role="presentation">
   <div class="dialog" role="dialog" aria-label="Ekspor video">
     <h2>Ekspor video</h2>
-    <p class="info">{keluar.lebar}×{keluar.tinggi} · {proyek.fps} fps · durasi {durasi} · MP4 (H.264 + AAC)</p>
+    <p class="info">{keluar.lebar}×{keluar.tinggi} · {proyek.fps} fps · {mbps(keluar.bitrate)} Mbps · durasi {durasi} · MP4 (H.264 + AAC)</p>
     <fieldset class="ukuran" disabled={berjalan}>
       <legend>Ukuran hasil</legend>
       {#each UKURAN_EKSPOR as u (u.id)}
@@ -78,6 +80,16 @@
           <input type="radio" name="ukuran" value={u.id} bind:group={ukuran} disabled={mati} data-uji="ukuran-{u.id}" />
           <b>{u.label}</b>
           <span>{mati ? (bisa4k === null ? 'memeriksa laptop…' : 'laptop ini tidak sanggup encode 4K') : u.ket}</span>
+        </label>
+      {/each}
+    </fieldset>
+    <fieldset class="ukuran" disabled={berjalan}>
+      <legend>Kualitas</legend>
+      {#each KUALITAS_EKSPOR as q (q.id)}
+        <label>
+          <input type="radio" name="kualitas" value={q.id} bind:group={kualitas} data-uji="kualitas-{q.id}" />
+          <b>{q.label}</b>
+          <span>{mbps(ukuranKeluaran(proyek, ukuran, q.id).bitrate)} Mbps, {q.ket}</span>
         </label>
       {/each}
     </fieldset>
@@ -142,7 +154,7 @@
   }
   .ukuran label {
     display: grid;
-    grid-template-columns: auto 52px 1fr;
+    grid-template-columns: auto 64px 1fr;
     gap: 8px;
     align-items: center;
     font-size: 13px;

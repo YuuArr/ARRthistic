@@ -16,6 +16,8 @@ export interface InfoMedia {
   codecVideo: string | null;
   codecAudio: string | null;
   adaAudio: boolean;
+  /** Video HDR (PQ/HLG), misalnya dari HP; diubah ke SDR BT.709 saat impor. */
+  hdr?: boolean;
 }
 
 export interface Bahan {
@@ -232,6 +234,7 @@ function cekProyek(x: unknown): Proyek {
     angka(info.fps, `bahan[${i}].info.fps`, 0);
     salahSatu(info.rotasi, [0, 90, 180, 270] as const, `bahan[${i}].info.rotasi`);
     benar(info.adaAudio, `bahan[${i}].info.adaAudio`);
+    if (info.hdr !== undefined) benar(info.hdr, `bahan[${i}].info.hdr`);
     return o.id as string;
   });
   tunggal(bahan, 'bahan');

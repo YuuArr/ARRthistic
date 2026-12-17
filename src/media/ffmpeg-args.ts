@@ -3,7 +3,7 @@ import { ekspresiDuck } from '../inti/suara';
 import type { Bahan, Klip, Proyek, TingkatBersih } from '../inti/model';
 import { akhirItem, akhirProyek } from '../inti/timeline';
 
-const AUDIO_KELUAR = ['-c:a', 'aac', '-b:a', '192k', '-ar', '48000'];
+const AUDIO_KELUAR = ['-c:a', 'aac', '-b:a', '256k', '-ar', '48000'];
 
 // Angka ringkas tanpa ekor nol: 2 → "2", 0.25 → "0.25".
 const n = (x: number): string => String(+x.toFixed(6));
@@ -12,9 +12,16 @@ export const argsProbe = (path: string): string[] => [
   '-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', path,
 ];
 
-export const argsNormalisasi = (masuk: string, keluar: string, enc: string): string[] => [
+/** HDR → SDR: linearkan, petakan nada (mobius: nada tengah tetap terang) di BT.709, lalu kembali ke BT.709 rentang TV 8-bit. */
+export const FILTER_HDR_KE_SDR =
+  'zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p';
+
+const TANDA_BT709 = ['-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv'];
+
+export const argsNormalisasi = (masuk: string, keluar: string, enc: string, opsi: { hdr?: boolean } = {}): string[] => [
   '-y', '-i', masuk, '-map', '0:v:0', '-map', '0:a:0?',
-  '-c:v', enc, '-b:v', '12M', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', keluar,
+  ...(opsi.hdr ? ['-vf', FILTER_HDR_KE_SDR, ...TANDA_BT709] : []),
+  '-c:v', enc, '-b:v', '12M', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', keluar,
 ];
 
 export const argsProxy = (masuk: string, keluar: string, enc: string): string[] => [
@@ -44,8 +51,12 @@ export const argsGelombang = (masuk: string, keluarPng: string): string[] => [
   '-frames:v', '1', keluarPng,
 ];
 
-export const argsMux = (video: string, audio: string, keluar: string): string[] => [
-  '-y', '-i', video, '-i', audio, '-map', '0:v:0', '-map', '1:a:0', '-c', 'copy', '-shortest', '-movflags', '+faststart', keluar,
+/** Gabung video + suara tanpa encode ulang. bt709: tulis label warna BT.709 rentang TV ke dalam stream H.264
+ *  (hanya bila video memang diubah ke YUV dengan rumus BT.709, lihat render/yuv.ts). */
+export const argsMux = (video: string, audio: string, keluar: string, opsi: { bt709?: boolean } = {}): string[] => [
+  '-y', '-i', video, '-i', audio, '-map', '0:v:0', '-map', '1:a:0', '-c', 'copy',
+  ...(opsi.bt709 ? ['-bsf:v', 'h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0'] : []),
+  '-shortest', '-movflags', '+faststart', keluar,
 ];
 
 // atempo hanya menerima 0,5–2 per tahap; kecepatan di luar itu dirantai.

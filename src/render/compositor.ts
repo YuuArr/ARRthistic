@@ -21,22 +21,62 @@ const KEPALA = '#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4
 
 // Menempatkan gambar luar (baris 0 = atas) ke layar: crop, paskan, rotasi, dan isi di luar bidang gambar.
 // u_crop = (kiri, kanan, atas, bawah) dalam arah tampilan (setelah rotasi).
+// Saat diperbesar: bicubic Catmull-Rom (lebih tajam dari bilinear). Saat diperkecil: rata-rata hingga 4×4 titik
+// per piksel agar detail halus tidak berkedip/bergerigi (bilinear biasa hanya mengambil 4 texel terdekat).
 const LAPISAN = `${KEPALA}
 uniform sampler2D u_gambar; uniform sampler2D u_latar;
 uniform vec2 u_k; uniform int u_rotasi; uniform int u_luar; uniform vec4 u_crop;
+
+vec4 bicubic(vec2 uv, vec2 ts) {
+  vec2 pos = uv * ts;
+  vec2 p1 = floor(pos - 0.5) + 0.5;
+  vec2 f = pos - p1;
+  vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f));
+  vec2 w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
+  vec2 w2 = f * (0.5 + f * (2.0 - 1.5 * f));
+  vec2 w3 = f * f * (-0.5 + 0.5 * f);
+  vec2 w12 = w1 + w2;
+  vec2 a = (p1 - 1.0) / ts, b = (p1 + w2 / w12) / ts, c = (p1 + 2.0) / ts;
+  vec4 r = (textureLod(u_gambar, vec2(a.x, a.y), 0.0) * w0.x + textureLod(u_gambar, vec2(b.x, a.y), 0.0) * w12.x + textureLod(u_gambar, vec2(c.x, a.y), 0.0) * w3.x) * w0.y
+         + (textureLod(u_gambar, vec2(a.x, b.y), 0.0) * w0.x + textureLod(u_gambar, vec2(b.x, b.y), 0.0) * w12.x + textureLod(u_gambar, vec2(c.x, b.y), 0.0) * w3.x) * w12.y
+         + (textureLod(u_gambar, vec2(a.x, c.y), 0.0) * w0.x + textureLod(u_gambar, vec2(b.x, c.y), 0.0) * w12.x + textureLod(u_gambar, vec2(c.x, c.y), 0.0) * w3.x) * w3.y;
+  return clamp(r, 0.0, 1.0);
+}
+
+vec4 rata(vec2 uv, vec2 jejak, vec2 ts) {
+  ivec2 n = ivec2(clamp(ceil(jejak), 1.0, 4.0));
+  vec4 r = vec4(0.0);
+  for (int j = 0; j < 4; j++) {
+    if (j >= n.y) break;
+    for (int i = 0; i < 4; i++) {
+      if (i >= n.x) break;
+      vec2 o = (vec2(float(i), float(j)) + 0.5) / vec2(n) - 0.5;
+      r += textureLod(u_gambar, uv + o * jejak / ts, 0.0);
+    }
+  }
+  return r / float(n.x * n.y);
+}
+
 void main() {
   vec2 d = (v_uv - 0.5) * u_k + 0.5;
-  if (any(lessThan(d, vec2(0.0))) || any(greaterThan(d, vec2(1.0)))) {
-    warna = u_luar == 2 ? texture(u_latar, v_uv) : (u_luar == 1 ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(0.0));
-    return;
-  }
-  d = vec2(u_crop.x, u_crop.w) + d * vec2(1.0 - u_crop.x - u_crop.y, 1.0 - u_crop.z - u_crop.w);
-  vec2 t = vec2(d.x, 1.0 - d.y);
+  vec2 dc = vec2(u_crop.x, u_crop.w) + d * vec2(1.0 - u_crop.x - u_crop.y, 1.0 - u_crop.z - u_crop.w);
+  vec2 t = vec2(dc.x, 1.0 - dc.y);
   vec2 c = t;
   if (u_rotasi == 1) c = vec2(t.y, 1.0 - t.x);
   else if (u_rotasi == 2) c = vec2(1.0 - t.x, 1.0 - t.y);
   else if (u_rotasi == 3) c = vec2(1.0 - t.y, t.x);
-  warna = texture(u_gambar, c);
+  // Jejak satu piksel layar dalam satuan texel, per sumbu tekstur (dihitung sebelum percabangan).
+  vec2 ts = vec2(textureSize(u_gambar, 0));
+  vec2 cx = dFdx(c) * ts, cy = dFdy(c) * ts;
+  vec2 jejak = vec2(length(vec2(cx.x, cy.x)), length(vec2(cx.y, cy.y)));
+  if (any(lessThan(d, vec2(0.0))) || any(greaterThan(d, vec2(1.0)))) {
+    warna = u_luar == 2 ? texture(u_latar, v_uv) : (u_luar == 1 ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(0.0));
+    return;
+  }
+  float m = max(jejak.x, jejak.y);
+  if (m > 1.05) warna = rata(c, jejak, ts);
+  else if (m < 0.95) warna = bicubic(c, ts);
+  else warna = textureLod(u_gambar, c, 0.0);
 }`;
 
 const CAMPUR_INDEKS: Record<Campur, number> = { normal: 0, screen: 1, overlay: 2, multiply: 3, tambah: 4 };
@@ -107,8 +147,11 @@ export function uniformParameter(def: DefEfek, nilai: Record<string, number | nu
   return hasil;
 }
 
-/** Menggambar frame ke kanvas Penggambar. Mengembalikan daftar masalah (efek rusak dsb.) tanpa melempar. */
-export function gambarFrame(g: Penggambar, p: Proyek, frame: number, sumber: SumberFrame, pustaka: Pustaka, skala: number): string[] {
+/** Menggambar frame ke kanvas Penggambar. Mengembalikan daftar masalah (efek rusak dsb.) tanpa melempar.
+ *  akhir: bila diberikan, komposit akhir (float) diserahkan ke sini alih-alih disalin ke kanvas (ekspor YUV). */
+export function gambarFrame(
+  g: Penggambar, p: Proyek, frame: number, sumber: SumberFrame, pustaka: Pustaka, skala: number, akhir?: (komposit: WebGLTexture) => void,
+): string[] {
   const masalah: string[] = [];
   const resolusi = [g.lebar, g.tinggi];
   let komposit = g.ambilFbo();
@@ -232,7 +275,8 @@ export function gambarFrame(g: Penggambar, p: Proyek, frame: number, sumber: Sum
     }
   }
 
-  g.gambar('salin', SALIN, { u_sumber: komposit.tekstur }, null);
+  if (akhir) akhir(komposit.tekstur);
+  else g.gambar('salin', SALIN, { u_sumber: komposit.tekstur }, null);
   g.lepas(komposit);
   return masalah;
 }

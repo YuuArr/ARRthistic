@@ -68,7 +68,7 @@ function configEncode(hw: boolean): VideoEncoderConfig {
 export async function dukungEnkode4k(lebar: number, tinggi: number): Promise<boolean> {
   if (typeof VideoEncoder === 'undefined') return false;
   try {
-    const c: VideoEncoderConfig = { codec: 'avc1.640033', width: lebar, height: tinggi, bitrate: 40_000_000, framerate: 30 };
+    const c: VideoEncoderConfig = { codec: 'avc1.640033', width: lebar, height: tinggi, bitrate: 80_000_000, framerate: 30 };
     return (await VideoEncoder.isConfigSupported(c)).supported === true;
   } catch {
     return false;

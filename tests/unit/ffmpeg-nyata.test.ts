@@ -17,6 +17,13 @@ const ada = (() => {
     return false;
   }
 })();
+const punyaEncoder = (nama: string) => {
+  try {
+    return execFileSync('ffmpeg', ['-v', 'error', '-encoders']).toString().includes(` ${nama} `);
+  } catch {
+    return false;
+  }
+};
 const ff = (args: string[]) => execFileSync('ffmpeg', ['-v', 'error', ...args]);
 const probe = (path: string) => bacaProbe(execFileSync('ffprobe', argsProbe(path)).toString(), path);
 
@@ -38,6 +45,25 @@ describe.skipIf(!ada)('ffmpeg sungguhan', () => {
     const hasil = join(dir, 'hasil.mp4');
     ff(argsMux(proxy, kerja, hasil));
     expect(probe(hasil).info.adaAudio).toBe(true);
+  });
+
+  it.skipIf(!punyaEncoder('libx265') || !punyaEncoder('libx264'))('hdr_dipetakan_ke_sdr_dan_mux_menandai_bt709', () => {
+    const hdr = join(dir, 'hdr hp.mp4');
+    ff(['-y', '-f', 'lavfi', '-i', 'testsrc2=s=640x360:r=30:d=1',
+      '-vf', 'zscale=tin=bt709:min=bt709:pin=bt709:rin=tv:t=smpte2084:p=bt2020:m=bt2020nc:r=tv:npl=203,format=yuv420p10le',
+      '-color_primaries', 'bt2020', '-color_trc', 'smpte2084', '-colorspace', 'bt2020nc', '-c:v', 'libx265', '-x265-params', 'log-level=error', hdr]);
+    expect(probe(hdr).info.hdr).toBe(true);
+    const kerja = join(dir, 'hdr kerja.mp4');
+    ff(argsNormalisasi(hdr, kerja, 'libx264', { hdr: true }));
+    expect(probe(kerja).info.hdr).toBeUndefined();
+    const warna = (path: string) => JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=color_transfer,color_primaries,color_space,color_range', '-of', 'json', path]).toString()).streams[0];
+    expect(warna(kerja)).toMatchObject({ color_transfer: 'bt709', color_primaries: 'bt709', color_space: 'bt709' });
+    // Video tanpa label warna → setelah mux bt709 berlabel BT.709 rentang TV.
+    const polos = join(dir, 'polos.mp4');
+    ff(['-y', '-f', 'lavfi', '-i', 'testsrc2=s=320x240:d=1', '-c:v', 'libx264', polos]);
+    const hasil = join(dir, 'berlabel.mp4');
+    ff(argsMux(polos, sumber, hasil, { bt709: true }));
+    expect(warna(hasil)).toMatchObject({ color_transfer: 'bt709', color_primaries: 'bt709', color_space: 'bt709', color_range: 'tv' });
   });
 
   it('graf audio valid dan panjangnya sama dengan proyek', () => {

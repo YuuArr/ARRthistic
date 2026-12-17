@@ -55,6 +55,8 @@ Isi kolom **Hasil** dengan ✓ atau ✗. Tulis apa yang terjadi di **Catatan**, 
 | 38 | Simpan proyek, tutup aplikasi, buka lagi. Klik namanya di **Proyek terakhir** | Ikon baru (huruf A-R jadi panah ke tombol play) di taskbar dan desktop; proyek langsung terbuka | | |
 | 39 | Rekam suara di dekat kipas/AC, pasang di Narasi, Bersihkan suara Ringan lalu Kuat, putar dan ekspor | Desis berkurang di pratinjau setelah tulisan "Siap", hasil ekspor sama | | |
 | 40 | Seret judul Timeline ke panel kanan, perlebar panel kiri, sembunyikan Pengaturan, tutup lalu buka lagi aplikasi, lalu **Reset tata letak** | Panel bertukar dan berubah ukuran; susunan sama setelah dibuka lagi; Reset mengembalikan susunan awal | | |
+| 41 | Ekspor klip yang sama dari ARRthistic (Kualitas Tinggi) dan Premiere, putar berdampingan layar penuh; pilih adegan gelap, langit, gerakan cepat | Tidak ada beda yang terlihat; langit tidak bergaris; warna sama di HP dan laptop | | |
+| 42 | Rekam video HDR10+ di S24, masukkan, tunggu siap, lalu ekspor | Warna wajar, tidak pucat dan tidak terlalu gelap dibanding di galeri HP | | |
 
 ## Bila ada ✗
 

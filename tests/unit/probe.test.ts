@@ -19,6 +19,19 @@ describe('bacaProbe', () => {
     });
   });
 
+  it('probe_video_hdr_dikenali_dan_dinormalisasi', () => {
+    for (const trc of ['smpte2084', 'arib-std-b67']) {
+      const j = JSON.parse(fixture('hp.json'));
+      j.streams[0].color_transfer = trc;
+      const { info } = bacaProbe(JSON.stringify(j), 'C:/Video/VID.mp4');
+      expect(info.hdr).toBe(true);
+      expect(perluNormalisasi(info, 'C:/Video/VID.mp4', kemampuan(true))).toBe(true);
+    }
+    const j = JSON.parse(fixture('hp.json'));
+    j.streams[0].color_transfer = 'bt709';
+    expect(bacaProbe(JSON.stringify(j), 'a.mp4').info.hdr).toBeUndefined();
+  });
+
   it('probe_rotasi dari tags.rotate', () => {
     const j = JSON.parse(fixture('hp.json'));
     delete j.streams[0].side_data_list;

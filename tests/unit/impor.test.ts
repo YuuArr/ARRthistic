@@ -76,6 +76,35 @@ describe('AntreanImpor', () => {
     expect(siap.at(-1)).toMatchObject({ pathKerja: 'palsu:/cache/proxy/b1-kerja.mp4', info: { codecVideo: 'h264' } });
   });
 
+  it('video_hdr_dipetakan_ke_sdr_dan_jatuh_ke_biasa_bila_filter_tidak_ada', async () => {
+    n = 0;
+    const hdr = () => {
+      const j = JSON.parse(fixture('hp.json'));
+      j.streams[0].color_transfer = 'smpte2084';
+      return JSON.stringify(j);
+    };
+    const { b } = siapkan((path) => (path.includes('-kerja') ? fixture('hp.json') : hdr()));
+    const argsFf: string[][] = [];
+    const asli = b.ffmpeg;
+    b.ffmpeg = async (id, args, d, p) => {
+      argsFf.push(args);
+      if (args.includes('-vf') && args[args.indexOf('-vf') + 1].includes('zscale')) throw new Error('No such filter: zscale');
+      return asli(id, args, d, p);
+    };
+    const antrean = new AntreanImpor(b, k, buatId);
+    const siap: Bahan[] = [];
+    antrean.onBahanSiap = (x) => siap.push(x);
+    const gagal: string[] = [];
+    antrean.onGagal = (_p, pesan) => gagal.push(pesan);
+    await antrean.impor(['C:/hdr.mp4']);
+    await antrean.selesai();
+    expect(argsFf[0].join(' ')).toContain('tonemap');
+    expect(argsFf[1].join(' ')).not.toContain('tonemap');
+    expect(argsFf[1].at(-1)).toBe('palsu:/cache/proxy/b1-kerja.mp4');
+    expect(gagal).toEqual([]);
+    expect(siap.at(-1)).toMatchObject({ pathKerja: 'palsu:/cache/proxy/b1-kerja.mp4', pathProxy: 'palsu:/cache/proxy/b1-proxy.mp4' });
+  });
+
   it('foto dan audio tidak dibuatkan proxy', async () => {
     n = 0;
     const { b, log } = siapkan((p) => (p.endsWith('.png') ? fixture('foto.json') : fixture('wav.json')));

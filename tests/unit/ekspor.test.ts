@@ -162,4 +162,33 @@ describe('eksporProyek', () => {
     expect(dipakai.enkoder![2]).toBeLessThan(12_000_000);
     expect(new Set(dipakai.skala)).toEqual(new Set([2 / 3]));
   });
+
+  it('ekspor_kualitas_tinggi_dan_label_bt709_saat_mux', async () => {
+    const { b, alat, pengendali } = siapkan();
+    let bitrate = 0;
+    const asliEnkoder = alat.buatEnkoder;
+    alat.buatEnkoder = async (o) => ((bitrate = o.bitrate), { ...(await asliEnkoder(o)), bt709: true });
+    const argsMux: string[][] = [];
+    const asliFf = b.ffmpeg;
+    b.ffmpeg = async (id, args, d, p) => {
+      if (id === 'ekspor-mux') argsMux.push(args);
+      return asliFf(id, args, d, p);
+    };
+    const h = await eksporProyek(proyek(), new Pustaka(), { path: 'C:/hasil/v.mp4', kualitas: 'tinggi' }, alat, () => {}, pengendali.signal);
+    expect(h.ok).toBe(true);
+    expect(bitrate).toBe(20_000_000);
+    expect(argsMux[0]).toContain('-bsf:v');
+  });
+
+  it('ekspor_tanpa_bt709_tidak_memberi_label', async () => {
+    const { b, alat, pengendali } = siapkan();
+    const argsMux: string[][] = [];
+    const asliFf = b.ffmpeg;
+    b.ffmpeg = async (id, args, d, p) => {
+      if (id === 'ekspor-mux') argsMux.push(args);
+      return asliFf(id, args, d, p);
+    };
+    await eksporProyek(proyek(), new Pustaka(), opsi, alat, () => {}, pengendali.signal);
+    expect(argsMux[0]).not.toContain('-bsf:v');
+  });
 });

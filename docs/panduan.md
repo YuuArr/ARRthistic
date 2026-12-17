@@ -28,6 +28,7 @@ Proyek yang sudah pernah disimpan atau dibuka muncul di **Proyek terakhir** (pal
 - Klik **＋ Masukkan file**, atau seret file dari Explorer ke jendela.
 - Video, foto, dan suara muncul di panel **Bahan** (kiri).
 - Video dari HP disiapkan dulu di latar (membuat salinan kecil agar pratinjau lancar). Selama itu bahan sudah bisa dipakai.
+- Video HDR dari HP (misalnya Samsung dengan HDR10+ nyala) otomatis diubah ke warna biasa (SDR) saat disiapkan, supaya warnanya tidak pucat atau gelap di hasil akhir.
 
 ## 4. Menyusun timeline
 
@@ -149,12 +150,20 @@ Tekan **F** atau klik **📷 Simpan gambar (F)** di bawah pratinjau. Frame di pl
 
 1. Klik **Ekspor MP4**.
 2. Pilih **Ukuran hasil**: **720p** (file kecil), **1080p** (disarankan), atau **4K** (paling tajam, sekitar 4× lebih lama). 4K hanya bisa dipilih bila laptop sanggup meng-encode 4K.
-3. Pilih lokasi dan nama file.
-4. Klik **Mulai ekspor**. Kemajuan tampil dalam persen. Ekspor bisa dibatalkan.
+3. Pilih **Kualitas**: **Tinggi** (bawaan, 20 Mbps di 1080p, detail terjaga di gerakan cepat dan bagian gelap) atau **Standar** (12 Mbps, file sekitar 40 % lebih kecil).
+4. Pilih lokasi dan nama file.
+5. Klik **Mulai ekspor**. Kemajuan tampil dalam persen. Ekspor bisa dibatalkan.
 
 **Samakan kerasnya suara** (bawaan nyala) membuat kerasnya suara hasil ekspor setara standar YouTube dan TikTok (−14 LUFS). Suara tidak terlalu pelan dan tidak pecah. Pratinjau tidak ikut berubah, jadi hasil ekspor bisa terdengar sedikit lebih keras atau lebih pelan dari pratinjau.
 
-Hasilnya MP4 (H.264 + AAC), siap diunggah ke YouTube, Instagram, atau TikTok.
+Hasilnya MP4 (H.264 + AAC 256 kbps), siap diunggah ke YouTube, Instagram, atau TikTok.
+
+Agar hasilnya setara aplikasi besar seperti Premiere:
+- Warna dihitung dengan presisi tinggi di antara efek, lalu dibulatkan dengan *dither* halus, jadi langit atau dinding polos tidak bergaris.
+- Video yang diperkecil (misalnya rekaman 4K ke 1080p) dirata-ratakan per piksel sehingga detail halus tidak bergerigi; yang diperbesar memakai bicubic.
+- Berkas diberi label warna standar BT.709, jadi warnanya sama di YouTube, HP, dan pemutar di laptop.
+
+Hasilnya tidak akan sama persis per piksel dengan Premiere (rumus efek dan encoder berbeda), tapi mata tidak bisa membedakannya.
 
 ## Tata letak ruang kerja
 
