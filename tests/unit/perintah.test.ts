@@ -152,10 +152,23 @@ describe('operasi timeline', () => {
 
   test('transisi_butuh_potongan', () => {
     const tanpa = jalankan(dasar(), tambahKlip('v', 'video1', 0));
-    expect(() => tambahTransisi(DISSOLVE, 'video1', 130).jalankan(tanpa)).toThrow('Tidak ada potongan klip');
+    expect(() => tambahTransisi(DISSOLVE, 'video1', 130).jalankan(tanpa)).toThrow('Video 1 baru ada 1 klip');
     const p = jalankan(tanpa, potongDi(120, 'semua'), tambahTransisi(DISSOLVE, 'video1', 130));
     expect(p.transisi[0]).toMatchObject({ efekId: 'dissolve', baris: 'video1', potonganDi: 120, durasi: 15 });
-    expect(() => tambahTransisi(DISSOLVE, 'video1', 160).jalankan(p)).toThrow('Tidak ada potongan klip');
+  });
+
+  test('transisi_ke_potongan_terdekat_walau_playhead_jauh', () => {
+    const tiga = tigaKlip();
+    expect(jalankan(tiga, tambahTransisi(DISSOLVE, 'video1', 290)).transisi[0].potonganDi).toBe(200);
+    expect(jalankan(tiga, tambahTransisi(DISSOLVE, 'video1', 0)).transisi[0].potonganDi).toBe(100);
+  });
+
+  test('transisi_pesan_jelas_bila_tidak_ada_sambungan', () => {
+    expect(() => tambahTransisi(DISSOLVE, 'video1', 0).jalankan(dasar())).toThrow('Video 1 belum ada klip');
+    const satu = jalankan(dasar(), tambahKlip('v', 'video1', 0));
+    expect(() => tambahTransisi(DISSOLVE, 'video1', 0).jalankan(satu)).toThrow('baru ada 1 klip');
+    const celah = jalankan(satu, tambahKlip('v', 'video1', 400));
+    expect(() => tambahTransisi(DISSOLVE, 'video1', 0).jalankan(celah)).toThrow('masih ada celah');
   });
 
   test('transisi_durasi_dijepit_klip_pendek', () => {

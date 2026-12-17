@@ -98,7 +98,7 @@ Pilih balok efek untuk mengatur nilainya di panel **Pengaturan** (kanan). **Mati
 
 ## 6. Transisi
 
-1. Letakkan playhead di dekat sambungan dua klip (paling jauh 1 detik).
+1. Pastikan dua klip menempel tanpa celah (misalnya belah satu klip dengan P). Letakkan playhead di dekat sambungannya. Transisi dipasang di sambungan yang paling dekat dari playhead. Bila sebuah klip dipilih, transisi masuk ke baris klip itu.
 2. Pilih transisi dari galeri (tab **Transisi**) atau ketik namanya.
 3. Transisi tampil sebagai penanda kecil di sambungan. Pilih untuk mengatur panjangnya.
 

@@ -51,6 +51,13 @@ describe('aturan UI', () => {
     expect(barisTransisi(p, null)).toBe('video1');
   });
 
+  it('baris transisi tanpa pilihan: baris video dengan sambungan terdekat', () => {
+    const p = proyek([klip('a', 'video2', 0, 30), klip('b', 'video2', 30, 30), klip('c', 'video1', 0, 300), klip('d', 'video1', 300, 30)]);
+    expect(barisTransisi(p, null, 40)).toBe('video2');
+    expect(barisTransisi(p, null, 250)).toBe('video1');
+    expect(barisTransisi(proyek([klip('e', 'overlay', 0, 30), klip('f', 'overlay', 30, 30)]), null, 30)).toBe('video1');
+  });
+
   it('Riwayat.perbaruiSemua mengubah semua langkah tanpa menambah riwayat', () => {
     const awal = { ...proyek(), bahan: [bahan('v', 'video')] };
     const r = new Riwayat(awal);

@@ -1,7 +1,7 @@
 // Aturan antarmuka yang murni (diuji tanpa tampilan).
 import { jenisBaris } from '../inti/baris';
 import type { Bahan, Baris, JenisBahan, Proyek } from '../inti/model';
-import { akhirItem, klipBaris, rentangKlip } from '../inti/timeline';
+import { akhirItem, klipBaris, potonganTerdekat, rentangKlip } from '../inti/timeline';
 import { keFrame } from '../inti/waktu';
 
 export type JenisPilihan = 'klip' | 'efek' | 'teks' | 'transisi';
@@ -35,8 +35,15 @@ export function sasaranEfek(p: Proyek, pilihan: Pilihan | null, playhead: number
   return { mulai: playhead, durasi: keFrame(3, p.fps) };
 }
 
-/** Baris transisi: baris video klip terpilih (bukan Overlay), selain itu Video 1. */
-export function barisTransisi(p: Proyek, pilihan: Pilihan | null): Baris {
+/** Baris transisi: baris video klip terpilih (bukan Overlay); tanpa pilihan, baris video
+ *  yang sambungannya paling dekat dari playhead; bila tidak ada sambungan, Video 1. */
+export function barisTransisi(p: Proyek, pilihan: Pilihan | null, playhead = 0): Baris {
   const k = pilihan?.jenis === 'klip' ? p.klip.find((x) => pilihan.ids.includes(x.id) && /^video\d+$/.test(x.baris)) : undefined;
-  return k?.baris ?? 'video1';
+  if (k) return k.baris;
+  let terbaik: { baris: Baris; jarak: number } | null = null;
+  for (const baris of new Set(p.klip.map((x) => x.baris).filter((b) => /^video\d+$/.test(b)))) {
+    const c = potonganTerdekat(p, baris, playhead, Infinity);
+    if (c !== null && (!terbaik || Math.abs(c - playhead) < terbaik.jarak)) terbaik = { baris, jarak: Math.abs(c - playhead) };
+  }
+  return terbaik?.baris ?? 'video1';
 }

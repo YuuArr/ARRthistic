@@ -324,7 +324,7 @@ export class Editor {
     const p = this.proyek;
     const lama = new Set([...p.efek, ...p.teks, ...p.transisi].map((x) => x.id));
     let ok: boolean;
-    if (def.jenis === 'transisi') ok = this.lakukan(tambahTransisi(def, barisTransisi(p, this.pilihan), this.playhead));
+    if (def.jenis === 'transisi') ok = this.lakukan(tambahTransisi(def, barisTransisi(p, this.pilihan, this.playhead), this.playhead));
     else {
       const { mulai, durasi } = sasaranEfek(p, this.pilihan, this.playhead);
       ok = this.lakukan(def.jenis === 'teks' ? tambahTeks(def, mulai, durasi, T.teksBawaan, '') : tambahEfek(def, mulai, durasi));

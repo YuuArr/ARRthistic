@@ -1,7 +1,7 @@
 // Perintah murni atas proyek + riwayat urungkan/ulangi.
 // Aturan: klip di baris yang sama tidak boleh bertumpuk; balok efek dan teks boleh bertumpuk.
 import { CROP_MAKS_SISI, type Bahan, type BalokEfek, type BalokTeks, type Baris, type Crop, type Klip, type NilaiParam, type Proyek, type Transisi } from './model';
-import { BATAS_BARIS_TAMBAHAN, barisTambahan, jenisBaris, urutanBaris } from './baris';
+import { BATAS_BARIS_TAMBAHAN, barisTambahan, jenisBaris, labelBaris, urutanBaris } from './baris';
 import { akhirItem, daftarPotongan, klipBaris, potonganTerdekat, tetangga } from './timeline';
 import { keFrame } from './waktu';
 
@@ -328,17 +328,25 @@ export const aturBalok = (id: string, ubah: { nilai?: Record<string, NilaiParam>
     transisi: p.transisi.map((t) => (t.id === id ? { ...t, nilai: { ...t.nilai, ...ubah.nilai }, durasi: ubah.durasi ?? t.durasi } : t)),
   }));
 
-// Transisi hanya di potongan (dua klip bersentuhan) paling jauh 1 detik dari frame.
+// Transisi dipasang di potongan (dua klip bersentuhan) terdekat dari frame pada baris itu.
 export const tambahTransisi = (def: DefEfekMinimal, baris: Baris, frame: number) =>
   perintah('Tambah transisi', (p) => {
-    const cut = potonganTerdekat(p, baris, frame, keFrame(1, p.fps));
-    if (cut === null) throw new Error('Tidak ada potongan klip dalam 1 detik dari playhead. Geser playhead ke potongan.');
+    const cut = potonganTerdekat(p, baris, frame, Infinity);
+    if (cut === null) throw new Error(alasanTanpaPotongan(p, baris));
     const kiri = klipBaris(p, baris).find((k) => akhirItem(k) === cut)!;
     const kanan = klipBaris(p, baris).find((k) => k.mulai === cut)!;
     const durasi = Math.max(1, Math.min(keFrame(0.5, p.fps), kiri.durasi, kanan.durasi));
     const t: Transisi = { id: pembuatId(), efekId: def.id, baris, potonganDi: cut, durasi, nilai: nilaiBawaan(def) };
     return { ...p, transisi: [...p.transisi.filter((x) => !(x.baris === baris && x.potonganDi === cut)), t] };
   });
+
+function alasanTanpaPotongan(p: Proyek, baris: Baris): string {
+  const nama = labelBaris(baris);
+  const n = klipBaris(p, baris).length;
+  if (n === 0) return `Baris ${nama} belum ada klip. Transisi butuh dua klip yang menempel.`;
+  if (n === 1) return `Baris ${nama} baru ada 1 klip. Belah klip (P) atau taruh klip kedua tepat di ujungnya, lalu pasang transisi.`;
+  return `Klip di baris ${nama} masih ada celah, belum menempel. Geser klip sampai menempel, lalu pasang transisi.`;
+}
 
 // Bekukan frame: belah klip, sisipkan foto 3 detik, dorong sisa baris ke kanan.
 export const bekukanFrame = (klipId: string, frame: number, bahanFoto: Bahan) =>
