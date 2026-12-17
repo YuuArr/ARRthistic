@@ -16,12 +16,12 @@ I edit narrated story videos on a mid-range laptop (Core i5-11300H, Iris Xe, 8 G
 
 - **Effects live on their own layer.** An effect is a block on the *Efek* row above your clips. Stretch it, and everything under it gets the effect. You never need to copy effects from clip to clip. Need more layers? Add extra video, audio or effect rows (up to 6 of each); an extra effect row only changes the rows below it.
 - **Type to find an effect.** Press `Ctrl+K` and type in Indonesian or English (`zoom pelan`, `warm`, `glitch`). Search allows typos and synonyms. Press Enter to apply.
-- **189 built-in effects** in six groups, each with an animated preview in the gallery:
+- **218 built-in effects** in six groups, each with an animated preview in the gallery:
 
   | Group | Count | Examples |
   |---|---|---|
   | Motion | 21 | slow zoom, Ken Burns, punch-in, shake, handheld |
-  | Colour | 55 | warm moody, teal-orange, sepia, bleach bypass, colour correction, plus 22 film looks from [t3mujinpack](https://github.com/t3mujinpack/t3mujinpack) (MIT): Portra, Velvia, Tri-X |
+  | Colour | 84 | warm moody, teal-orange, sepia, bleach bypass, colour correction, plus 51 film looks from [t3mujinpack](https://github.com/t3mujinpack/t3mujinpack) (MIT): Portra, Velvia, Tri-X |
   | Texture & film | 22 | film grain, VHS, glitch, light leaks, rain, snow, bokeh |
   | Focus & blur | 12 | blur, tilt-shift, vignette, zoom blur, sharpen |
   | Transitions | 61 | dissolve, push, wipe, iris, paper tear, clock wipe, plus 35 from [gl-transitions](https://github.com/gl-transitions/gl-transitions) (MIT): 3D cube, page flip, water drop, swirl, film burn |

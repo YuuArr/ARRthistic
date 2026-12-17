@@ -20,13 +20,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Film looks used in ARRthistic (efek/warna/film-*.efek), converted from the
-t3mujinpack HaldCLUT images to 17x17x17 .cube LUTs (least-squares fit):
-Ilford HP5 Plus 400, Kodak Tri-X 400, Fuji Neopan Acros 100, Ilford Delta 3200,
-AGFA APX 25, Kodak Portra 400, Kodak Portra 160, Kodak Portra 800,
-Kodak Ektar 100, Kodak Gold 200, Kodak ColorPlus 200, Kodak Ultra Max 400,
-Fuji Pro 400H, Fuji Superia 400, Fuji Superia 1600, Agfa Vista 200,
-Fuji Velvia 50, Fuji Provia 100F, Fuji Astia 100F, Kodak Ektachrome 100 VS,
-Kodak Kodachrome 64, Kodak Elite Chrome 400.
+Film looks used in ARRthistic (efek/warna/film-*.efek): all 51 looks of the
+pack, converted from the t3mujinpack HaldCLUT images to 17x17x17 .cube LUTs
+(least-squares fit). 12 black-and-white, 24 colour negative and 15 slide films.
 Film names are trademarks of their owners. The looks are emulations made by
 the t3mujinpack authors, not products of those companies.

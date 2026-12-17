@@ -16,7 +16,7 @@ describe('efek bawaan', () => {
 
   it('lut_film_t3mujinpack_utuh_dan_sumbunya_benar', () => {
     const film = efek.filter((e) => e.shader?.includes('t3mujinpack'));
-    expect(film.length).toBe(22);
+    expect(film.length).toBe(51);
     for (const e of film) {
       const l = bacaCube(e.lut ?? '');
       expect(l.ukuran, e.id).toBe(17);
@@ -35,7 +35,8 @@ describe('efek bawaan', () => {
         expect(bb, e.id).toBeGreaterThan(Math.max(br, bg) + 0.5);
       }
       const [pr, pg, pb] = px(n, n, n);
-      expect(Math.min(pr, pg, pb), e.id).toBeGreaterThan(0.9);
+      // Putih tetap terang. Portra NC asli memang berhenti di ±0,89.
+      expect(Math.min(pr, pg, pb), e.id).toBeGreaterThan(0.85);
     }
   });
 
