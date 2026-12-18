@@ -76,11 +76,13 @@ test('buka_xlsx_gaya_premiere_langsung', async ({ page }) => {
   await expect(hasil).toContainText('Hangat redup');
   await expect(hasil).toContainText('BAGIAN KEDUA · “Laut”');
   await expect(hasil.locator('.cip.lewat').first()).toBeVisible();
+  await dialog.getByRole('checkbox', { name: /gambar pengganti/ }).uncheck();
   // Tanpa footage: transisi dilewati (sudah diperingatkan sebelum dipasang); efek dan teks dipasang.
-  await expect(dialog.locator('[data-uji=peringatan-shotlist]')).toContainText('3 transisi dilewati');
+  await expect(dialog.locator('[data-uji=peringatan-shotlist]')).toContainText('2 transisi dilewati karena belum ada sambungan dua klip di Video 1 (00:02, 00:06)');
+  await expect(dialog.locator('[data-uji=peringatan-shotlist]')).toContainText('00:00: awal video');
   await dialog.getByRole('button', { name: 'Pasang 6 ke timeline' }).click();
   const s = await isiProyek(page);
   expect(s.efek).toEqual([['hangat-redup', 0, 120], ['grain', 0, 60], ['zoom-pelan', 60, 60], ['debu-goresan', 180, 60]]);
   expect(s.teks).toEqual([['Kalimat contoh.', 'kartu-hitam', 120], ['Laut', 'bab', 180]]);
-  await expect(page.getByText(/3 transisi dilewati karena belum ada sambungan/)).toBeVisible();
+  await expect(page.getByText(/2 transisi dilewati karena belum ada sambungan/)).toBeVisible();
 });

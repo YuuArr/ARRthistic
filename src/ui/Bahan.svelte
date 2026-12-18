@@ -3,6 +3,7 @@
   import type { Editor } from './editor.svelte';
   import { namaBerkas } from './editor.svelte';
   import { IKON_JENIS, T } from './teks-ui';
+  import { WARNA_SOLID_CEPAT } from '../media/gambar-dibuat';
 
   let { editor }: { editor: Editor } = $props();
 
@@ -10,6 +11,13 @@
     if (e.button !== 0) return;
     e.preventDefault();
     editor.seret = { bahanId, x: e.clientX, y: e.clientY };
+  }
+
+  // "+ Warna solid": hitam, putih, krem, atau warna bebas jadi bahan foto seukuran proyek.
+  let bukaWarna = $state(false);
+  let warnaBebas = $state('#336699');
+  async function tambahWarna(warna: string) {
+    if (await editor.tambahWarnaSolid(warna)) bukaWarna = false;
   }
 
   const keterangan = (id: string, jenis: string) => {
@@ -20,7 +28,21 @@
 </script>
 
 <aside class="bahan">
-  <h2>Bahan</h2>
+  <div class="atas">
+    <h2>Bahan</h2>
+    <button class="kecil" data-uji="tombol-warna-solid" aria-expanded={bukaWarna} onclick={() => (bukaWarna = !bukaWarna)} title="Layar hitam atau warna solid lain, untuk dipakai di baris video mana saja">+ Warna solid</button>
+  </div>
+  {#if bukaWarna}
+    <div class="warna" data-uji="pilih-warna-solid">
+      {#each WARNA_SOLID_CEPAT as w (w.warna)}
+        <button class="contoh" onclick={() => tambahWarna(w.warna)} title={w.warna}><span class="kotak" style:background={w.warna}></span>{w.nama}</button>
+      {/each}
+      <label class="bebas">
+        <input type="color" bind:value={warnaBebas} aria-label="Warna lain" />
+        <button onclick={() => tambahWarna(warnaBebas)}>Tambah {warnaBebas.toUpperCase()}</button>
+      </label>
+    </div>
+  {/if}
   {#if editor.proyek.bahan.length === 0}
     <p class="redup">{T.bahanKosong}</p>
   {/if}
@@ -47,7 +69,14 @@
 
 <style>
   .bahan { padding: 10px 12px; overflow-y: auto; border-right: 1px solid var(--garis); background: var(--panel); }
-  h2 { font-size: 13px; margin: 0 0 10px; color: var(--redup); text-transform: uppercase; letter-spacing: 0.05em; }
+  .atas { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+  .kecil { font-size: 11.5px; padding: 2px 8px; }
+  .warna { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; padding: 8px; border: 1px solid var(--garis); border-radius: 6px; }
+  .contoh { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 8px; }
+  .kotak { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, 0.35); }
+  .bebas { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .bebas input { width: 32px; height: 24px; padding: 0; border: none; background: none; }
+  h2 { font-size: 13px; margin: 0; color: var(--redup); text-transform: uppercase; letter-spacing: 0.05em; }
   ul { list-style: none; margin: 0; padding: 0; }
   li {
     display: grid; grid-template-columns: 22px 1fr; column-gap: 6px; align-items: center;

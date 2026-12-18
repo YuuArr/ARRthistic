@@ -24,8 +24,10 @@ import { barisTransisi, barisUntukBahan, barisUntukSuaraEfek, sasaranEfek, type 
 import { catatPakai } from './simpanan-lokal';
 import { FILTER_FONT, FILTER_MEDIA, FILTER_PROYEK, T } from './teks-ui';
 import { daftarkanFont } from '../render/font';
-import { perintahShotlist, ringkasDilewati, type RencanaShot } from '../shotlist/shotlist';
+import { labelWaktu, perintahShotlist, ringkasDilewati, type RencanaShot } from '../shotlist/shotlist';
 import { berkasFont, keluargaDariPath, FONT_BAWAAN_TEKS } from '../media/font-pengguna';
+import { bahanFoto, perintahPengganti, rentangPengganti, video1Kosong } from '../shotlist/pengganti';
+import { gambarSolid, gambarUji, namaWarna, pngDari, rapikanWarna } from '../media/gambar-dibuat';
 
 export type StatusBahan = { tahap: 'menormalisasi' | 'menyiapkan' | 'siap'; persen: number };
 
@@ -140,17 +142,85 @@ export class Editor {
   }
 
   /** Pasang efek, teks, dan transisi dari shotlist sebagai satu langkah urung. */
-  pasangShotlist(rencana: RencanaShot[], dipakai: Set<number>, hanyaTransisi = false): boolean {
+  /**
+   * Pasang hasil shotlist (satu langkah urung). pengganti: bila Video 1 kosong, isi dulu dengan gambar uji per shot
+   * supaya efek dan transisi bisa dicek; nanti tiap klip diganti footage (G).
+   */
+  async pasangShotlist(rencana: RencanaShot[], dipakai: Set<number>, o: { hanyaTransisi?: boolean; pengganti?: boolean } = {}): Promise<boolean> {
+    const hanyaTransisi = !!o.hanyaTransisi;
+    const daftar: Perintah[] = [];
+    let jumlahPengganti = 0;
+    if (o.pengganti && !hanyaTransisi && video1Kosong(this.proyek.klip)) {
+      const rentang = rentangPengganti(rencana, dipakai);
+      try {
+        const folder = await this.backend.folderBeku();
+        const { lebar, tinggi, fps } = this.proyek;
+        const bahan = [];
+        for (const r of rentang) {
+          const id = crypto.randomUUID();
+          const nama = r.judul.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+          const path = `${folder}/pengganti-${nama}-${id.slice(0, 8)}.png`;
+          const waktu = `${labelWaktu(r.mulai / fps)}–${labelWaktu((r.mulai + r.durasi) / fps)}`;
+          await this.tulisBerkas(path, await pngDari(lebar, tinggi, (ctx) => gambarUji(ctx, lebar, tinggi, { judul: r.judul, waktu, visual: r.visual })));
+          bahan.push(bahanFoto(id, path, lebar, tinggi));
+        }
+        daftar.push(perintahPengganti(rentang, bahan));
+        jumlahPengganti = bahan.length;
+        for (const b of bahan) this.aturStatus(b.id, { tahap: 'siap', persen: 100 });
+      } catch (e) {
+        this.beritahu(`Gambar pengganti gagal dibuat: ${e instanceof Error ? e.message : String(e)}`, true);
+        return false;
+      }
+    }
     const { perintah, dilewati } = perintahShotlist(rencana, dipakai, { hanyaTransisi });
+    daftar.push(perintah);
     const sebelum = this.proyek;
-    if (!this.lakukan(perintah)) return false;
+    if (!this.lakukan(daftar.length > 1 ? gabung('Pasang dari shotlist', daftar) : perintah)) return false;
     const q = this.proyek;
     const n = (q.efek.length - sebelum.efek.length) + (q.teks.length - sebelum.teks.length) + (q.transisi.length - sebelum.transisi.length);
-    this.beritahu(
-      `Shotlist: ${n} efek/teks/transisi dipasang (Ctrl+Z untuk membatalkan semuanya).${dilewati.length ? ` ${ringkasDilewati(dilewati)}` : ''}`,
-      dilewati.length > 0,
-    );
+    const ganti = jumlahPengganti ? ` ${jumlahPengganti} gambar pengganti di Video 1: pilih klip lalu tekan G untuk menggantinya dengan footage.` : '';
+    // Transisi yang dilewati bukan galat: memang menunggu footage.
+    this.beritahu(`Shotlist: ${n} efek/teks/transisi dipasang (Ctrl+Z untuk membatalkan semuanya).${ganti}${dilewati.length ? ` ${ringkasDilewati(dilewati)}` : ''}`);
     return true;
+  }
+
+  /** Tulis berkas utuh lewat backend; bila gagal, berkas setengah jadi dibuang. */
+  private async tulisBerkas(path: string, data: Uint8Array) {
+    const id = await this.backend.tulisMulai(path);
+    try {
+      await this.backend.tulisTambah(id, data);
+      await this.backend.tulisSelesai(id);
+    } catch (e) {
+      await this.backend.tulisBatal(id).catch(() => {});
+      throw e;
+    }
+  }
+
+  /** "+ Warna solid": gambar satu warna seukuran proyek jadi bahan foto (dipakai ulang bila warna dan ukurannya sama). */
+  async tambahWarnaSolid(warnaMentah: string): Promise<Bahan | null> {
+    const warna = rapikanWarna(warnaMentah);
+    if (!warna) {
+      this.beritahu(`Warna "${warnaMentah}" tidak dikenal. Tulis seperti #000000.`, true);
+      return null;
+    }
+    const { lebar, tinggi } = this.proyek;
+    try {
+      const path = `${await this.backend.folderBeku()}/warna-${namaWarna(warna).replace('#', '').toLowerCase()}-${lebar}x${tinggi}.png`;
+      const ada = this.proyek.bahan.find((b) => b.path === path);
+      if (ada) {
+        this.beritahu(`Warna ${namaWarna(warna)} sudah ada di Bahan. Seret ke baris video.`);
+        return ada;
+      }
+      if (!(await this.backend.adaBerkas([path]))[0]) await this.tulisBerkas(path, await pngDari(lebar, tinggi, (ctx) => gambarSolid(ctx, lebar, tinggi, warna)));
+      const b = bahanFoto(crypto.randomUUID(), path, lebar, tinggi);
+      if (!this.lakukan(tambahBahan(b))) return null;
+      this.aturStatus(b.id, { tahap: 'siap', persen: 100 });
+      this.beritahu(`Warna solid ${namaWarna(warna)} ditambahkan ke Bahan. Seret ke baris video mana saja.`);
+      return b;
+    } catch (e) {
+      this.beritahu(`Warna solid gagal dibuat: ${e instanceof Error ? e.message : String(e)}`, true);
+      return null;
+    }
   }
 
   /** Tombol "+ Masukkan font" di panel teks. */

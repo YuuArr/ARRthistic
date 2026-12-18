@@ -4,6 +4,7 @@
   import type { Backend } from '../backend';
   import { bacaShotlist, bacaTabel, perintahShotlist, rencanakanShotlist, ringkasDilewati, type BarisShot } from '../shotlist/shotlist';
   import { bacaXlsx } from '../shotlist/xlsx';
+  import { bahanFoto, perintahPengganti, rentangPengganti, video1Kosong } from '../shotlist/pengganti';
   import type { Editor } from './editor.svelte';
   import { namaBerkas } from './editor.svelte';
   import { FILTER_SHOTLIST } from './teks-ui';
@@ -27,13 +28,24 @@
   const rencana = $derived(baris.length ? rencanakanShotlist(baris, editor.pustaka.semua(), editor.proyek) : []);
   const dipakai = $derived(new Set(rencana.filter((r) => r.siap && !dimatikan.has(r.nomor)).map((r) => r.nomor)));
   let hanyaTransisi = $state(false);
+  // Video 1 kosong: isi dengan gambar uji per shot supaya efek dan transisi bisa dicek sebelum footage ada.
+  const bisaPengganti = $derived(video1Kosong(editor.proyek.klip));
+  let pengganti = $state(true);
+  const pakaiPengganti = $derived(bisaPengganti && pengganti && !hanyaTransisi);
   // Coba pasang di salinan proyek: jumlah dan transisi yang akan dilewati persis seperti hasil sebenarnya.
   const coba = $derived.by(() => {
-    if (!rencana.length) return { jumlah: 0, dilewati: '' };
+    if (!rencana.length) return { jumlah: 0, dilewati: '', pengganti: 0 };
     const { perintah, dilewati } = perintahShotlist(rencana, dipakai, { hanyaTransisi });
     const p = editor.proyek;
-    const q = perintah.jalankan(p);
-    return { jumlah: q.efek.length - p.efek.length + q.teks.length - p.teks.length + q.transisi.length - p.transisi.length, dilewati: ringkasDilewati(dilewati) };
+    let q = p;
+    let nPengganti = 0;
+    if (pakaiPengganti) {
+      const rentang = rentangPengganti(rencana, dipakai);
+      nPengganti = rentang.length;
+      q = perintahPengganti(rentang, rentang.map((r) => bahanFoto(`coba-${r.nomor}`, `coba-${r.nomor}.png`, p.lebar, p.tinggi)), () => `coba-${Math.random()}`).jalankan(q);
+    }
+    q = perintah.jalankan(q);
+    return { jumlah: q.efek.length - p.efek.length + q.teks.length - p.teks.length + q.transisi.length - p.transisi.length, dilewati: ringkasDilewati(dilewati), pengganti: nPengganti };
   });
   const tidakKetemu = $derived(rencana.reduce((n, r) => n + r.efek.filter((c) => !c.def && !c.alasan).length + (r.transisi && !r.transisi.def ? 1 : 0), 0));
 
@@ -64,8 +76,14 @@
     if (!dimatikan.delete(nomor)) dimatikan.add(nomor);
   }
 
-  function pasang() {
-    if (editor.pasangShotlist(rencana, dipakai, hanyaTransisi)) onTutup();
+  let sibuk = $state(false);
+  async function pasang() {
+    sibuk = true;
+    try {
+      if (await editor.pasangShotlist(rencana, dipakai, { hanyaTransisi, pengganti: pakaiPengganti })) onTutup();
+    } finally {
+      sibuk = false;
+    }
   }
 </script>
 
@@ -75,7 +93,7 @@
     <p class="redup">
       Buka file Excel (.xlsx), atau salin tabel dari Word, Excel, Google Docs lalu tempel di sini. Kolom yang dibaca: <b>Waktu</b> (atau <b>Shot</b>/<b>Durasi</b>),
       <b>Efek</b>, <b>Transisi</b>, <b>Teks</b>, dan <b>Visual</b> (untuk “TEKS: …” dan “KARTU BAB: …”). Istilah Premiere umum dikenali (Lumetri preset, Noise, Transform Scale, Ken Burns, Dip to Black, Cross Dissolve).
-      Footage dan suara tetap Anda masukkan sendiri.
+      Footage dan suara tetap Anda masukkan sendiri; selama footage belum ada, Video 1 bisa diisi gambar pengganti.
     </p>
     <div class="baris-tombol">
       <button onclick={bukaBerkas}>Buka file (.xlsx/.csv/.txt)…</button>
@@ -126,16 +144,23 @@
       <p class="redup">
         <span class="cip">hijau</span> cocok · <span class="cip mirip">kuning</span> hanya mirip, cek lagi · <span class="cip tidak">merah</span> tidak ditemukan · <span class="cip lewat">abu-abu</span> bukan efek (arahkan kursor untuk alasannya), dilewati.
         Efek warna/tekstur yang sama di shot bersambung digabung jadi satu balok.
-        {#if coba.dilewati}<span class="peringatan" data-uji="peringatan-shotlist">⚠ {coba.dilewati}</span>{/if}
+        {#if coba.dilewati}<span class="peringatan" data-uji="peringatan-shotlist">ℹ {coba.dilewati}</span>{/if}
         {#if tidakKetemu}Ada {tidakKetemu} frasa yang tidak ditemukan: coba kata lain seperti di Ctrl+K.{/if}
       </p>
     {/if}
 
     <div class="tombol">
-      <label class="centang" title="Untuk shotlist yang efek dan teksnya sudah dipasang sebelum footage masuk">
-        <input type="checkbox" bind:checked={hanyaTransisi} /> Hanya transisi
-      </label>
-      <button class="utama" disabled={!coba.jumlah} onclick={pasang}>Pasang {coba.jumlah} ke timeline</button>
+      <div class="pilihan">
+        {#if bisaPengganti}
+          <label class="centang" title="Gambar uji berwarna dengan nomor shot, ID katalog, dan isi kolom Visual. Nanti pilih klipnya lalu tekan G untuk mengganti dengan footage; efek dan transisi tetap.">
+            <input type="checkbox" bind:checked={pengganti} disabled={hanyaTransisi} /> Isi Video 1 dengan gambar pengganti{coba.pengganti ? ` (${coba.pengganti} shot)` : ''}
+          </label>
+        {/if}
+        <label class="centang" title="Untuk shotlist yang efek dan teksnya sudah dipasang sebelum footage masuk">
+          <input type="checkbox" bind:checked={hanyaTransisi} /> Hanya transisi
+        </label>
+      </div>
+      <button class="utama" disabled={!coba.jumlah || sibuk} onclick={pasang}>{sibuk ? 'Membuat gambar…' : `Pasang ${coba.jumlah} ke timeline`}</button>
       <button onclick={onTutup}>Tutup (Esc)</button>
     </div>
   </div>
@@ -160,7 +185,8 @@
   .cip.mirip { background: rgba(245, 184, 74, 0.18); border-color: rgba(245, 184, 74, 0.6); }
   .cip.tidak { background: rgba(230, 80, 80, 0.15); border-color: rgba(230, 80, 80, 0.55); text-decoration: line-through; }
   .cip.lewat { background: transparent; border-color: var(--garis); color: var(--redup); font-size: 12px; }
-  .centang { display: flex; align-items: center; gap: 6px; margin-right: auto; font-size: 13px; }
+  .pilihan { display: flex; flex-direction: column; gap: 4px; margin-right: auto; }
+  .centang { display: flex; align-items: center; gap: 6px; font-size: 13px; }
   .peringatan { display: block; margin-top: 4px; color: #f5b84a; }
   .berkas { margin: 0; padding: 8px 10px; border: 1px solid var(--garis); border-radius: 6px; }
   .cip.teks { background: rgba(120, 140, 255, 0.18); border-color: rgba(120, 140, 255, 0.5); }

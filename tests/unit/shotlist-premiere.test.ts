@@ -82,9 +82,9 @@ describe('shotlist gaya Premiere', () => {
     expect(q.transisi.map((t) => [t.efekId, t.potonganDi, t.durasi, t.nilai.warna ?? null])).toEqual([
       ['larut', 150, 30, null], ['dip-warna', 420, 4, '#ffffff'], ['fade-hitam', 540, 12, null],
     ]);
-    // Transisi di awal video (tanpa sambungan) dicatat.
-    expect(dilewati).toEqual([{ waktu: '00:00', pesan: null }]);
-    expect(ringkasDilewati(dilewati)).toMatch(/^1 transisi dilewati .*\(00:00\)/);
+    // Transisi di awal video (tidak ada klip sebelumnya) dicatat dengan alasannya.
+    expect(dilewati).toEqual([{ waktu: '00:00', pesan: 'awal video, tidak ada klip sebelumnya untuk disambung' }]);
+    expect(ringkasDilewati(dilewati)).toBe('00:00: awal video, tidak ada klip sebelumnya untuk disambung');
   });
 
   test('hanya_transisi_untuk_footage_yang_masuk_belakangan', () => {

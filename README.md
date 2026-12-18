@@ -28,7 +28,8 @@ I edit narrated story videos on a mid-range laptop (Core i5-11300H, Iris Xe, 8 G
   | Text | 17 | dramatic centre text, typewriter, chapter card, lower third |
 
 - **63 sound effects** (whooshes, pops, dings, booms, glitches, jingles) from Kenney, CC0. Press ▶ in the gallery's Sound tab to listen, click to drop it at the playhead on its own Sound row.
-- **From shot list to timeline.** Open your Excel shot list (or paste the table) and the effects, transitions and text cards are placed at the right times in one step. It understands common Premiere Pro wording such as `Lumetri preset 'Warm'`, `Transform Scale 100→104%` and `Dip to Black 12 frame`. No AI or internet needed.
+- **From shot list to timeline.** Open your Excel shot list (or paste the table) and the effects, transitions and text cards are placed at the right times in one step. It understands common Premiere Pro wording such as `Lumetri preset 'Warm'`, `Transform Scale 100→104%` and `Dip to Black 12 frame`. No AI or internet needed. No footage yet? Each shot gets a labelled test picture so you can judge the effects first, then swap in the real clip with `G`.
+- **Black screens and solid colours.** *+ Warna solid* in the Media panel makes a black, white, cream or any-colour clip you can reuse on any video row.
 - **Any font for text.** Each text block can use Inter, Cormorant Garamond or your own `.ttf`/`.otf`/`.woff2` file, with Bold and Italic buttons.
 - **Effects are small files, not code.** A `.efek` file is JSON with a GLSL shader, a recipe that stacks other effects, a text style, or a colour LUT. Install one by dropping it on the window. `.cube` LUTs from other tools also work. See [docs/format-efek.md](docs/format-efek.md).
 - **Save your own look.** Tweak an effect, then click *Simpan sebagai efek saya* to keep it.

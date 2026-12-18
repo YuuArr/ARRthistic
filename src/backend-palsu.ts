@@ -42,8 +42,17 @@ export class BackendPalsu implements Backend {
     return this.sidecar(nama, args);
   }
   urlDari(path: string): string {
-    return path;
+    // Berkas biner yang ditulis aplikasi (mis. PNG warna solid) disajikan sebagai blob; selain itu path apa adanya.
+    const isi = this.berkas.get(path);
+    if (!(isi instanceof Uint8Array) || !isi.length) return path;
+    const lama = this.blob.get(path);
+    if (lama?.isi === isi) return lama.url;
+    if (lama) URL.revokeObjectURL(lama.url);
+    const url = URL.createObjectURL(new Blob([isi.slice()]));
+    this.blob.set(path, { isi, url });
+    return url;
   }
+  private blob = new Map<string, { isi: Uint8Array; url: string }>();
   async dialogBuka(_o: { judul: string }): Promise<string[] | null> {
     return this.jawabanBuka.shift() ?? null;
   }

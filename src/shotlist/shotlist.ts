@@ -21,6 +21,7 @@ export interface BarisShot {
   teks: string;
   visual: string; // kolom Visual/adegan (sumber teks "TEKS: ..." dan "KARTU BAB: ...")
   jenisVisual: string;
+  kode: string; // kolom ID katalog (mis. S-01), untuk gambar pengganti
 }
 
 export interface Cocok {
@@ -55,6 +56,10 @@ export interface RencanaShot {
   masalah: string[];
   /** false = waktunya tidak diketahui; baris ini tidak dipasang. */
   siap: boolean;
+  /** Untuk gambar pengganti: nomor shot (kolom No), ID katalog, dan isi kolom Visual. */
+  shot: number | null;
+  kode: string;
+  visual: string;
 }
 
 const DURASI_AKHIR = 3; // detik, baris terakhir tanpa waktu akhir
@@ -88,11 +93,12 @@ function bacaRentang(s: string): { mulai: number; akhir: number | null; sisa: st
 
 // ---- Tabel ----
 
-export type Kolom = 'shot' | 'waktu' | 'durasi' | 'efek' | 'transisi' | 'teks' | 'jenis' | 'visual';
+export type Kolom = 'kode' | 'shot' | 'waktu' | 'durasi' | 'efek' | 'transisi' | 'teks' | 'jenis' | 'visual';
 const JUDUL: [Kolom, RegExp][] = [
   ['transisi', /^(transisi|transition)/],
   ['waktu', /\b(waktu|time|timecode|tc)\b/],
   ['durasi', /^(durasi|duration|lama)\b/],
+  ['kode', /^(id|kode)\b|katalog/],
   ['shot', /^(no|nomor|shot|scene|adegan|#)\b/],
   ['efek', /^(efek|effect|effects|fx)\b/],
   ['teks', /^(teks|text|caption|judul|tulisan|title)\b/],
@@ -163,7 +169,7 @@ export function bacaTabel(tabel: string[][]): BarisShot[] {
         return;
       }
     }
-    const b: BarisShot = { nomor: i + 1, shot: null, mulai: null, akhir: null, durasi: null, efek: [], transisi: '', teks: '', visual: '', jenisVisual: '' };
+    const b: BarisShot = { nomor: i + 1, shot: null, mulai: null, akhir: null, durasi: null, efek: [], transisi: '', teks: '', visual: '', jenisVisual: '', kode: '' };
     const ambil = (k: Kolom) => (peta ? sel.filter((_, j) => peta![j] === k).filter(Boolean).join('; ') : '');
     let teksEfek: string;
     if (peta) {
@@ -178,6 +184,7 @@ export function bacaTabel(tabel: string[][]): BarisShot[] {
       b.teks = bersihkan(ambil('teks'));
       b.visual = ambil('visual');
       b.jenisVisual = ambil('jenis');
+      b.kode = ambil('kode');
     } else if (sel.length === 1) {
       // Baris bebas: "00:03 s/d 00:06 glitch dan hitam putih"
       const r = bacaRentang(sel[0]);
@@ -426,7 +433,7 @@ export function rencanakanShotlist(baris: BarisShot[], efek: DefEfek[], p: Proye
       teks = { isi, isiKecil: dariVisual?.isiKecil ?? '', def, ...(font ? { font } : {}), ...(Object.keys(nilai).length ? { nilai } : {}) };
     }
     return {
-      nomor: b.nomor, label, mulai, durasi, masalah, siap,
+      nomor: b.nomor, label, mulai, durasi, masalah, siap, shot: b.shot, kode: b.kode, visual: b.visual,
       efek: cocok.filter((c) => !c.def || c.def.jenis === 'efek'),
       transisi,
       teks,
@@ -479,7 +486,11 @@ export function perintahShotlist(rencana: RencanaShot[], dipakai?: Set<number>, 
           atur(baru(lama, q.teks)?.id, { ...(r.teks.nilai ? { nilai: r.teks.nilai } : {}), ...(r.teks.font ? { font: r.teks.font } : {}) });
         }
         if (r.transisi?.def) {
-          const potong = r.mulai > 0 ? potonganTerdekat(q, 'video1', r.mulai, keFrame(JARAK_POTONGAN, q.fps)) : null;
+          if (r.mulai === 0) {
+            dilewati.push({ waktu: r.label.split('–')[0], pesan: 'awal video, tidak ada klip sebelumnya untuk disambung' });
+            continue;
+          }
+          const potong = potonganTerdekat(q, 'video1', r.mulai, keFrame(JARAK_POTONGAN, q.fps));
           if (potong === null) {
             dilewati.push({ waktu: r.label.split('–')[0], pesan: null });
             continue;

@@ -30,6 +30,10 @@ Proyek yang sudah pernah disimpan atau dibuka muncul di **Proyek terakhir** (pal
 - Video dari HP disiapkan dulu di latar (membuat salinan kecil agar pratinjau lancar). Selama itu bahan sudah bisa dipakai.
 - Video HDR dari HP (misalnya Samsung dengan HDR10+ nyala) otomatis diubah ke warna biasa (SDR) saat disiapkan, supaya warnanya tidak pucat atau gelap di hasil akhir.
 
+### Layar hitam dan warna solid
+
+Klik **+ Warna solid** di kanan atas panel Bahan, lalu pilih **Hitam**, **Putih**, **Krem** (#F3E3C3), atau warna lain lewat kotak warna dan **Tambah**. Warna itu jadi bahan foto seukuran proyek. Seret ke baris video mana saja, berapa kali pun: misalnya layar hitam di Video 1 sebelum kartu teks, atau latar krem di Video 2. Panjangnya bisa ditarik seperti foto biasa. Warna yang sama tidak dibuat dua kali.
+
 ## 4. Menyusun timeline
 
 Proyek baru punya tujuh baris, dari atas ke bawah:
@@ -164,7 +168,9 @@ Tombol **📋 Shotlist** di bilah atas memasang efek, transisi, dan teks dari sh
    Hapus centang baris yang tidak mau dipasang. Di bawah tabel ada peringatan bila ada transisi yang akan dilewati.
 3. Klik **Pasang … ke timeline**. Semua masuk sebagai satu langkah: satu kali **Ctrl+Z** membatalkan semuanya.
 
-**Urutan kerja yang disarankan:** masukkan footage ke Video 1 dulu, baru pasang shotlist, supaya transisi ikut terpasang di sambungan klip. Bila shotlist sudah dipasang sebelum footage masuk, setelah footage masuk buka Shotlist lagi, centang **Hanya transisi**, lalu Pasang. Efek dan teks tidak dipasang dua kali.
+**Belum ada footage?** Bila Video 1 masih kosong, kotak **Isi Video 1 dengan gambar pengganti** tercentang. Setiap shot diberi satu gambar uji berwarna (langit, kulit, daun, merah dan biru, tangga abu-abu hitam → putih) dengan nomor shot, *ID katalog*, waktu, dan isi kolom *Visual*. Panjangnya persis sesuai waktu shot, jadi sambungannya ada dan transisi ikut terpasang. Putar pratinjau untuk menilai apakah efek dan transisinya cocok. Nanti pilih satu klip pengganti, tekan **G**, dan pilih footage aslinya: posisi, efek, dan transisi tetap. Bila footage lebih pendek dari shot, klipnya ikut memendek. Hapus centang bila Anda tidak mau gambar pengganti.
+
+**Bila footage sudah masuk duluan:** transisi dipasang di sambungan klip Video 1 terdekat. Bila shotlist sudah dipasang sebelum footage masuk (tanpa gambar pengganti), setelah footage masuk buka Shotlist lagi, centang **Hanya transisi**, lalu Pasang. Efek dan teks tidak dipasang dua kali. Transisi di 00:00 selalu dilewati karena tidak ada klip sebelumnya; untuk awal yang muncul dari hitam, pakai klip warna solid hitam di depan.
 
 Kolom yang dibaca (dari judul kolom; huruf besar/kecil bebas). Kolom lain seperti VO, Narasi, Musik/SFX, dan Catatan diabaikan.
 
@@ -176,7 +182,8 @@ Kolom yang dibaca (dari judul kolom; huruf besar/kecil bebas). Kolom lain sepert
 | **Efek** | Nama efek seperti di Ctrl+K, dipisah `;`, koma, atau `+`. Istilah Premiere juga dikenali (tabel di bawah). |
 | **Transisi** | Mis. `Cross Dissolve 1 dtk`, `Dip to Black 12 frame`, `larut`. `Cut` berarti tanpa transisi. Dipasang di sambungan dua klip Video 1 yang paling dekat (paling jauh 0,5 detik). |
 | **Teks** | Isi teks. Gaya bawaan *Teks naik pelan*; tulis nama gaya di kolom Efek untuk gaya lain, misalnya `mesin ketik`. |
-| **Visual** / **Jenis visual** | Bila tidak ada kolom Teks: `TEKS: "…"` dan `KARTU INFO: "…"` jadi kartu teks; `KARTU BAB: label '…' / judul '…'` jadi *Pembuka bab*. |
+| **ID katalog** / **ID** / **Kode** | Ditulis di gambar pengganti, mis. `S-01`. |
+| **Visual** / **Jenis visual** | Bila tidak ada kolom Teks: `TEKS: "…"` dan `KARTU INFO: "…"` jadi kartu teks; `KARTU BAB: label '…' / judul '…'` jadi *Pembuka bab*. Isi Visual juga ditulis di gambar pengganti. |
 
 Istilah Premiere Pro yang dikenali di kolom Efek:
 
