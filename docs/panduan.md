@@ -49,6 +49,7 @@ Proyek baru punya tujuh baris, dari atas ke bawah:
   - Tahan **Alt** saat melepas: masuk ke Overlay.
 - **Menggeser:** seret klip ke kiri atau kanan. Klip menempel ke tepi klip lain dan ke playhead.
 - **Memendekkan:** seret ujung kiri atau kanan klip.
+- **Memindah playhead:** klik di mana saja pada timeline, termasuk langsung di atas klip. Klik pada klip juga memilih klip itu. Klip baru bergeser bila ditarik, bukan diklik.
 - **Memotong:** letakkan playhead (garis merah), lalu tekan **P**.
 - **Menghapus:** pilih, lalu tekan **H** atau **Backspace**.
 - **Menghapus sambil merapatkan:** tekan **Shift+H**. Klip sesudahnya di baris yang sama bergeser menutup celah.

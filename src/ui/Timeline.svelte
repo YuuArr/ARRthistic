@@ -29,6 +29,8 @@
     id: string;
     ids: string[];
     x0: number;
+    /** Frame di bawah kursor saat ditekan: tujuan playhead bila dilepas tanpa digeser. */
+    frameKlik: number | null;
     delta: number;
     frame: number;
     baris: Baris | null;
@@ -113,8 +115,12 @@
     if (!pil?.ids.includes(id) || jenis === 'transisi') return;
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     const r = rentangDari(id)!;
+    const lajur = (e.currentTarget as Element).closest<HTMLElement>('[data-lajur]');
+    const tanpaPengubah = !e.shiftKey && !e.ctrlKey && !e.metaKey;
+    const frameKlik = mode === 'geser' && lajur && tanpaPengubah
+      ? frameDariX(e.clientX - lajur.getBoundingClientRect().left, zoom, p.fps) : null;
     tarik = {
-      mode, jenis, id, ids: mode === 'geser' ? pil.ids : [id], x0: e.clientX, delta: 0,
+      mode, jenis, id, ids: mode === 'geser' ? pil.ids : [id], x0: e.clientX, frameKlik, delta: 0,
       frame: mode === 'akhir' ? akhirItem(r) : r.mulai, baris: null, bergerak: false,
     };
   }
@@ -162,7 +168,12 @@
     editor.seret = null;
     const t = tarik;
     tarik = null;
-    if (!t?.bergerak) return;
+    if (t && !t.bergerak) {
+      // Klik biasa pada klip/balok (tanpa digeser): pilih sekaligus pindahkan playhead ke titik itu.
+      if (t.frameKlik !== null) void editor.keFrame(t.frameKlik);
+      return;
+    }
+    if (!t) return;
     if (t.mode === 'geser') {
       if (t.delta === 0 && !t.baris) return;
       // Urutan geser: yang paling depan arah gerak dulu agar tidak saling tabrak.

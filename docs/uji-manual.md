@@ -63,6 +63,7 @@ Isi kolom **Hasil** dengan ✓ atau ✗. Tulis apa yang terjadi di **Catatan**, 
 | 46 | Pasang Kubus 3D, Tetes air dan Transisi semut TV di sambungan dua klip, putar lalu ekspor | Mulai dari klip pertama, berakhir tepat di klip kedua, tanpa kedip hitam | | |
 | 47 | Ketik `portra` lalu pasang Film Portra 400 pada video wajah; coba juga Film Velvia 50 pada pemandangan dan Film H/P Tri-X 400 | Kulit tetap natural, langit/daun tidak bergaris, hitam putih tanpa sisa warna | | |
 | 48 | Ketik `lumetri`, pasang Koreksi warna. Geser Bayangan +60 lalu Terang −60 pada video langit cerah | Bagian gelap terangkat, langit tidak putih terbakar; video lama yang sudah memakai Koreksi warna tampak sama seperti sebelumnya | | |
+| 49 | Klik di tengah klip video di timeline (tanpa menyeret) | Klip terpilih, playhead pindah ke titik yang diklik, klip tidak bergeser | | |
 
 ## Bila ada ✗
 

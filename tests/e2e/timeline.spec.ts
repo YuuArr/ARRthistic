@@ -129,3 +129,19 @@ test('penggaris_sejajar_dengan_lajur_dan_menu_baris_menutup', async ({ page }) =
   await page.locator('[data-uji=baris-video1]').click();
   await expect(page.getByRole('menu')).toHaveCount(0);
 });
+
+test('klik_klip_memilih_dan_memindah_playhead', async ({ page }) => {
+  await proyekBaru(page);
+  await impor(page, ['C:/a.png']);
+  await seretKeBaris(page, '[data-uji=bahan]', 'video1', 0.02);
+  const ed = () => page.evaluate(() => ({ playhead: window.ARRT_UJI.editor!.playhead, pilihan: window.ARRT_UJI.editor!.pilihan }));
+  const awal = await ed();
+  const b = (await page.locator('[data-uji=klip]').boundingBox())!;
+  // Klik di 3/4 klip (foto 3 detik = 90 frame): playhead pindah ke sekitar frame 67, klip terpilih, posisi klip tetap.
+  await page.mouse.click(b.x + b.width * 0.75, b.y + b.height / 2);
+  const s = await ed();
+  expect(s.pilihan?.ids).toHaveLength(1);
+  expect(s.playhead).not.toBe(awal.playhead);
+  expect(Math.abs(s.playhead - 67)).toBeLessThanOrEqual(4);
+  expect((await klip0(page)).mulai).toBe(0);
+});
