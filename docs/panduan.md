@@ -151,6 +151,33 @@ Suara efek tidak ditaruh di Narasi atau Musik, jadi musik tidak ikut mengecil. S
    - Bila proyek dibuka di laptop lain, font itu belum ada di sana. Teks memakai font cadangan dan muncul pesan. Masukkan file font yang sama lagi.
    - Pastikan lisensi font mengizinkan dipakai di video, terutama untuk video komersial.
 
+### Dari shotlist (efek otomatis)
+
+Tombol **📋 Shotlist** di bilah atas memasang efek, transisi, dan teks dari shotlist Anda sekaligus. Footage dan suara tetap Anda masukkan sendiri.
+
+1. Di Word, Excel, atau Google Docs, blok tabel shotlist lalu salin (Ctrl+C).
+2. Klik **📋 Shotlist**, lalu tempel (Ctrl+V) di kotak. Bisa juga **Buka file** `.csv`, `.tsv`, atau `.txt`.
+3. Periksa tabel hasil:
+   - **hijau**: efek ketemu;
+   - **kuning**: hanya mirip (salah ketik), cek lagi;
+   - **merah**: tidak ditemukan, dilewati.
+   Hapus centang baris yang tidak mau dipasang.
+4. Klik **Pasang … ke timeline**. Semua masuk sebagai satu langkah: satu kali **Ctrl+Z** membatalkan semuanya.
+
+Kolom yang dibaca (dari judul kolom; huruf besar/kecil bebas). Kolom lain seperti Visual, Narasi, dan Audio diabaikan.
+
+| Kolom | Isi |
+|---|---|
+| **Waktu** | `00:05-00:08`, `0:05 s/d 0:08`, `5 dtk`, atau hanya awal `00:05` (berakhir di baris berikutnya; baris terakhir 3 detik). |
+| **Shot** / **No** | Dipakai bila kolom Waktu kosong: shot 3 = klip ke-3 di Video 1. Jadi masukkan footage dulu. |
+| **Efek** | Nama efek seperti di Ctrl+K, dipisah koma atau `+`. Contoh: `zoom pelan, warna hangat`, `glitch + vignette`, `lumetri`. |
+| **Transisi** | Contoh: `larut`, `kilat putih`, `glitch`. Dipasang di sambungan dua klip Video 1 yang paling dekat (paling jauh 0,5 detik) dari waktu baris itu. |
+| **Teks** | Isi teks. Gaya bawaan *Teks naik pelan*; tulis nama gaya di kolom Efek untuk gaya lain, misalnya `mesin ketik` atau `judul besar`. |
+
+Tanpa judul kolom, urutan dianggap: Waktu, Efek, Transisi, Teks. Baris bebas juga bisa, misalnya `00:03 s/d 00:06 glitch dan hitam putih`.
+
+Bila sebuah kata tidak ketemu, coba kata itu di kotak **Ketik efek** (Ctrl+K) untuk mencari nama yang dikenali. Kecepatan (slow motion) dan fade klip bukan efek; atur di panel klip.
+
 ## 8. Mengatur klip
 
 Pilih klip, lalu di panel Pengaturan:

@@ -21,6 +21,7 @@
   import { aturUkuran, bacaTataLetak, NAMA_PANEL, pindahKe, sembunyikan, simpanTataLetak, slotDari, TATA_BAWAAN, terlihat, type Panel, type Slot, type TataLetak, type UkuranSlot } from './ui/tata-letak';
   import { Editor, namaBerkas } from './ui/editor.svelte';
   import Ekspor from './ui/Ekspor.svelte';
+  import Shotlist from './ui/Shotlist.svelte';
   import { muatKemampuan } from './ui/kemampuan';
   import Pengaturan from './ui/Pengaturan.svelte';
   import Pratinjau from './ui/Pratinjau.svelte';
@@ -49,6 +50,7 @@
   let bilah = $state<ReturnType<typeof Bilah>>();
   let timeline = $state<ReturnType<typeof Timeline>>();
   let bukaPintasan = $state(false);
+  let bukaShotlist = $state(false);
 
   // Tata letak ruang kerja (panel bisa dipindah, diubah ukurannya, disembunyikan).
   let tata = $state<TataLetak>(bacaTataLetak());
@@ -240,6 +242,10 @@
   function tombol(e: KeyboardEvent) {
     const ed = editor;
     if (!ed || layar !== 'editor' || bukaEkspor) return;
+    if (bukaShotlist) {
+      if (e.key === 'Escape') bukaShotlist = false;
+      return;
+    }
     if (e.key === 'Escape' && (bukaGaleri || bukaPintasan)) {
       bukaGaleri = false;
       bukaPintasan = false;
@@ -369,7 +375,7 @@
 
 {#if layar === 'editor' && editor}
   <div class="editor" class:menyeret={!!editor.seret || !!seretPanel} style:grid-template-rows={barisEditor}>
-    <Bilah bind:this={bilah} {editor} onGaleri={() => (bukaGaleri = !bukaGaleri)} onPintasan={() => (bukaPintasan = true)} onEkspor={() => { editor?.pemutar?.jeda(); bukaEkspor = true; }} onTutup={() => tutup()}>
+    <Bilah bind:this={bilah} {editor} onGaleri={() => (bukaGaleri = !bukaGaleri)} onPintasan={() => (bukaPintasan = true)} onShotlist={() => (bukaShotlist = true)} onEkspor={() => { editor?.pemutar?.jeda(); bukaEkspor = true; }} onTutup={() => tutup()}>
       {#snippet tambahan()}
         <MenuTataLetak tata={tata} onPindah={(p, ke) => ubahTata(pindahKe(tata, p, ke))} onSembunyi={(p, ya) => ubahTata(sembunyikan(tata, p, ya))} onReset={() => ubahTata(TATA_BAWAAN)} />
       {/snippet}
@@ -445,6 +451,9 @@
         <div class="tombol"><button onclick={() => (bukaPintasan = false)} aria-label="Tutup daftar pintasan">Tutup (Esc)</button></div>
       </div>
     </div>
+  {/if}
+  {#if bukaShotlist && editor}
+    <Shotlist {editor} {backend} onTutup={() => (bukaShotlist = false)} />
   {/if}
   {#if bukaEkspor}
     <Ekspor proyek={editor.proyek} {pustaka} {backend} buatAlat={() => buatAlatEkspor(backend, (p) => backend.urlDari(p))} onTutup={() => (bukaEkspor = false)} />

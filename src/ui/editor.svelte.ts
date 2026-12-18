@@ -24,6 +24,7 @@ import { barisTransisi, barisUntukBahan, barisUntukSuaraEfek, sasaranEfek, type 
 import { catatPakai } from './simpanan-lokal';
 import { FILTER_FONT, FILTER_MEDIA, FILTER_PROYEK, T } from './teks-ui';
 import { daftarkanFont } from '../render/font';
+import { perintahShotlist, type RencanaShot } from '../shotlist/shotlist';
 import { berkasFont, keluargaDariPath, FONT_BAWAAN_TEKS } from '../media/font-pengguna';
 
 export type StatusBahan = { tahap: 'menormalisasi' | 'menyiapkan' | 'siap'; persen: number };
@@ -136,6 +137,20 @@ export class Editor {
     if (efek.length) await this.pasang(efek);
     if (font.length) await this.masukkanFontDari(font);
     if (media.length) await this.impor(media);
+  }
+
+  /** Pasang efek, teks, dan transisi dari shotlist sebagai satu langkah urung. */
+  pasangShotlist(rencana: RencanaShot[], dipakai: Set<number>): boolean {
+    const { perintah, dilewati } = perintahShotlist(rencana, dipakai);
+    const sebelum = this.proyek;
+    if (!this.lakukan(perintah)) return false;
+    const q = this.proyek;
+    const n = (q.efek.length - sebelum.efek.length) + (q.teks.length - sebelum.teks.length) + (q.transisi.length - sebelum.transisi.length);
+    this.beritahu(
+      `Shotlist: ${n} efek/teks/transisi dipasang (Ctrl+Z untuk membatalkan semuanya).${dilewati.length ? ` Dilewati: ${dilewati.join(' ')}` : ''}`,
+      dilewati.length > 0,
+    );
+    return true;
   }
 
   /** Tombol "+ Masukkan font" di panel teks. */

@@ -1,0 +1,134 @@
+<script lang="ts">
+  // Dialog shotlist: tempel tabel (Word/Excel/Google Docs) atau buka CSV, lihat hasil pencocokan, lalu pasang semua.
+  import { SvelteSet } from 'svelte/reactivity';
+  import type { Backend } from '../backend';
+  import { bacaShotlist, rencanakanShotlist } from '../shotlist/shotlist';
+  import type { Editor } from './editor.svelte';
+  import { namaBerkas } from './editor.svelte';
+  import { FILTER_SHOTLIST } from './teks-ui';
+
+  let { editor, backend, onTutup }: { editor: Editor; backend: Backend; onTutup: () => void } = $props();
+
+  const CONTOH = [
+    'Waktu\tEfek\tTransisi\tTeks',
+    '00:00-00:04\tzoom pelan, warna hangat\t\tBab 1: Pulang',
+    '00:04-00:09\tglitch + vignette\tlarut\t',
+    '00:09-00:12\thitam putih, film grain\tkilat putih\t',
+  ].join('\n');
+
+  let isi = $state('');
+  let csv = $state(false);
+  const dimatikan = new SvelteSet<number>();
+
+  const rencana = $derived(isi.trim() ? rencanakanShotlist(bacaShotlist(isi, { csv }), editor.pustaka.semua(), editor.proyek) : []);
+  const dipakai = $derived(new Set(rencana.filter((r) => r.siap && !dimatikan.has(r.nomor)).map((r) => r.nomor)));
+  const jumlah = $derived(
+    rencana.filter((r) => dipakai.has(r.nomor)).reduce((n, r) => n + r.efek.filter((c) => c.def).length + (r.teks ? 1 : 0) + (r.transisi?.def ? 1 : 0), 0),
+  );
+  const tidakKetemu = $derived(rencana.reduce((n, r) => n + r.efek.filter((c) => !c.def).length + (r.transisi && !r.transisi.def ? 1 : 0), 0));
+
+  function ubahIsi(teks: string, dariCsv = false) {
+    isi = teks;
+    csv = dariCsv;
+    dimatikan.clear();
+  }
+
+  async function bukaBerkas() {
+    const path = (await backend.dialogBuka({ judul: 'Buka shotlist', filter: FILTER_SHOTLIST }))?.[0];
+    if (!path) return;
+    try {
+      ubahIsi(await backend.bacaTeks(path), /\.csv$/i.test(path));
+    } catch (e) {
+      editor.beritahu(`${namaBerkas(path)} tidak bisa dibaca: ${e instanceof Error ? e.message : String(e)}`, true);
+    }
+  }
+
+  function alih(nomor: number) {
+    if (!dimatikan.delete(nomor)) dimatikan.add(nomor);
+  }
+
+  function pasang() {
+    if (editor.pasangShotlist(rencana, dipakai)) onTutup();
+  }
+</script>
+
+<div class="lapis" role="presentation" onclick={(e) => e.target === e.currentTarget && onTutup()}>
+  <div class="dialog shotlist" role="dialog" aria-label="Shotlist">
+    <h2>📋 Shotlist → efek otomatis</h2>
+    <p class="redup">
+      Salin tabel shotlist dari Word, Excel, atau Google Docs, lalu tempel di sini. Kolom yang dibaca: <b>Waktu</b> (atau <b>Shot</b>),
+      <b>Efek</b>, <b>Transisi</b>, <b>Teks</b>. Kolom lain (visual, narasi, audio) diabaikan. Pisahkan beberapa efek dengan koma atau +.
+      Footage dan suara tetap Anda masukkan sendiri.
+    </p>
+    <div class="baris-tombol">
+      <button onclick={bukaBerkas}>Buka file (.csv/.tsv/.txt)…</button>
+      <button onclick={() => ubahIsi(CONTOH)}>Pakai contoh</button>
+      {#if isi}<button onclick={() => ubahIsi('')}>Kosongkan</button>{/if}
+    </div>
+    <textarea data-uji="isi-shotlist" rows="6" placeholder={CONTOH} value={isi} oninput={(e) => ubahIsi((e.currentTarget as HTMLTextAreaElement).value, csv)}></textarea>
+
+    {#if rencana.length}
+      <div class="tabel">
+        <table data-uji="hasil-shotlist">
+          <thead><tr><th></th><th>Waktu</th><th>Efek</th><th>Transisi</th><th>Teks</th></tr></thead>
+          <tbody>
+            {#each rencana as r (r.nomor)}
+              <tr class:mati={!dipakai.has(r.nomor)}>
+                <td><input type="checkbox" checked={dipakai.has(r.nomor)} disabled={!r.siap} onchange={() => alih(r.nomor)} aria-label={`Pakai baris ${r.label}`} /></td>
+                <td class="waktu">{r.label}</td>
+                <td>
+                  {#each r.efek as c, i (i)}
+                    <span class="cip" class:mirip={c.def && !c.yakin} class:tidak={!c.def}
+                      title={!c.def ? `"${c.frasa}" tidak ditemukan` : c.yakin ? `"${c.frasa}"` : `"${c.frasa}" hanya mirip, cek lagi`}>
+                      {c.def?.nama ?? `✕ ${c.frasa}`}
+                    </span>
+                  {/each}
+                </td>
+                <td>
+                  {#if r.transisi}
+                    <span class="cip" class:mirip={r.transisi.def && !r.transisi.yakin} class:tidak={!r.transisi.def}>{r.transisi.def?.nama ?? `✕ ${r.transisi.frasa}`}</span>
+                  {/if}
+                </td>
+                <td>{#if r.teks}<span class="cip teks" title={`Gaya: ${r.teks.def.nama}`}>“{r.teks.isi}”</span>{/if}</td>
+              </tr>
+              {#each r.masalah as m (m)}
+                <tr class="masalah"><td></td><td colspan="4">⚠ {m}</td></tr>
+              {/each}
+            {/each}
+          </tbody>
+        </table>
+      </div>
+      <p class="redup">
+        <span class="cip">hijau</span> cocok · <span class="cip mirip">kuning</span> hanya mirip, cek lagi · <span class="cip tidak">merah</span> tidak ditemukan, dilewati.
+        Transisi butuh sambungan dua klip di Video 1 pada waktu itu.
+        {#if tidakKetemu}Ada {tidakKetemu} frasa yang tidak ditemukan: coba kata lain seperti di Ctrl+K.{/if}
+      </p>
+    {/if}
+
+    <div class="tombol">
+      <button class="utama" disabled={!jumlah} onclick={pasang}>Pasang {jumlah} ke timeline</button>
+      <button onclick={onTutup}>Tutup (Esc)</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .lapis { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); }
+  .shotlist { width: min(860px, 94vw); max-height: 90vh; display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 10px; background: var(--panel); border: 1px solid var(--garis); }
+  h2 { margin: 0; font-size: 16px; }
+  .redup { margin: 0; color: var(--redup); font-size: 12.5px; line-height: 1.5; }
+  .baris-tombol, .tombol { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tombol { justify-content: flex-end; }
+  textarea { width: 100%; box-sizing: border-box; font: 12.5px/1.5 ui-monospace, Consolas, monospace; tab-size: 16; resize: vertical; }
+  .tabel { overflow: auto; min-height: 80px; border: 1px solid var(--garis); border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th { position: sticky; top: 0; background: var(--panel); text-align: left; font-weight: 600; color: var(--redup); }
+  th, td { padding: 5px 8px; border-bottom: 1px solid var(--garis); vertical-align: top; }
+  .waktu { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  tr.mati { opacity: 0.4; }
+  tr.masalah td { color: #f5b84a; font-size: 12px; border-bottom: none; padding-top: 0; }
+  .cip { display: inline-block; margin: 1px 4px 1px 0; padding: 1px 7px; border-radius: 10px; background: rgba(70, 190, 120, 0.2); border: 1px solid rgba(70, 190, 120, 0.5); }
+  .cip.mirip { background: rgba(245, 184, 74, 0.18); border-color: rgba(245, 184, 74, 0.6); }
+  .cip.tidak { background: rgba(230, 80, 80, 0.15); border-color: rgba(230, 80, 80, 0.55); text-decoration: line-through; }
+  .cip.teks { background: rgba(120, 140, 255, 0.18); border-color: rgba(120, 140, 255, 0.5); }
+</style>

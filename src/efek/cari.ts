@@ -54,6 +54,9 @@ function skorEfek(kueri: string, efek: DefEfek): number {
   return terbaik;
 }
 
+/** Skor satu efek untuk kueri (0 = tidak cocok, 1 = salah ketik, 2–4 = cocok jelas). */
+export const skorKueri = (kueri: string, efek: DefEfek) => skorEfek(normalisasi(kueri), efek);
+
 // Urutan: skor, lalu favorit, lalu jumlah pemakaian, lalu urutan katalog.
 export function cari(kueri: string, efek: DefEfek[], pakai: Record<string, number>, favorit: Set<string>): DefEfek[] {
   const q = normalisasi(kueri);
