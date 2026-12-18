@@ -69,5 +69,5 @@ export const FILTER_MEDIA = [
   { nama: 'Efek ARRthistic dan LUT warna', ekstensi: ['efek', 'cube'] },
 ];
 export const FILTER_FONT = [{ nama: 'Font (TrueType, OpenType, WOFF)', ekstensi: ['ttf', 'otf', 'woff', 'woff2'] }];
-export const FILTER_SHOTLIST = [{ nama: 'Shotlist (CSV, TSV, teks)', ekstensi: ['csv', 'tsv', 'txt'] }];
+export const FILTER_SHOTLIST = [{ nama: 'Shotlist (Excel, CSV, teks)', ekstensi: ['xlsx', 'csv', 'tsv', 'txt'] }];
 export const FILTER_PROYEK = [{ nama: 'Proyek ARRthistic', ekstensi: ['arrt'] }];

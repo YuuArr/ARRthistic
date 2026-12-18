@@ -64,3 +64,23 @@ test('buka_csv_dan_transisi_di_sambungan_klip', async ({ page }) => {
   expect(s.efek.map((e) => e[0])).toEqual(['hitam-putih']);
   expect(s.transisi).toEqual([['larut', potong]]);
 });
+
+test('buka_xlsx_gaya_premiere_langsung', async ({ page }) => {
+  await proyekBaru(page);
+  await page.evaluate(() => window.ARRT_UJI.backend.jawabanBuka.push(['/tests/fixtures/shotlist-contoh.xlsx']));
+  await page.getByRole('button', { name: /Shotlist/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Shotlist' });
+  await dialog.getByRole('button', { name: /Buka file/ }).click();
+  await expect(dialog.locator('[data-uji=info-xlsx]')).toContainText('lembar “5. Shot List” · 4 baris');
+  const hasil = dialog.locator('[data-uji=hasil-shotlist]');
+  await expect(hasil).toContainText('Hangat redup');
+  await expect(hasil).toContainText('BAGIAN KEDUA · “Laut”');
+  await expect(hasil.locator('.cip.lewat').first()).toBeVisible();
+  // Tanpa footage: transisi dilewati (sudah diperingatkan sebelum dipasang); efek dan teks dipasang.
+  await expect(dialog.locator('[data-uji=peringatan-shotlist]')).toContainText('3 transisi dilewati');
+  await dialog.getByRole('button', { name: 'Pasang 6 ke timeline' }).click();
+  const s = await isiProyek(page);
+  expect(s.efek).toEqual([['hangat-redup', 0, 120], ['grain', 0, 60], ['zoom-pelan', 60, 60], ['debu-goresan', 180, 60]]);
+  expect(s.teks).toEqual([['Kalimat contoh.', 'kartu-hitam', 120], ['Laut', 'bab', 180]]);
+  await expect(page.getByText(/3 transisi dilewati karena belum ada sambungan/)).toBeVisible();
+});

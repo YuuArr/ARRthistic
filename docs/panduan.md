@@ -155,28 +155,46 @@ Suara efek tidak ditaruh di Narasi atau Musik, jadi musik tidak ikut mengecil. S
 
 Tombol **📋 Shotlist** di bilah atas memasang efek, transisi, dan teks dari shotlist Anda sekaligus. Footage dan suara tetap Anda masukkan sendiri.
 
-1. Di Word, Excel, atau Google Docs, blok tabel shotlist lalu salin (Ctrl+C).
-2. Klik **📋 Shotlist**, lalu tempel (Ctrl+V) di kotak. Bisa juga **Buka file** `.csv`, `.tsv`, atau `.txt`.
-3. Periksa tabel hasil:
+1. Klik **📋 Shotlist**, lalu **Buka file** dan pilih file Excel (`.xlsx`). Lembar yang punya kolom *Efek* dipilih otomatis. Cara lain: blok tabel di Word, Excel, atau Google Docs, salin (Ctrl+C), lalu tempel (Ctrl+V) di kotak. File `.csv`, `.tsv`, dan `.txt` juga bisa.
+2. Periksa tabel hasil:
    - **hijau**: efek ketemu;
    - **kuning**: hanya mirip (salah ketik), cek lagi;
-   - **merah**: tidak ditemukan, dilewati.
-   Hapus centang baris yang tidak mau dipasang.
-4. Klik **Pasang … ke timeline**. Semua masuk sebagai satu langkah: satu kali **Ctrl+Z** membatalkan semuanya.
+   - **merah**: tidak ditemukan, dilewati;
+   - **abu-abu**: bukan efek (misalnya *Speed 80%* atau *audio klip MUTE*), dilewati. Arahkan kursor ke chip untuk alasannya.
+   Hapus centang baris yang tidak mau dipasang. Di bawah tabel ada peringatan bila ada transisi yang akan dilewati.
+3. Klik **Pasang … ke timeline**. Semua masuk sebagai satu langkah: satu kali **Ctrl+Z** membatalkan semuanya.
 
-Kolom yang dibaca (dari judul kolom; huruf besar/kecil bebas). Kolom lain seperti Visual, Narasi, dan Audio diabaikan.
+**Urutan kerja yang disarankan:** masukkan footage ke Video 1 dulu, baru pasang shotlist, supaya transisi ikut terpasang di sambungan klip. Bila shotlist sudah dipasang sebelum footage masuk, setelah footage masuk buka Shotlist lagi, centang **Hanya transisi**, lalu Pasang. Efek dan teks tidak dipasang dua kali.
+
+Kolom yang dibaca (dari judul kolom; huruf besar/kecil bebas). Kolom lain seperti VO, Narasi, Musik/SFX, dan Catatan diabaikan.
 
 | Kolom | Isi |
 |---|---|
-| **Waktu** | `00:05-00:08`, `0:05 s/d 0:08`, `5 dtk`, atau hanya awal `00:05` (berakhir di baris berikutnya; baris terakhir 3 detik). |
-| **Shot** / **No** | Dipakai bila kolom Waktu kosong: shot 3 = klip ke-3 di Video 1. Jadi masukkan footage dulu. |
-| **Efek** | Nama efek seperti di Ctrl+K, dipisah koma atau `+`. Contoh: `zoom pelan, warna hangat`, `glitch + vignette`, `lumetri`. |
-| **Transisi** | Contoh: `larut`, `kilat putih`, `glitch`. Dipasang di sambungan dua klip Video 1 yang paling dekat (paling jauh 0,5 detik) dari waktu baris itu. |
-| **Teks** | Isi teks. Gaya bawaan *Teks naik pelan*; tulis nama gaya di kolom Efek untuk gaya lain, misalnya `mesin ketik` atau `judul besar`. |
+| **Waktu** / **Perkiraan waktu** | `00:05–00:08`, `0:05 s/d 0:08`, `5 dtk`, atau hanya awal `00:05` (berakhir di baris berikutnya; baris terakhir 3 detik). |
+| **Durasi** | Dipakai bila Waktu hanya berisi awal, atau bila tidak ada kolom Waktu (baris disusun berurutan). |
+| **Shot** / **No** | Dipakai bila kolom Waktu kosong: shot 3 = klip ke-3 di Video 1. |
+| **Efek** | Nama efek seperti di Ctrl+K, dipisah `;`, koma, atau `+`. Istilah Premiere juga dikenali (tabel di bawah). |
+| **Transisi** | Mis. `Cross Dissolve 1 dtk`, `Dip to Black 12 frame`, `larut`. `Cut` berarti tanpa transisi. Dipasang di sambungan dua klip Video 1 yang paling dekat (paling jauh 0,5 detik). |
+| **Teks** | Isi teks. Gaya bawaan *Teks naik pelan*; tulis nama gaya di kolom Efek untuk gaya lain, misalnya `mesin ketik`. |
+| **Visual** / **Jenis visual** | Bila tidak ada kolom Teks: `TEKS: "…"` dan `KARTU INFO: "…"` jadi kartu teks; `KARTU BAB: label '…' / judul '…'` jadi *Pembuka bab*. |
 
-Tanpa judul kolom, urutan dianggap: Waktu, Efek, Transisi, Teks. Baris bebas juga bisa, misalnya `00:03 s/d 00:06 glitch dan hitam putih`.
+Istilah Premiere Pro yang dikenali di kolom Efek:
 
-Bila sebuah kata tidak ketemu, coba kata itu di kotak **Ketik efek** (Ctrl+K) untuk mencari nama yang dikenali. Kecepatan (slow motion) dan fade klip bukan efek; atur di panel klip.
+| Di shotlist | Di ARRthistic |
+|---|---|
+| `Lumetri preset 'Hangat-Redup'` | efek bernama sama (*Hangat redup*). `Lumetri preset` tanpa nama = preset terakhir yang disebut. Nama yang tidak ada = *Koreksi warna*. |
+| `Noise 6%` | *Grain film* (kekuatan 6 × 3 = 18). |
+| `Transform Scale 100→104%` | *Zoom pelan* dari 100 % ke 104 %. Di baris teks dianggap animasi teks. |
+| `Ken Burns: Scale 100→110%` | *Ken Burns ke kanan* (atau *ke kiri* bila tertulis kiri) dengan skala itu. |
+| `Gaussian Blur` | *Kabur*. |
+| `Saturation 60%` | *Koreksi warna*, saturasi 60 %. |
+| `overlay debu` | *Debu dan goresan*. |
+| `Cormorant Garamond SemiBold 72pt, #F3E3C3` | Font, ukuran, dan warna teks baris itu. |
+| `Speed 80%`, `audio klip MUTE`, `Opacity`, `fade in`, `Lumetri HSL Secondary`, catatan tata letak | Dilewati (abu-abu). Kecepatan, bisu, dan fade diatur di panel klip. |
+
+Efek warna dan tekstur yang sama di shot yang bersambung digabung jadi satu balok panjang. Zoom dan gerak tetap satu balok per shot, karena animasinya mulai ulang tiap shot.
+
+Bila sebuah kata tidak ketemu, coba kata itu di kotak **Ketik efek** (Ctrl+K) untuk mencari nama yang dikenali.
 
 ## 8. Mengatur klip
 

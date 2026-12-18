@@ -67,6 +67,7 @@ Isi kolom **Hasil** dengan ✓ atau ✗. Tulis apa yang terjadi di **Catatan**, 
 | 50 | Ctrl+G, tab Suara: tekan ▶ pada Wus naik 1, lalu klik kartunya di sambungan dua klip. Klik lagi di titik yang sama, lalu ekspor | Suara terdengar saat ▶ ditekan; masuk ke Suara 1 lalu Suara 2; ada di hasil ekspor; musik tidak mengecil | | |
 | 51 | Pasang teks Bab modern. Di panel kanan pilih font Cormorant Garamond, matikan Tebal, nyalakan Miring. Lalu + Masukkan font: pilih file .ttf dari C:\Windows\Fonts (mis. arial.ttf). Simpan, tutup, buka lagi proyeknya, lalu ekspor | Pratinjau langsung berubah tiap pilihan; font baru dipakai teks terpilih; setelah dibuka lagi font tetap; hasil ekspor sama dengan pratinjau | | |
 | 52 | Masukkan 3 video ke Video 1. Di Google Docs/Word buat tabel Waktu, Efek, Transisi, Teks dengan 4 baris (pakai waktu sambungan klip untuk transisi). Salin, klik 📋 Shotlist, tempel, Pasang. Lalu Ctrl+Z | Tabel hasil hijau/kuning/merah sesuai; efek dan teks ada di waktu yang benar; transisi di sambungan; Ctrl+Z membatalkan semuanya sekaligus | | |
+| 53 | Proyek 16:9 baru. 📋 Shotlist → Buka file → pilih file shotlist .xlsx Anda. Pasang. Lalu masukkan beberapa video ke Video 1 (sambungannya dekat waktu transisi), buka Shotlist lagi, centang Hanya transisi, Pasang | Lembar "5. Shot List" terpilih; hampir semua hijau/abu-abu; kartu teks dan kartu bab dengan Cormorant; Hangat redup jadi balok panjang; peringatan transisi muncul; langkah kedua hanya menambah transisi | | |
 
 ## Bila ada ✗
 

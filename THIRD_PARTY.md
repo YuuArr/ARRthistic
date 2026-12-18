@@ -27,6 +27,7 @@ The full licence texts are in `public/font/OFL-Inter.txt` and `public/font/OFL-C
 | [mediabunny](https://github.com/Vanilagy/mediabunny) | 1.66.8 | MPL-2.0 | reading and writing MP4 during export (WebCodecs) |
 | [Svelte](https://github.com/sveltejs/svelte) | 5 | MIT | user interface |
 | [@tauri-apps/api](https://github.com/tauri-apps/tauri) | 2 | Apache-2.0 OR MIT | calls into the Rust side |
+| [fflate](https://github.com/101arrowz/fflate) | 0.8.4 | MIT | unzipping `.xlsx` shot lists |
 | [@tauri-apps/plugin-dialog](https://github.com/tauri-apps/plugins-workspace) | 2 | MIT OR Apache-2.0 | open and save dialogs |
 
 mediabunny is used unmodified. Its source is available at the link above, as MPL-2.0 requires.

@@ -94,7 +94,7 @@ describe('rencana shotlist', () => {
     expect(q.teks.map((t) => [t.isi, t.mulai, t.durasi])).toEqual([['Halo', 0, 120]]);
     expect(q.transisi).toHaveLength(1);
     expect(q.transisi[0]).toMatchObject({ efekId: 'larut', potonganDi: 120 });
-    expect(dilewati.join(' ')).toMatch(/00:20/);
+    expect(dilewati).toEqual([{ waktu: '00:20', pesan: null }]);
   });
 
   test('gaya_teks_di_kolom_efek_dipakai_untuk_teks', () => {
