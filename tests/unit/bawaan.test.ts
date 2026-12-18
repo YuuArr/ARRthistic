@@ -40,6 +40,15 @@ describe('efek bawaan', () => {
     }
   });
 
+  it('koreksi_warna_setara_lumetri_dasar', () => {
+    const k = efek.find((e) => e.id === 'koreksi-warna')!;
+    const ids = k.parameter.map((p) => p.id);
+    // id lama tetap agar proyek lama terbuka sama persis
+    for (const id of ['eksposur', 'kontras', 'saturasi', 'suhu', 'tint']) expect(ids).toContain(id);
+    for (const id of ['sorotan', 'bayangan', 'putih', 'hitam', 'vibrance']) expect(ids).toContain(id);
+    expect(k.sinonim).toContain('lumetri');
+  });
+
   it('resep_hanya_merujuk_efek_yang_ada', () => {
     const ids = new Set(efek.map((e) => e.id));
     for (const e of efek) for (const r of e.resep ?? []) expect(ids.has(r.efekId), `${e.id} → ${r.efekId}`).toBe(true);

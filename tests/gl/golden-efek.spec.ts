@@ -142,6 +142,51 @@ test('golden_koreksi_netral_identitas', async ({ page }) => {
   expect(selisihMaks(r.keluar, r.a)).toBeLessThanOrEqual(2);
 });
 
+const lumaPx = (d: number[], x: number, y: number) => {
+  const [r, g, b] = px(d, x, y);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+// Titik pada masukan gradasi: gelap (luma ±23), tengah (±128), terang (±230).
+const GELAP: [number, number] = [10, 10];
+const TENGAH: [number, number] = [54, 96];
+const TERANG: [number, number] = [100, 180];
+const geser = (r: { keluar: number[]; a: number[] }, [x, y]: [number, number]) => lumaPx(r.keluar, x, y) - lumaPx(r.a, x, y);
+
+test('golden_koreksi_bayangan_dan_sorotan', async ({ page }) => {
+  const bayangan = await jalankan(page, { id: 'koreksi-warna', progres: 0, nilai: { bayangan: 100 } });
+  expect(geser(bayangan, GELAP), 'bayangan + mengangkat gelap').toBeGreaterThanOrEqual(8);
+  expect(Math.abs(geser(bayangan, TERANG)), 'bayangan tidak menyentuh terang').toBeLessThanOrEqual(3);
+  const sorotan = await jalankan(page, { id: 'koreksi-warna', progres: 0, nilai: { sorotan: -100 } });
+  expect(geser(sorotan, TERANG), 'sorotan − menurunkan terang').toBeLessThanOrEqual(-8);
+  expect(Math.abs(geser(sorotan, GELAP)), 'sorotan tidak menyentuh gelap').toBeLessThanOrEqual(3);
+});
+
+test('golden_koreksi_putih_dan_hitam', async ({ page }) => {
+  const putih = await jalankan(page, { id: 'koreksi-warna', progres: 0, nilai: { putih: -100 } });
+  expect(geser(putih, TERANG), 'putih − menurunkan terang').toBeLessThanOrEqual(-10);
+  expect(Math.abs(geser(putih, GELAP))).toBeLessThanOrEqual(2);
+  const hitam = await jalankan(page, { id: 'koreksi-warna', progres: 0, nilai: { hitam: 100 } });
+  expect(geser(hitam, GELAP), 'hitam + mengangkat gelap').toBeGreaterThanOrEqual(10);
+  expect(Math.abs(geser(hitam, TERANG))).toBeLessThanOrEqual(2);
+  // Monoton: urutan gelap < tengah < terang tetap pada nilai ekstrem.
+  for (const nilai of [{ bayangan: -100 }, { sorotan: 100 }, { putih: 100 }, { hitam: -100 }, { bayangan: 100, sorotan: -100 }]) {
+    const r = await jalankan(page, { id: 'koreksi-warna', progres: 0, nilai });
+    const [g, m, k] = [GELAP, TENGAH, TERANG].map(([x, y]) => lumaPx(r.keluar, x, y));
+    expect(g, JSON.stringify(nilai)).toBeLessThan(m);
+    expect(m, JSON.stringify(nilai)).toBeLessThan(k);
+  }
+});
+
+test('golden_koreksi_vibrance_lindungi_warna_jenuh', async ({ page }) => {
+  const kroma = (d: number[], x: number, y: number) => Math.max(...px(d, x, y)) - Math.min(...px(d, x, y));
+  const r = await jalankan(page, { id: 'koreksi-warna', progres: 0, nilai: { vibrance: 100 } });
+  // Piksel (70,60) ≈ (165,80,128): agak jenuh, jadi naik.
+  expect(kroma(r.keluar, 70, 60)).toBeGreaterThan(kroma(r.a, 70, 60) * 1.15);
+  // Merah penuh pada bingkai tidak berubah.
+  const b = await jalankan(page, { id: 'koreksi-warna', progres: 0, masukan: 'bingkai', nilai: { vibrance: 100 } });
+  expect(selisihMaks(px(b.keluar, 0, 0), px(b.a, 0, 0))).toBeLessThanOrEqual(2);
+});
+
 test('golden_grain_rata_rata_terjaga', async ({ page }) => {
   for (const id of ['grain', 'grain-warna', 'grain-kasar', 'noise-tv']) {
     const r = await jalankan(page, { id, progres: 0.5, masukan: 'abu', waktu: 1.3 });

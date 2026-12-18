@@ -95,6 +95,25 @@ Pilih balok efek untuk mengatur nilainya di panel **Pengaturan** (kanan). **Mati
 
 **Menyimpan efek sendiri:** setelah mengatur nilai, klik **💾 Simpan sebagai efek saya**, beri nama, lalu klik Simpan. Efek muncul di galeri, tab **Efek saya**.
 
+**Koreksi warna (pengganti Lumetri):** efek **Koreksi warna** di tab Warna berisi penggeser yang sama dengan bagian *Basic Correction* di Lumetri Premiere. Ketik `lumetri` atau `koreksi` untuk menemukannya, lalu tarik baloknya sepanjang klip yang mau diwarnai.
+
+| Di naskah (Lumetri) | Penggeser di ARRthistic | Rentang |
+|---|---|---|
+| Temperature | Suhu (Temperature) | −100 … 100 |
+| Tint | Tint (hijau–magenta) | −100 … 100 |
+| Exposure | Kecerahan (Exposure) | −4 … 4 stop |
+| Contrast | Kontras (Contrast) | −100 … 100 |
+| Highlights | Terang (Highlights) | −100 … 100 |
+| Shadows | Bayangan (Shadows) | −100 … 100 |
+| Whites | Putih (Whites) | −100 … 100 |
+| Blacks | Hitam (Blacks) | −100 … 100 |
+| Saturation | Saturasi (Saturation) | 0 … 200 (100 = asli) |
+| Vibrance | Vibrance | −100 … 100 |
+| Creative → Look | pakai efek LUT **Film …** atau berkas `.cube` | Kekuatan = Intensity |
+| Vignette, Sharpen | efek **Vignette** dan **Tajamkan** di tab Fokus | |
+
+Angkanya tidak dijamin sama persis dengan Premiere karena rumus Adobe tidak terbuka, tetapi arahnya sama. Mulai dari angka di naskah, lalu sesuaikan dengan mata. Curves, Color Wheels dan HSL Secondary belum ada.
+
 **Tampilan film:** di tab Warna ada 51 efek bernama **Film …** (misalnya Film Portra 400, Film Velvia 50, Film H/P Tri-X 400). Warnanya meniru rol film lama, diambil dari koleksi t3mujinpack (lisensi MIT). Ketik nama filmnya, misalnya `portra`, lalu kecilkan **Kekuatan** bila terlalu kuat.
 
 **Memasang efek dari orang lain:** seret berkas `.efek` atau LUT `.cube` ke jendela, atau pilih lewat **＋ Masukkan file**. Efek yang rusak ditolak dengan pesan alasannya.

@@ -1,39 +1,11 @@
 {
   "format": 1,
-  "versi": 1,
+  "versi": 2,
   "jenis": "efek",
   "parameter": [
     {
-      "id": "eksposur",
-      "label": "Kecerahan",
-      "tipe": "angka",
-      "min": -2,
-      "maks": 2,
-      "bawaan": 0,
-      "langkah": 0.05,
-      "satuan": "stop"
-    },
-    {
-      "id": "kontras",
-      "label": "Kontras",
-      "tipe": "angka",
-      "min": -50,
-      "maks": 100,
-      "bawaan": 0,
-      "satuan": "%"
-    },
-    {
-      "id": "saturasi",
-      "label": "Saturasi",
-      "tipe": "angka",
-      "min": 0,
-      "maks": 200,
-      "bawaan": 100,
-      "satuan": "%"
-    },
-    {
       "id": "suhu",
-      "label": "Suhu (dingin–hangat)",
+      "label": "Suhu (Temperature)",
       "tipe": "angka",
       "min": -100,
       "maks": 100,
@@ -46,19 +18,89 @@
       "min": -100,
       "maks": 100,
       "bawaan": 0
+    },
+    {
+      "id": "eksposur",
+      "label": "Kecerahan (Exposure)",
+      "tipe": "angka",
+      "min": -4,
+      "maks": 4,
+      "bawaan": 0,
+      "langkah": 0.05,
+      "satuan": "stop"
+    },
+    {
+      "id": "kontras",
+      "label": "Kontras (Contrast)",
+      "tipe": "angka",
+      "min": -100,
+      "maks": 100,
+      "bawaan": 0,
+      "satuan": "%"
+    },
+    {
+      "id": "sorotan",
+      "label": "Terang (Highlights)",
+      "tipe": "angka",
+      "min": -100,
+      "maks": 100,
+      "bawaan": 0
+    },
+    {
+      "id": "bayangan",
+      "label": "Bayangan (Shadows)",
+      "tipe": "angka",
+      "min": -100,
+      "maks": 100,
+      "bawaan": 0
+    },
+    {
+      "id": "putih",
+      "label": "Putih (Whites)",
+      "tipe": "angka",
+      "min": -100,
+      "maks": 100,
+      "bawaan": 0
+    },
+    {
+      "id": "hitam",
+      "label": "Hitam (Blacks)",
+      "tipe": "angka",
+      "min": -100,
+      "maks": 100,
+      "bawaan": 0
+    },
+    {
+      "id": "saturasi",
+      "label": "Saturasi (Saturation)",
+      "tipe": "angka",
+      "min": 0,
+      "maks": 200,
+      "bawaan": 100,
+      "satuan": "%"
+    },
+    {
+      "id": "vibrance",
+      "label": "Vibrance",
+      "tipe": "angka",
+      "min": -100,
+      "maks": 100,
+      "bawaan": 0
     }
   ],
-  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nfloat luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }\nuniform float u_eksposur; uniform float u_kontras; uniform float u_saturasi; uniform float u_suhu; uniform float u_tint;\nvoid main() {\n  vec4 c = texture(u_sumber, v_uv);\n  vec3 w = c.rgb * exp2(u_eksposur);\n  w = (w - 0.5) * (1.0 + u_kontras / 100.0) + 0.5;\n  w += vec3(0.08, 0.01, -0.08) * (u_suhu / 100.0) + vec3(0.03, -0.06, 0.03) * (u_tint / 100.0);\n  float y = luma(w);\n  w = y + (w - y) * (u_saturasi / 100.0);\n  warna = vec4(clamp(w, 0.0, 1.0), c.a);\n}",
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\nfloat luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }\nuniform float u_eksposur; uniform float u_kontras; uniform float u_saturasi; uniform float u_suhu; uniform float u_tint;\nuniform float u_sorotan; uniform float u_bayangan; uniform float u_putih; uniform float u_hitam; uniform float u_vibrance;\nvoid main() {\n  vec4 c = texture(u_sumber, v_uv);\n  vec3 w = c.rgb * exp2(u_eksposur);\n  w = (w - 0.5) * (1.0 + u_kontras / 100.0) + 0.5;\n  // Nada per wilayah (mirip Lumetri Basic). Semua nol = tidak berubah.\n  // Bobot dipilih agar kurva tetap naik (urutan gelap-terang tidak terbalik) di nilai ekstrem.\n  float y = clamp(luma(w), 0.0, 1.0);\n  float d = 0.8 * (u_bayangan / 100.0) * y * (1.0 - y) * (1.0 - y)\n          + 0.8 * (u_sorotan / 100.0) * y * y * (1.0 - y)\n          + 0.3 * (u_putih / 100.0) * y * y\n          + 0.3 * (u_hitam / 100.0) * (1.0 - y) * (1.0 - y);\n  w += d;\n  w += vec3(0.08, 0.01, -0.08) * (u_suhu / 100.0) + vec3(0.03, -0.06, 0.03) * (u_tint / 100.0);\n  y = luma(w);\n  w = y + (w - y) * (u_saturasi / 100.0);\n  // Vibrance: menaikkan warna yang masih pucat, warna yang sudah jenuh dibiarkan.\n  vec3 v = clamp(w, 0.0, 1.0);\n  float jenuh = max(v.r, max(v.g, v.b)) - min(v.r, min(v.g, v.b));\n  w = y + (w - y) * (1.0 + (u_vibrance / 100.0) * (1.0 - jenuh));\n  warna = vec4(clamp(w, 0.0, 1.0), c.a);\n}\n",
   "resep": null,
   "teks": null,
   "id": "koreksi-warna",
   "nama": "Koreksi warna",
   "kelompok": "warna",
   "sinonim": [
+    "lumetri",
     "color correction",
     "atur warna",
     "kecerahan",
     "saturasi",
-    "brightness"
+    "brightness",
+    "highlights shadows"
   ]
 }
