@@ -1,0 +1,20 @@
+Sound effects in public/suara/ (63 files)
+
+Created/distributed by Kenney (www.kenney.nl)
+License: Creative Commons Zero, CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+This content is free to use in personal, educational and commercial projects.
+Credit to Kenney is not required; ARRthistic gives it anyway.
+
+Packs used (each pack's own License.txt states CC0):
+- Interface Sounds (1.0)
+- RPG Audio
+- Casino Audio
+- Sci-Fi Sounds
+- Music Jingles
+
+Changes made for ARRthistic: silence at the start removed, peak level set to
+-1 dBFS, re-encoded as Ogg Vorbis 48 kHz, and renamed (Indonesian names). The
+mapping from each file to its original is in src/suara/daftar-suara.json ("sumber")
+and in the conversion notes of the project.

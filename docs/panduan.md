@@ -127,6 +127,17 @@ Angkanya tidak dijamin sama persis dengan Premiere karena rumus Adobe tidak terb
 
 Ada 61 transisi. 35 di antaranya diambil dari koleksi **gl-transitions** (lisensi MIT), koleksi yang juga dipakai editly dan FFmpeg. Contohnya Kubus 3D, Tetes air, Transisi film terbakar dan Transisi semut TV. Cari dengan nama Inggrisnya juga bisa, misalnya `cube` atau `glitch`. Transisi ini belum punya pengaturan tambahan, hanya panjang.
 
+### Suara efek
+
+Galeri punya tab **Suara** berisi 63 suara efek siap pakai: wus untuk transisi, klik dan pop, ding dan notifikasi, dentum dan ledakan, glitch dan laser, suara benda (langkah kaki, pintu, koin, kartu), dan jingle pendek.
+
+1. Letakkan playhead di titik yang mau diberi suara, misalnya tepat di sambungan transisi.
+2. Buka galeri (**Ctrl+G**), pilih tab **Suara**. Tekan **▶** untuk mendengar dulu.
+3. Klik kartunya. Suara masuk ke baris **Suara 1** di playhead. Bila Suara 1 sudah terisi di titik itu, baris Suara 2 dibuat otomatis (sampai Suara 6).
+4. Atur volume dan fade-nya seperti klip suara biasa. **Ctrl+Z** membatalkan sekaligus menghapus baris yang baru dibuat.
+
+Suara efek tidak ditaruh di Narasi atau Musik, jadi musik tidak ikut mengecil. Semua suara dari **Kenney** (kenney.nl) dengan lisensi **CC0**: bebas dipakai, termasuk untuk video yang dimonetisasi, tanpa wajib mencantumkan nama.
+
 ## 7. Teks
 
 1. Pilih gaya teks dari galeri (tab **Teks**) atau ketik, misalnya `bab` atau `ketik`.

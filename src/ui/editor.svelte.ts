@@ -11,14 +11,16 @@ import { gambarFramePng } from '../ekspor/frame-gambar';
 import { buatResep, pasangBerkas, type UjiShader } from '../efek/pasang';
 import { cekPengganti, keTeksProyek } from '../inti/simpan';
 import {
-  aturBalok, aturDuck, aturKlip, aturMagnet, aturPenanda, bekukanFrame, duplikat, hapusRapat, salinItem, tempel, type Salinan, gabung, gantiBahan, hapus, potongDi, Riwayat, trim, tambahBahan, tambahEfek, tambahKlip, tambahTeks, tambahTransisi, type Perintah,
+  tambahBaris, aturBalok, aturDuck, aturKlip, aturMagnet, aturPenanda, bekukanFrame, duplikat, hapusRapat, salinItem, tempel, type Salinan, gabung, gantiBahan, hapus, potongDi, Riwayat, trim, tambahBahan, tambahEfek, tambahKlip, tambahTeks, tambahTransisi, type Perintah,
 } from '../inti/perintah';
 import { akhirItem, akhirProyek, klipBaris } from '../inti/timeline';
 import { argsBersih, argsFrameFoto, argsGelombang } from '../media/ffmpeg-args';
-import { detikSumber } from '../inti/waktu';
+import { detikSumber, keFrame } from '../inti/waktu';
+import { labelBaris } from '../inti/baris';
+import { urlSuara, type SuaraEfek } from '../suara/katalog';
 import { AntreanImpor } from '../media/impor';
 import type { Pemutar } from '../render/pemutar';
-import { barisTransisi, barisUntukBahan, sasaranEfek, type Pilihan } from './aturan';
+import { barisTransisi, barisUntukBahan, barisUntukSuaraEfek, sasaranEfek, type Pilihan } from './aturan';
 import { catatPakai } from './simpanan-lokal';
 import { FILTER_MEDIA, FILTER_PROYEK, T } from './teks-ui';
 
@@ -456,6 +458,47 @@ export class Editor {
   }
 
   /** Bekukan frame di playhead: gambar diam 3 detik disisipkan di klip video terpilih. */
+  /**
+   * Pasang suara efek bawaan di playhead. Berkasnya disalin sekali ke folder data (ikut terbaca FFmpeg saat ekspor),
+   * jadi bahan (dipakai ulang bila sudah ada), lalu ditaruh di baris Suara tambahan yang kosong.
+   */
+  async pasangSuaraEfek(s: SuaraEfek) {
+    try {
+      const path = `${await this.backend.folderBeku()}/sfx-${s.id}.ogg`;
+      if (!(await this.backend.adaBerkas([path]))[0]) {
+        const r = await fetch(urlSuara(s.id));
+        if (!r.ok) throw new Error(`berkas suara tidak ditemukan (${r.status})`);
+        const data = new Uint8Array(await r.arrayBuffer());
+        const id = await this.backend.tulisMulai(path);
+        try {
+          await this.backend.tulisTambah(id, data);
+          await this.backend.tulisSelesai(id);
+        } catch (e) {
+          await this.backend.tulisBatal(id).catch(() => {});
+          throw e;
+        }
+      }
+      const b = this.proyek.bahan.find((x) => x.path === path) ?? (await this.impor([path]))[0];
+      if (!b) throw new Error('berkas suara tidak bisa dibaca');
+      const mulai = this.playhead;
+      const t = barisUntukSuaraEfek(this.proyek, mulai, Math.max(1, keFrame(b.info.durasi, this.proyek.fps)));
+      if (!t) {
+        this.beritahu('Enam baris Suara sudah terisi di titik ini. Geser playhead atau hapus salah satu suara.', true);
+        return;
+      }
+      const sebelum = new Set(this.proyek.klip.map((k) => k.id));
+      const klip = tambahKlip(b.id, t.baris, mulai);
+      // Baris baru dan klipnya satu langkah urung.
+      if (this.lakukan(t.baru ? gabung(`Suara efek ${s.nama}`, [tambahBaris('suara'), klip]) : klip)) {
+        const baru = this.proyek.klip.find((k) => !sebelum.has(k.id));
+        if (baru) this.pilihan = { jenis: 'klip', ids: [baru.id] };
+        this.beritahu(`${s.nama} dipasang di baris ${labelBaris(t.baris)}.`);
+      }
+    } catch (e) {
+      this.beritahu(`Suara efek gagal dipasang: ${e instanceof Error ? e.message : String(e)}`, true);
+    }
+  }
+
   async bekukanFrameDiSini() {
     const pil = this.pilihan;
     const k = pil?.jenis === 'klip' && pil.ids.length === 1 ? this.proyek.klip.find((x) => x.id === pil.ids[0]) : undefined;

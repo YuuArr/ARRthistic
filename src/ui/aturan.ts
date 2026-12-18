@@ -1,5 +1,5 @@
 // Aturan antarmuka yang murni (diuji tanpa tampilan).
-import { jenisBaris } from '../inti/baris';
+import { barisTambahan, jenisBaris, namaBarisBaru, urutanBaris } from '../inti/baris';
 import type { Bahan, Baris, JenisBahan, Proyek } from '../inti/model';
 import { akhirItem, klipBaris, potonganTerdekat, rentangKlip } from '../inti/timeline';
 import { keFrame } from '../inti/waktu';
@@ -24,6 +24,20 @@ export function barisUntukBahan(p: Proyek, b: Bahan, frame: number, mod: { shift
     return terisi ? 'musik' : 'narasi';
   }
   return 'video1';
+}
+
+/**
+ * Baris untuk suara efek dari galeri: baris Suara tambahan pertama yang kosong di [mulai, mulai+durasi),
+ * atau baris Suara tambahan baru. Narasi dan Musik tidak dipakai agar ducking musik tidak terpicu.
+ * null = enam baris Suara tambahan sudah terisi semua di titik itu.
+ */
+export function barisUntukSuaraEfek(p: Proyek, mulai: number, durasi: number): { baris: Baris; baru: boolean } | null {
+  for (const b of urutanBaris(p)) {
+    if (jenisBaris(b) !== 'suara' || !barisTambahan(b)) continue;
+    if (!klipBaris(p, b).some((k) => mulai < akhirItem(k) && k.mulai < mulai + durasi)) return { baris: b, baru: false };
+  }
+  const baru = namaBarisBaru(p, 'suara');
+  return baru ? { baris: baru, baru: true } : null;
 }
 
 /** Rentang balok efek/teks baru: rentang klip terpilih, atau 3 detik dari playhead. */

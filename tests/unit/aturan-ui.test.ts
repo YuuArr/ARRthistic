@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { barisUntukBahan, bolehDiBaris, barisTransisi, sasaranEfek } from '../../src/ui/aturan';
-import { buatProyek, type Bahan, type Klip, type Proyek } from '../../src/inti/model';
+import { barisUntukBahan, barisUntukSuaraEfek, bolehDiBaris, barisTransisi, sasaranEfek } from '../../src/ui/aturan';
+import { buatProyek, URUTAN_BARIS, type Bahan, type Klip, type Proyek } from '../../src/inti/model';
 import { Riwayat } from '../../src/inti/perintah';
 
 const bahan = (id: string, jenis: Bahan['jenis']): Bahan => ({
@@ -70,5 +70,22 @@ describe('aturan UI', () => {
     r.ulangi();
     expect(r.sekarang.bahan[0].pathProxy).toBe('proxy.mp4');
     expect(r.bisaUlangi).toBe(false);
+  });
+
+  it('suara_efek_ke_baris_suara_tambahan_yang_kosong', () => {
+    // Belum ada baris Suara tambahan: buat Suara 1.
+    expect(barisUntukSuaraEfek(proyek(), 30, 15)).toEqual({ baris: 'suara1', baru: true });
+    const denganBaris = (klip: Klip[], n = 1): Proyek => {
+      const p = proyek(klip);
+      const tambahan = Array.from({ length: n }, (_, i) => `suara${i + 1}` as Klip['baris']);
+      return { ...p, baris: [...(p.baris ?? URUTAN_BARIS), ...tambahan] };
+    };
+    // Suara 1 ada dan kosong di titik itu: pakai.
+    expect(barisUntukSuaraEfek(denganBaris([klip('x', 'suara1', 100, 10)]), 30, 15)).toEqual({ baris: 'suara1', baru: false });
+    // Suara 1 terisi di titik itu: buat Suara 2. Narasi/Musik tidak dipakai agar ducking tidak terpicu.
+    expect(barisUntukSuaraEfek(denganBaris([klip('x', 'suara1', 20, 30)]), 30, 15)).toEqual({ baris: 'suara2', baru: true });
+    // Enam baris penuh: tidak ada tempat.
+    const penuh = Array.from({ length: 6 }, (_, i) => klip(`k${i}`, `suara${i + 1}` as Klip['baris'], 0, 100));
+    expect(barisUntukSuaraEfek(denganBaris(penuh, 6), 30, 15)).toBeNull();
   });
 });

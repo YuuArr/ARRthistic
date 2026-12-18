@@ -29,6 +29,7 @@ First version.
 - New project form uses picture cards for 9:16 and 16:9.
 
 ### Effects
+- Sound tab in the gallery: 63 sound effects from Kenney (CC0) in seven groups (whooshes, clicks and pops, dings, booms, funny and glitch, everyday objects, jingles). Listen with ▶, click to place one at the playhead. It goes to the first free extra Sound row, or a new one, never to Narration or Music, so music ducking is not triggered. Placing a new row and its sound is one undo step.
 - Clean up audio per clip (Off, Light, Strong): reduces steady hiss, hum and background noise. A cleaned copy is made in the background so the preview sounds the same as the export.
 - 218 built-in effects: 21 motion, 84 colour, 22 texture and film, 12 focus and blur, 61 transitions, 17 text styles.
 - 35 of the transitions come from gl-transitions (MIT), a shader collection also used by editly and ffmpeg-gl-transition, with every transition checked by its CI. Examples: 3D cube, page flip, water drop, glitch, swirl, film burn, TV static. Each one was also checked here to start on clip A and end on clip B in both 9:16 and 16:9. Authors are listed in THIRD_PARTY.md.

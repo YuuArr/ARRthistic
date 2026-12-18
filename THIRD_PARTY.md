@@ -81,6 +81,13 @@ mediabunny is used unmodified. Its source is available at the link above, as MPL
 - **Changes:** the pack's HaldCLUT images were converted to 17×17×17 `.cube` LUTs. The grid was fitted to the whole HaldCLUT, so the average difference on real photos is about 1–2 of 255 levels.
 - Film names are trademarks of their owners. The looks are emulations by the t3mujinpack authors.
 
+## Kenney sound effects
+
+- **What:** 63 sound effects in `public/suara/` (list and original pack of each in `src/suara/daftar-suara.json`), from Kenney's Interface Sounds, RPG Audio, Casino Audio, Sci-Fi Sounds and Music Jingles packs.
+- **Licence:** CC0 1.0 (public domain dedication), as stated in each pack's License.txt. Credit is not required; it is given in the gallery and in `public/lisensi/kenney-CC0.txt`.
+- **Changes:** start silence removed, peak set to −1 dBFS, re-encoded as Ogg Vorbis 48 kHz, Indonesian names.
+- Two Kenney packs found in the same mirror (Digital SFX, UI SFX) were left out because their readme does not name CC0.
+
 ## Rust crates
 
 Tauri 2, `tauri-plugin-shell`, `tauri-plugin-dialog`, `serde` and `serde_json`, all under MIT or Apache-2.0. The full dependency list is in `src-tauri/Cargo.lock`.

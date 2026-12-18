@@ -1,11 +1,13 @@
 <script lang="ts">
   // Galeri efek: kelompok, cari, favorit, pratinjau bergerak saat kursor di atas kartu.
+  // Tab Suara: suara efek bawaan (Kenney, CC0), dengar dulu lalu klik untuk memasang di playhead.
   import { onDestroy } from 'svelte';
   import { cari } from '../efek/cari';
   import type { DefEfek, Kelompok } from '../efek/format';
   import type { PratinjauEfek } from '../efek/pratinjau-efek';
   import type { Editor } from './editor.svelte';
   import { aturFavorit, bacaFavorit, bacaPakai } from './simpanan-lokal';
+  import { KATEGORI_SUARA, cariSuara, urlSuara, type SuaraEfek } from '../suara/katalog';
 
   interface Props {
     editor: Editor;
@@ -14,11 +16,11 @@
   }
   let { editor, pratinjau, onTutup }: Props = $props();
 
-  type Tab = 'semua' | Kelompok | 'saya';
+  type Tab = 'semua' | Kelompok | 'saya' | 'suara';
   const TAB: { id: Tab; label: string }[] = [
     { id: 'semua', label: 'Semua' }, { id: 'gerak', label: 'Gerak' }, { id: 'warna', label: 'Warna' },
     { id: 'tekstur', label: 'Tekstur & film' }, { id: 'fokus', label: 'Fokus & kabur' }, { id: 'transisi', label: 'Transisi' },
-    { id: 'teks', label: 'Teks' }, { id: 'saya', label: 'Efek saya' },
+    { id: 'teks', label: 'Teks' }, { id: 'suara', label: 'Suara' }, { id: 'saya', label: 'Efek saya' },
   ];
   let tab = $state<Tab>('semua');
   let kueri = $state('');
@@ -39,6 +41,31 @@
       .sort((a, b) => b.fav - a.fav || b.n - a.n || a.i - b.i)
       .map((x) => x.d);
   });
+
+  // Suara: dikelompokkan per kategori; saat mencari, satu daftar.
+  const kelompokSuara = $derived.by(() => {
+    const isi = cariSuara(kueri);
+    if (kueri.trim()) return [{ id: 'hasil', label: '', isi }];
+    return KATEGORI_SUARA.map((k) => ({ id: k.id, label: k.label, isi: isi.filter((s) => s.kategori === k.id) }));
+  });
+  let pemutarSuara: HTMLAudioElement | null = null;
+  let terdengar = $state<string | null>(null);
+
+  function dengar(e: MouseEvent, s: SuaraEfek) {
+    e.stopPropagation();
+    pemutarSuara?.pause();
+    if (terdengar === s.id) {
+      terdengar = null;
+      return;
+    }
+    pemutarSuara = new Audio(urlSuara(s.id));
+    terdengar = s.id;
+    pemutarSuara.onended = () => (terdengar = null);
+    void pemutarSuara.play().catch(() => (terdengar = null));
+  }
+
+  const detik = (d: number) =>
+    d < 0.05 ? '<0,1 dtk' : `${d.toLocaleString('id-ID', { maximumFractionDigits: 1 })} dtk`;
 
   function bintang(e: MouseEvent, d: DefEfek) {
     e.stopPropagation();
@@ -67,20 +94,44 @@
     hover = null;
   }
 
-  onDestroy(berhentiPutar);
+  onDestroy(() => {
+    berhentiPutar();
+    pemutarSuara?.pause();
+  });
 </script>
 
 <div class="galeri" data-uji="galeri" role="dialog" aria-label="Galeri efek">
   <div class="kepala">
-    <input type="search" bind:value={kueri} placeholder="Cari efek…" aria-label="Cari efek di galeri" />
-    <span class="redup">Klik kartu untuk memakai efek. Bintang = favorit.</span>
+    <input type="search" bind:value={kueri} placeholder={tab === 'suara' ? 'Cari suara…' : 'Cari efek…'} aria-label={tab === 'suara' ? 'Cari suara efek' : 'Cari efek di galeri'} />
+    <span class="redup">{tab === 'suara' ? 'Tekan ▶ untuk mendengar. Klik kartu untuk memasang suara di playhead (baris Suara).' : 'Klik kartu untuk memakai efek. Bintang = favorit.'}</span>
     <button onclick={onTutup}>Tutup galeri (Esc)</button>
   </div>
   <div class="tab" role="tablist">
     {#each TAB as t (t.id)}
-      <button role="tab" aria-selected={tab === t.id} class:aktif={tab === t.id && !kueri} onclick={() => { tab = t.id; kueri = ''; }}>{t.label}</button>
+      <button role="tab" aria-selected={tab === t.id} class:aktif={tab === t.id && (!kueri || t.id === 'suara')} onclick={() => { tab = t.id; kueri = ''; }}>{t.label}</button>
     {/each}
   </div>
+  {#if tab === 'suara'}
+  <div class="daftar-suara" data-uji="daftar-suara">
+    {#each kelompokSuara as k (k.id)}
+      {#if k.isi.length}
+        {#if k.label}<h3>{k.label}</h3>{/if}
+        <div class="kisi-suara">
+          {#each k.isi as s (s.id)}
+            <div class="kartu-suara" class:main={terdengar === s.id} data-uji="kartu-suara" data-id={s.id} role="button" tabindex="0"
+              title="{s.nama} · {s.sumber} (CC0)" onclick={() => editor.pasangSuaraEfek(s)} onkeydown={(e) => e.key === 'Enter' && editor.pasangSuaraEfek(s)}>
+              <button class="putar" onclick={(e) => dengar(e, s)} aria-label={terdengar === s.id ? `Hentikan ${s.nama}` : `Dengar ${s.nama}`}>{terdengar === s.id ? '■' : '▶'}</button>
+              <span class="nama">{s.nama}</span>
+              <span class="durasi">{detik(s.durasi)}</span>
+            </div>
+          {/each}
+        </div>
+      {/if}
+    {/each}
+    {#if kelompokSuara.every((k) => !k.isi.length)}<p class="redup">Tidak ada suara yang cocok.</p>{/if}
+    <p class="redup kredit">Suara dari Kenney (kenney.nl), lisensi CC0: bebas dipakai, termasuk untuk video komersial.</p>
+  </div>
+  {:else}
   <div class="kisi">
     {#if daftar.length === 0}
       <p class="redup">{tab === 'saya' ? 'Belum ada efek saya. Seret berkas .efek atau .cube ke jendela, atau pilih balok efek lalu "Simpan sebagai efek saya".' : 'Tidak ada efek yang cocok.'}</p>
@@ -107,6 +158,7 @@
       </div>
     {/each}
   </div>
+  {/if}
 </div>
 
 <style>
@@ -131,4 +183,13 @@
   .bintang.fav { color: #ffd43b; }
   .buang { left: 6px; }
   .redup { color: var(--redup); font-size: 12px; }
+  .daftar-suara { flex: 1; overflow-y: auto; padding: 6px 10px 10px; }
+  .daftar-suara h3 { font-size: 12px; margin: 10px 0 6px; color: var(--redup); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kisi-suara { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px; }
+  .kartu-suara { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 4px; border-radius: 8px; background: var(--panel); cursor: pointer; }
+  .kartu-suara:hover, .kartu-suara.main { outline: 2px solid var(--aksen); }
+  .kartu-suara .nama { flex: 1; }
+  .putar { min-height: 30px; width: 34px; padding: 0; border-radius: 6px; }
+  .durasi { font-size: 11px; color: var(--redup); }
+  .kredit { margin-top: 14px; }
 </style>

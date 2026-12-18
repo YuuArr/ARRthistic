@@ -1,0 +1,758 @@
+[
+ {
+  "id": "wus-naik-1",
+  "nama": "Wus naik 1",
+  "kategori": "transisi",
+  "sinonim": [
+   "whoosh",
+   "swoosh",
+   "transisi"
+  ],
+  "durasi": 0.26,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "wus-naik-2",
+  "nama": "Wus naik 2",
+  "kategori": "transisi",
+  "sinonim": [
+   "whoosh",
+   "swoosh",
+   "transisi"
+  ],
+  "durasi": 0.4,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "wus-naik-3",
+  "nama": "Wus naik 3",
+  "kategori": "transisi",
+  "sinonim": [
+   "whoosh",
+   "swoosh",
+   "transisi"
+  ],
+  "durasi": 0.19,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "wus-turun-1",
+  "nama": "Wus turun 1",
+  "kategori": "transisi",
+  "sinonim": [
+   "whoosh",
+   "swoosh",
+   "transisi"
+  ],
+  "durasi": 0.26,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "wus-turun-2",
+  "nama": "Wus turun 2",
+  "kategori": "transisi",
+  "sinonim": [
+   "whoosh",
+   "swoosh",
+   "transisi"
+  ],
+  "durasi": 0.42,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "sabetan",
+  "nama": "Sabetan",
+  "kategori": "transisi",
+  "sinonim": [
+   "swish",
+   "slash",
+   "tebas"
+  ],
+  "durasi": 0.53,
+  "sumber": "Kenney, RPG Audio"
+ },
+ {
+  "id": "sret-pedang",
+  "nama": "Sret pedang",
+  "kategori": "transisi",
+  "sinonim": [
+   "sword",
+   "shing",
+   "hunus"
+  ],
+  "durasi": 0.33,
+  "sumber": "Kenney, RPG Audio"
+ },
+ {
+  "id": "kibasan-kain",
+  "nama": "Kibasan kain",
+  "kategori": "transisi",
+  "sinonim": [
+   "cloth",
+   "swish",
+   "kain"
+  ],
+  "durasi": 0.64,
+  "sumber": "Kenney, RPG Audio"
+ },
+ {
+  "id": "geser-kartu",
+  "nama": "Geser kartu",
+  "kategori": "transisi",
+  "sinonim": [
+   "swipe",
+   "slide",
+   "geser"
+  ],
+  "durasi": 0.55,
+  "sumber": "Kenney, Casino Audio"
+ },
+ {
+  "id": "balik-halaman",
+  "nama": "Balik halaman",
+  "kategori": "transisi",
+  "sinonim": [
+   "page turn",
+   "buku",
+   "kertas"
+  ],
+  "durasi": 0.7,
+  "sumber": "Kenney, RPG Audio"
+ },
+ {
+  "id": "klik",
+  "nama": "Klik",
+  "kategori": "klik",
+  "sinonim": [
+   "click",
+   "mouse",
+   "tombol"
+  ],
+  "durasi": 0.1,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "klik-lembut",
+  "nama": "Klik lembut",
+  "kategori": "klik",
+  "sinonim": [
+   "click",
+   "soft click",
+   "tombol"
+  ],
+  "durasi": 0.01,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "pop-1",
+  "nama": "Pop 1",
+  "kategori": "klik",
+  "sinonim": [
+   "pop",
+   "bubble",
+   "muncul"
+  ],
+  "durasi": 0.13,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "pop-2",
+  "nama": "Pop 2",
+  "kategori": "klik",
+  "sinonim": [
+   "pop",
+   "bubble",
+   "muncul"
+  ],
+  "durasi": 0.19,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "petik",
+  "nama": "Petik",
+  "kategori": "klik",
+  "sinonim": [
+   "pluck",
+   "pop",
+   "muncul"
+  ],
+  "durasi": 0.1,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "tik",
+  "nama": "Tik",
+  "kategori": "klik",
+  "sinonim": [
+   "tick",
+   "jam",
+   "detik"
+  ],
+  "durasi": 0.05,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "saklar",
+  "nama": "Saklar",
+  "kategori": "klik",
+  "sinonim": [
+   "switch",
+   "lampu",
+   "tombol"
+  ],
+  "durasi": 0.62,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "tombol-nyala",
+  "nama": "Tombol nyala",
+  "kategori": "klik",
+  "sinonim": [
+   "toggle",
+   "on off",
+   "tombol"
+  ],
+  "durasi": 0.14,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "pilih",
+  "nama": "Pilih",
+  "kategori": "klik",
+  "sinonim": [
+   "select",
+   "menu",
+   "tombol"
+  ],
+  "durasi": 0.04,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "gulir",
+  "nama": "Gulir",
+  "kategori": "klik",
+  "sinonim": [
+   "scroll",
+   "roda",
+   "menu"
+  ],
+  "durasi": 1.0,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "benar-1",
+  "nama": "Benar 1",
+  "kategori": "notifikasi",
+  "sinonim": [
+   "correct",
+   "ding",
+   "berhasil"
+  ],
+  "durasi": 0.29,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "benar-2",
+  "nama": "Benar 2",
+  "kategori": "notifikasi",
+  "sinonim": [
+   "correct",
+   "ding",
+   "berhasil"
+  ],
+  "durasi": 0.54,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "salah-1",
+  "nama": "Salah 1",
+  "kategori": "notifikasi",
+  "sinonim": [
+   "wrong",
+   "error",
+   "gagal"
+  ],
+  "durasi": 0.16,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "salah-2",
+  "nama": "Salah 2",
+  "kategori": "notifikasi",
+  "sinonim": [
+   "wrong",
+   "error",
+   "gagal"
+  ],
+  "durasi": 0.11,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "tanya",
+  "nama": "Tanya",
+  "kategori": "notifikasi",
+  "sinonim": [
+   "question",
+   "hmm",
+   "penasaran"
+  ],
+  "durasi": 0.49,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "bong",
+  "nama": "Bong",
+  "kategori": "notifikasi",
+  "sinonim": [
+   "bong",
+   "gong",
+   "dentang"
+  ],
+  "durasi": 0.12,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "denting-kaca-1",
+  "nama": "Denting kaca 1",
+  "kategori": "notifikasi",
+  "sinonim": [
+   "glass",
+   "ding",
+   "ting"
+  ],
+  "durasi": 0.28,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "denting-kaca-2",
+  "nama": "Denting kaca 2",
+  "kategori": "notifikasi",
+  "sinonim": [
+   "glass",
+   "ding",
+   "ting"
+  ],
+  "durasi": 0.69,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "buka",
+  "nama": "Buka",
+  "kategori": "notifikasi",
+  "sinonim": [
+   "open",
+   "muncul",
+   "notifikasi"
+  ],
+  "durasi": 0.15,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "tutup",
+  "nama": "Tutup",
+  "kategori": "notifikasi",
+  "sinonim": [
+   "close",
+   "hilang",
+   "notifikasi"
+  ],
+  "durasi": 0.15,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "dentum-1",
+  "nama": "Dentum 1",
+  "kategori": "benturan",
+  "sinonim": [
+   "boom",
+   "bass drop",
+   "impact"
+  ],
+  "durasi": 2.0,
+  "sumber": "Kenney, Sci-Fi Sounds"
+ },
+ {
+  "id": "dentum-2",
+  "nama": "Dentum 2",
+  "kategori": "benturan",
+  "sinonim": [
+   "boom",
+   "bass drop",
+   "impact"
+  ],
+  "durasi": 1.0,
+  "sumber": "Kenney, Sci-Fi Sounds"
+ },
+ {
+  "id": "ledakan-1",
+  "nama": "Ledakan 1",
+  "kategori": "benturan",
+  "sinonim": [
+   "explosion",
+   "boom",
+   "ledak"
+  ],
+  "durasi": 0.78,
+  "sumber": "Kenney, Sci-Fi Sounds"
+ },
+ {
+  "id": "ledakan-2",
+  "nama": "Ledakan 2",
+  "kategori": "benturan",
+  "sinonim": [
+   "explosion",
+   "boom",
+   "ledak"
+  ],
+  "durasi": 1.26,
+  "sumber": "Kenney, Sci-Fi Sounds"
+ },
+ {
+  "id": "benturan-logam",
+  "nama": "Benturan logam",
+  "kategori": "benturan",
+  "sinonim": [
+   "metal hit",
+   "impact",
+   "clang"
+  ],
+  "durasi": 0.63,
+  "sumber": "Kenney, Sci-Fi Sounds"
+ },
+ {
+  "id": "medan-energi",
+  "nama": "Medan energi",
+  "kategori": "benturan",
+  "sinonim": [
+   "force field",
+   "energi",
+   "sci-fi"
+  ],
+  "durasi": 0.95,
+  "sumber": "Kenney, Sci-Fi Sounds"
+ },
+ {
+  "id": "pintu-dibanting",
+  "nama": "Pintu dibanting",
+  "kategori": "benturan",
+  "sinonim": [
+   "door slam",
+   "pintu",
+   "brak"
+  ],
+  "durasi": 0.67,
+  "sumber": "Kenney, RPG Audio"
+ },
+ {
+  "id": "kapak",
+  "nama": "Kapak",
+  "kategori": "benturan",
+  "sinonim": [
+   "chop",
+   "potong",
+   "hit"
+  ],
+  "durasi": 0.24,
+  "sumber": "Kenney, RPG Audio"
+ },
+ {
+  "id": "gores-piringan",
+  "nama": "Gores piringan",
+  "kategori": "lucu",
+  "sinonim": [
+   "record scratch",
+   "dj",
+   "berhenti"
+  ],
+  "durasi": 0.14,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "glitch-1",
+  "nama": "Glitch 1",
+  "kategori": "lucu",
+  "sinonim": [
+   "glitch",
+   "rusak",
+   "digital"
+  ],
+  "durasi": 0.02,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "glitch-2",
+  "nama": "Glitch 2",
+  "kategori": "lucu",
+  "sinonim": [
+   "glitch",
+   "rusak",
+   "digital"
+  ],
+  "durasi": 0.01,
+  "sumber": "Kenney, Interface Sounds"
+ },
+ {
+  "id": "derau-komputer",
+  "nama": "Derau komputer",
+  "kategori": "lucu",
+  "sinonim": [
+   "computer",
+   "robot",
+   "data"
+  ],
+  "durasi": 5.0,
+  "sumber": "Kenney, Sci-Fi Sounds"
+ },
+ {
+  "id": "laser-kecil",
+  "nama": "Laser kecil",
+  "kategori": "lucu",
+  "sinonim": [
+   "laser",
+   "pew",
+   "tembak"
+  ],
+  "durasi": 0.24,
+  "sumber": "Kenney, Sci-Fi Sounds"
+ },
+ {
+  "id": "laser-retro",
+  "nama": "Laser retro",
+  "kategori": "lucu",
+  "sinonim": [
+   "laser",
+   "8-bit",
+   "game"
+  ],
+  "durasi": 0.24,
+  "sumber": "Kenney, Sci-Fi Sounds"
+ },
+ {
+  "id": "lendir",
+  "nama": "Lendir",
+  "kategori": "lucu",
+  "sinonim": [
+   "slime",
+   "jorok",
+   "becek"
+  ],
+  "durasi": 0.5,
+  "sumber": "Kenney, Sci-Fi Sounds"
+ },
+ {
+  "id": "semburan-roket",
+  "nama": "Semburan roket",
+  "kategori": "lucu",
+  "sinonim": [
+   "rocket",
+   "thruster",
+   "terbang"
+  ],
+  "durasi": 5.0,
+  "sumber": "Kenney, Sci-Fi Sounds"
+ },
+ {
+  "id": "langkah-kaki",
+  "nama": "Langkah kaki",
+  "kategori": "benda",
+  "sinonim": [
+   "footstep",
+   "jalan",
+   "kaki"
+  ],
+  "durasi": 0.24,
+  "sumber": "Kenney, RPG Audio"
+ },
+ {
+  "id": "pintu-dibuka",
+  "nama": "Pintu dibuka",
+  "kategori": "benda",
+  "sinonim": [
+   "door open",
+   "pintu",
+   "masuk"
+  ],
+  "durasi": 0.92,
+  "sumber": "Kenney, RPG Audio"
+ },
+ {
+  "id": "derit",
+  "nama": "Derit",
+  "kategori": "benda",
+  "sinonim": [
+   "creak",
+   "kayu",
+   "seram"
+  ],
+  "durasi": 0.6,
+  "sumber": "Kenney, RPG Audio"
+ },
+ {
+  "id": "uang-koin",
+  "nama": "Uang koin",
+  "kategori": "benda",
+  "sinonim": [
+   "coins",
+   "uang",
+   "duit"
+  ],
+  "durasi": 0.79,
+  "sumber": "Kenney, RPG Audio"
+ },
+ {
+  "id": "tutup-buku",
+  "nama": "Tutup buku",
+  "kategori": "benda",
+  "sinonim": [
+   "book close",
+   "buku",
+   "selesai"
+  ],
+  "durasi": 0.23,
+  "sumber": "Kenney, RPG Audio"
+ },
+ {
+  "id": "kunci-logam",
+  "nama": "Kunci logam",
+  "kategori": "benda",
+  "sinonim": [
+   "latch",
+   "kunci",
+   "gembok"
+  ],
+  "durasi": 0.26,
+  "sumber": "Kenney, RPG Audio"
+ },
+ {
+  "id": "kocok-kartu",
+  "nama": "Kocok kartu",
+  "kategori": "benda",
+  "sinonim": [
+   "shuffle",
+   "kartu",
+   "acak"
+  ],
+  "durasi": 3.06,
+  "sumber": "Kenney, Casino Audio"
+ },
+ {
+  "id": "lempar-dadu",
+  "nama": "Lempar dadu",
+  "kategori": "benda",
+  "sinonim": [
+   "dice",
+   "dadu",
+   "acak"
+  ],
+  "durasi": 0.62,
+  "sumber": "Kenney, Casino Audio"
+ },
+ {
+  "id": "tumpuk-koin",
+  "nama": "Tumpuk koin",
+  "kategori": "benda",
+  "sinonim": [
+   "chips",
+   "koin",
+   "tumpuk"
+  ],
+  "durasi": 0.21,
+  "sumber": "Kenney, Casino Audio"
+ },
+ {
+  "id": "jingle-saksofon-1",
+  "nama": "Jingle saksofon 1",
+  "kategori": "jingle",
+  "sinonim": [
+   "jingle",
+   "intro",
+   "saxophone"
+  ],
+  "durasi": 0.36,
+  "sumber": "Kenney, Music Jingles"
+ },
+ {
+  "id": "jingle-saksofon-2",
+  "nama": "Jingle saksofon 2",
+  "kategori": "jingle",
+  "sinonim": [
+   "jingle",
+   "intro",
+   "saxophone"
+  ],
+  "durasi": 0.39,
+  "sumber": "Kenney, Music Jingles"
+ },
+ {
+  "id": "jingle-8bit-1",
+  "nama": "Jingle 8-bit 1",
+  "kategori": "jingle",
+  "sinonim": [
+   "jingle",
+   "game",
+   "retro"
+  ],
+  "durasi": 1.76,
+  "sumber": "Kenney, Music Jingles"
+ },
+ {
+  "id": "jingle-8bit-2",
+  "nama": "Jingle 8-bit 2",
+  "kategori": "jingle",
+  "sinonim": [
+   "jingle",
+   "game",
+   "retro"
+  ],
+  "durasi": 0.58,
+  "sumber": "Kenney, Music Jingles"
+ },
+ {
+  "id": "jingle-steel-drum",
+  "nama": "Jingle steel drum",
+  "kategori": "jingle",
+  "sinonim": [
+   "jingle",
+   "tropis",
+   "pantai"
+  ],
+  "durasi": 0.93,
+  "sumber": "Kenney, Music Jingles"
+ },
+ {
+  "id": "jingle-hit-1",
+  "nama": "Jingle hit 1",
+  "kategori": "jingle",
+  "sinonim": [
+   "jingle",
+   "stinger",
+   "intro"
+  ],
+  "durasi": 0.27,
+  "sumber": "Kenney, Music Jingles"
+ },
+ {
+  "id": "jingle-hit-2",
+  "nama": "Jingle hit 2",
+  "kategori": "jingle",
+  "sinonim": [
+   "jingle",
+   "stinger",
+   "intro"
+  ],
+  "durasi": 0.62,
+  "sumber": "Kenney, Music Jingles"
+ },
+ {
+  "id": "jingle-ceria",
+  "nama": "Jingle ceria",
+  "kategori": "jingle",
+  "sinonim": [
+   "jingle",
+   "lucu",
+   "ceria"
+  ],
+  "durasi": 0.49,
+  "sumber": "Kenney, Music Jingles"
+ }
+]

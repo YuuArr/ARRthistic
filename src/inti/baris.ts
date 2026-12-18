@@ -11,6 +11,18 @@ export const urutanBaris = (p: Proyek): Baris[] => p.baris ?? URUTAN_BARIS;
 export const barisTambahan = (b: Baris) => !(URUTAN_BARIS as Baris[]).includes(b);
 export const barisKlip = (p: Proyek): Baris[] => urutanBaris(p).filter((b) => jenisBaris(b) === 'video' || jenisBaris(b) === 'suara');
 
+const NAMA_JENIS = { video: 'video', suara: 'suara', efek: 'efek' } as const;
+const AWAL_NOMOR = { video: 3, suara: 1, efek: 2 } as const;
+
+/** Nama baris tambahan berikutnya (mis. "suara2"), atau null bila sudah 6. */
+export function namaBarisBaru(p: Proyek, jenis: 'video' | 'suara' | 'efek'): Baris | null {
+  const urut = urutanBaris(p);
+  if (urut.filter((b) => jenisBaris(b) === jenis && barisTambahan(b)).length >= BATAS_BARIS_TAMBAHAN) return null;
+  let nomor: number = AWAL_NOMOR[jenis];
+  while (urut.includes(`${NAMA_JENIS[jenis]}${nomor}` as Baris)) nomor++;
+  return `${NAMA_JENIS[jenis]}${nomor}` as Baris;
+}
+
 const LABEL_TETAP: Record<string, string> = {
   teks: 'Teks', efek: 'Efek', overlay: 'Overlay', video2: 'Video 2', video1: 'Video 1', musik: 'Musik', narasi: 'Narasi',
 };

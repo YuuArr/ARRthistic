@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { argsAudio, argsBersih, argsFrameFoto, argsMux, argsNormalisasi, argsProbe, argsProxy } from '../../src/media/ffmpeg-args';
 import { bacaProbe } from '../../src/media/probe';
-import { buatProyek, type Bahan, type Klip } from '../../src/inti/model';
+import { buatProyek, URUTAN_BARIS, type Bahan, type Klip } from '../../src/inti/model';
 
 const ada = (() => {
   try {
@@ -95,5 +95,26 @@ describe.skipIf(!ada)('ffmpeg sungguhan', () => {
     const sunyi = join(dir, 'sunyi.m4a');
     ff(argsAudio({ ...p, klip: [k('1', { bisu: true })] }, (x) => x.path, sunyi));
     expect(probe(sunyi).info.durasi).toBeCloseTo(1, 1);
+  });
+
+  it('suara_efek_ogg_bawaan_ikut_tercampur_di_ekspor', () => {
+    // Berkas asli dari public/suara: klik 10 ms (terpendek) dan dentum 2 detik, di baris Suara 1.
+    const bahan = (id: string, path: string): Bahan => ({ id, path, pathKerja: null, pathProxy: null, ...probe(path) });
+    const klik = bahan('k', 'public/suara/klik-lembut.ogg');
+    const dentum = bahan('d', 'public/suara/dentum-1.ogg');
+    expect(klik.jenis).toBe('audio');
+    const k = (id: string, bahanId: string, mulai: number, durasi: number): Klip => ({
+      id, bahanId, baris: 'suara1', mulai, durasi, masuk: 0, kecepatan: 1, volume: 1, bisu: false,
+      fadeMasuk: 0, fadeKeluar: 0, paskan: 'isi', campur: 'normal', opasitas: 1,
+    });
+    const p = {
+      ...buatProyek('uji', '9:16', 30),
+      baris: [...URUTAN_BARIS, 'suara1' as const],
+      bahan: [klik, dentum],
+      klip: [k('1', 'k', 0, 1), k('2', 'd', 15, 60)],
+    };
+    const keluar = join(dir, 'sfx.m4a');
+    ff(argsAudio(p, (x) => x.path, keluar, { samakanVolume: true }));
+    expect(probe(keluar).info.durasi).toBeCloseTo(2.5, 1);
   });
 });

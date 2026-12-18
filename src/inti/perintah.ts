@@ -1,7 +1,7 @@
 // Perintah murni atas proyek + riwayat urungkan/ulangi.
 // Aturan: klip di baris yang sama tidak boleh bertumpuk; balok efek dan teks boleh bertumpuk.
 import { CROP_MAKS_SISI, type Bahan, type BalokEfek, type BalokTeks, type Baris, type Crop, type Klip, type NilaiParam, type Proyek, type Transisi } from './model';
-import { BATAS_BARIS_TAMBAHAN, barisTambahan, jenisBaris, labelBaris, urutanBaris } from './baris';
+import { BATAS_BARIS_TAMBAHAN, barisTambahan, jenisBaris, labelBaris, namaBarisBaru, urutanBaris } from './baris';
 import { akhirItem, daftarPotongan, klipBaris, potonganTerdekat, tetangga } from './timeline';
 import { keFrame } from './waktu';
 
@@ -458,17 +458,11 @@ export const hapusRapat = (ids: string[]) =>
 
 // ---- Baris tambahan (seperti track Premiere) ----
 
-const NAMA_JENIS = { video: 'video', suara: 'suara', efek: 'efek' } as const;
-const AWAL_NOMOR = { video: 3, suara: 1, efek: 2 } as const;
-
 export const tambahBaris = (jenis: 'video' | 'suara' | 'efek') =>
   perintah(`Tambah baris ${jenis}`, (p) => {
     const urut = [...urutanBaris(p)];
-    const tambahan = urut.filter((b) => jenisBaris(b) === jenis && barisTambahan(b));
-    if (tambahan.length >= BATAS_BARIS_TAMBAHAN) throw new Error(`Baris ${jenis} tambahan paling banyak ${BATAS_BARIS_TAMBAHAN}.`);
-    let nomor: number = AWAL_NOMOR[jenis];
-    while (urut.includes(`${NAMA_JENIS[jenis]}${nomor}` as Baris)) nomor++;
-    const baru = `${NAMA_JENIS[jenis]}${nomor}` as Baris;
+    const baru = namaBarisBaru(p, jenis);
+    if (!baru) throw new Error(`Baris ${jenis} tambahan paling banyak ${BATAS_BARIS_TAMBAHAN}.`);
     if (jenis === 'video') {
       // Di atas baris video tertinggi (Overlay tetap paling atas).
       urut.splice(urut.findIndex((b) => /^video\d+$/.test(b)), 0, baru);
