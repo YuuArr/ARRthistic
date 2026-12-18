@@ -9,6 +9,7 @@
   import { PratinjauEfek } from './efek/pratinjau-efek';
   import { Pustaka } from './efek/pustaka';
   import { siapkanFont } from './render/font';
+  import { berkasFont } from './media/font-pengguna';
   import Galeri from './ui/Galeri.svelte';
   import { buatAlatEkspor } from './ekspor/alat-nyata';
   import type { Proyek } from './inti/model';
@@ -337,8 +338,10 @@
       if (arrt && !editor) void buka(arrt);
       else if (editor) {
         const efek = paths.filter((p) => /\.(efek|cube)$/i.test(p));
-        const media = paths.filter((p) => !/\.(arrt|efek|cube)$/i.test(p));
+        const font = paths.filter(berkasFont);
+        const media = paths.filter((p) => !/\.(arrt|efek|cube)$/i.test(p) && !berkasFont(p));
         if (efek.length) void editor.pasang(efek);
+        if (font.length) void editor.masukkanFontDari(font);
         if (media.length) void editor.impor(media);
       }
     }).then((f) => (lepasJatuh = f));
@@ -409,6 +412,7 @@
           <div class="layar">
             <Pratinjau
               proyek={editor.proyek}
+              versiFont={editor.versiFont}
               {pustaka}
               urlDari={(p) => backend.urlDari(p)}
               bind:pemutar={editor.pemutar}

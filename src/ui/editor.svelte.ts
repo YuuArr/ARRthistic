@@ -11,7 +11,7 @@ import { gambarFramePng } from '../ekspor/frame-gambar';
 import { buatResep, pasangBerkas, type UjiShader } from '../efek/pasang';
 import { cekPengganti, keTeksProyek } from '../inti/simpan';
 import {
-  tambahBaris, aturBalok, aturDuck, aturKlip, aturMagnet, aturPenanda, bekukanFrame, duplikat, hapusRapat, salinItem, tempel, type Salinan, gabung, gantiBahan, hapus, potongDi, Riwayat, trim, tambahBahan, tambahEfek, tambahKlip, tambahTeks, tambahTransisi, type Perintah,
+  tambahBaris, tambahFont, aturBalok, aturDuck, aturKlip, aturMagnet, aturPenanda, bekukanFrame, duplikat, hapusRapat, salinItem, tempel, type Salinan, gabung, gantiBahan, hapus, potongDi, Riwayat, trim, tambahBahan, tambahEfek, tambahKlip, tambahTeks, tambahTransisi, type Perintah,
 } from '../inti/perintah';
 import { akhirItem, akhirProyek, klipBaris } from '../inti/timeline';
 import { argsBersih, argsFrameFoto, argsGelombang } from '../media/ffmpeg-args';
@@ -22,7 +22,9 @@ import { AntreanImpor } from '../media/impor';
 import type { Pemutar } from '../render/pemutar';
 import { barisTransisi, barisUntukBahan, barisUntukSuaraEfek, sasaranEfek, type Pilihan } from './aturan';
 import { catatPakai } from './simpanan-lokal';
-import { FILTER_MEDIA, FILTER_PROYEK, T } from './teks-ui';
+import { FILTER_FONT, FILTER_MEDIA, FILTER_PROYEK, T } from './teks-ui';
+import { daftarkanFont } from '../render/font';
+import { berkasFont, keluargaDariPath, FONT_BAWAAN_TEKS } from '../media/font-pengguna';
 
 export type StatusBahan = { tahap: 'menormalisasi' | 'menyiapkan' | 'siap'; persen: number };
 
@@ -43,6 +45,7 @@ export class Editor {
   bersihGagal = $state.raw<Set<string>>(new Set());
   /** Naik tiap kali isi pustaka efek berubah (pasang, simpan resep, hapus). */
   versiPustaka = $state(0);
+  versiFont = $state(0);
   /** Papan salin internal (Ctrl+C / Ctrl+V). */
   papanSalin = $state.raw<{ jenis: Pilihan['jenis']; isi: Salinan } | null>(null);
   /** Alat render ukuran penuh (diisi App) untuk menyimpan frame sebagai gambar. */
@@ -128,9 +131,72 @@ export class Editor {
     const paths = await this.backend.dialogBuka({ judul: 'Masukkan file', filter: FILTER_MEDIA, banyak: true });
     if (!paths?.length) return;
     const efek = paths.filter((p) => /\.(efek|cube)$/i.test(p));
-    const media = paths.filter((p) => !/\.(efek|cube)$/i.test(p));
+    const font = paths.filter(berkasFont);
+    const media = paths.filter((p) => !/\.(efek|cube)$/i.test(p) && !berkasFont(p));
     if (efek.length) await this.pasang(efek);
+    if (font.length) await this.masukkanFontDari(font);
     if (media.length) await this.impor(media);
+  }
+
+  /** Tombol "+ Masukkan font" di panel teks. */
+  async pilihFont() {
+    const paths = await this.backend.dialogBuka({ judul: 'Masukkan font', filter: FILTER_FONT, banyak: true });
+    if (paths?.length) await this.masukkanFontDari(paths);
+  }
+
+  /**
+   * Salin berkas font ke folder data aplikasi, daftarkan, lalu tambahkan ke proyek.
+   * Bila satu balok teks sedang dipilih, font terakhir langsung dipakai (satu langkah urung).
+   */
+  async masukkanFontDari(paths: string[]): Promise<string | null> {
+    let terakhir: string | null = null;
+    for (const asal of paths) {
+      try {
+        const r = await fetch(this.backend.urlDari(asal));
+        if (!r.ok) throw new Error(`berkas tidak bisa dibaca (${r.status})`);
+        const data = await r.arrayBuffer();
+        const keluarga = keluargaDariPath(asal, [...FONT_BAWAAN_TEKS, ...(this.proyek.font ?? []).map((f) => f.keluarga)]);
+        try {
+          await daftarkanFont(keluarga, data.slice(0));
+        } catch {
+          throw new Error('bukan berkas font yang sah atau rusak');
+        }
+        const ext = asal.slice(asal.lastIndexOf('.')).toLowerCase();
+        const aman = keluarga.replace(/[^A-Za-z0-9_-]+/g, '-').slice(0, 40) || 'font';
+        const path = `${await this.backend.folderBeku()}/font-${aman}-${Date.now().toString(36)}${ext}`;
+        const id = await this.backend.tulisMulai(path);
+        try {
+          await this.backend.tulisTambah(id, new Uint8Array(data));
+          await this.backend.tulisSelesai(id);
+        } catch (e) {
+          await this.backend.tulisBatal(id).catch(() => {});
+          throw e;
+        }
+        const pil = this.pilihan;
+        const tambah = tambahFont({ keluarga, path });
+        this.lakukan(pil?.jenis === 'teks' && pil.ids.length ? gabung('Masukkan font', [tambah, ...pil.ids.map((x) => aturBalok(x, { font: keluarga }))]) : tambah);
+        this.versiFont++;
+        terakhir = keluarga;
+        this.beritahu(`Font "${keluarga}" dimasukkan.${pil?.jenis === 'teks' ? ' Dipakai di teks terpilih.' : ' Pilih teks, lalu pilih font ini di panel kanan.'}`);
+      } catch (e) {
+        this.beritahu(`Font ${namaBerkas(asal)} gagal dimasukkan: ${e instanceof Error ? e.message : String(e)}`, true);
+      }
+    }
+    return terakhir;
+  }
+
+  /** Setelah proyek dibuka: muat font pengguna dari folder data. Yang hilang: teks memakai font cadangan. */
+  async muatFontProyek() {
+    const hilang: string[] = [];
+    for (const f of this.proyek.font ?? []) {
+      try {
+        await daftarkanFont(f.keluarga, this.backend.urlDari(f.path));
+      } catch {
+        hilang.push(f.keluarga);
+      }
+    }
+    this.versiFont++;
+    if (hilang.length) this.beritahu(`Font tidak ditemukan: ${hilang.join(', ')}. Teks memakai font cadangan sampai font dimasukkan lagi.`, true);
   }
 
   async impor(paths: string[]): Promise<Bahan[]> {
@@ -364,6 +430,7 @@ export class Editor {
 
   /** Setelah proyek dibuka: buat ulang format kerja/salinan kecil yang hilang (cache dibersihkan) dan gelombang suara. */
   async siapkanSetelahBuka() {
+    void this.muatFontProyek();
     const video = this.proyek.bahan.filter((b) => b.jenis === 'video' && !b.hilang);
     const cache = video.flatMap((b) => [b.pathKerja, b.pathProxy]).filter((x): x is string => !!x);
     const ada = new Map<string, boolean>();

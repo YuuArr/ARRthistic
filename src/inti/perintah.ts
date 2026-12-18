@@ -1,6 +1,6 @@
 // Perintah murni atas proyek + riwayat urungkan/ulangi.
 // Aturan: klip di baris yang sama tidak boleh bertumpuk; balok efek dan teks boleh bertumpuk.
-import { CROP_MAKS_SISI, type Bahan, type BalokEfek, type BalokTeks, type Baris, type Crop, type Klip, type NilaiParam, type Proyek, type Transisi } from './model';
+import { CROP_MAKS_SISI, type Bahan, type BalokEfek, type BalokTeks, type Baris, type Crop, type FontProyek, type Klip, type NilaiParam, type Proyek, type Transisi } from './model';
 import { BATAS_BARIS_TAMBAHAN, barisTambahan, jenisBaris, labelBaris, namaBarisBaru, urutanBaris } from './baris';
 import { akhirItem, daftarPotongan, klipBaris, potonganTerdekat, tetangga } from './timeline';
 import { keFrame } from './waktu';
@@ -320,13 +320,19 @@ export const tambahTeks = (def: DefEfekMinimal, mulai: number, durasi: number, i
   });
 
 // Ubah nilai/aktif balok efek, balok teks, atau transisi.
-export const aturBalok = (id: string, ubah: { nilai?: Record<string, NilaiParam>; aktif?: boolean; durasi?: number; isi?: string; isiKecil?: string }) =>
+export const aturBalok = (
+  id: string,
+  ubah: { nilai?: Record<string, NilaiParam>; aktif?: boolean; durasi?: number; isi?: string; isiKecil?: string; font?: string; tebal?: boolean; miring?: boolean },
+) =>
   perintah('Ubah efek', (p) => ({
     ...p,
     efek: p.efek.map((e) => (e.id === id ? { ...e, ...ubah, nilai: { ...e.nilai, ...ubah.nilai } } : e)),
     teks: p.teks.map((t) => (t.id === id ? { ...t, ...ubah, nilai: { ...t.nilai, ...ubah.nilai } } : t)),
     transisi: p.transisi.map((t) => (t.id === id ? { ...t, nilai: { ...t.nilai, ...ubah.nilai }, durasi: ubah.durasi ?? t.durasi } : t)),
   }));
+
+export const tambahFont = (f: FontProyek) =>
+  perintah('Masukkan font', (p) => ({ ...p, font: [...(p.font ?? []).filter((x) => x.keluarga !== f.keluarga), f] }));
 
 // Transisi dipasang di potongan (dua klip bersentuhan) terdekat dari frame pada baris itu.
 export const tambahTransisi = (def: DefEfekMinimal, baris: Baris, frame: number) =>

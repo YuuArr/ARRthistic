@@ -116,3 +116,19 @@ describe('simpan', () => {
     expect(cekPengganti(p, 'b', { ...p.bahan[1].info, codecVideo: null, durasi: 30 })).toBe('File pengganti harus berisi video, sama seperti aslinya.');
   });
 });
+
+describe('simpan font teks', () => {
+  it('font_proyek_dan_pilihan_teks_ikut_tersimpan_dan_terbuka', () => {
+    const p: Proyek = {
+      ...proyek(),
+      font: [{ keluarga: 'Pop', path: 'C:\\Users\\a\\AppData\\beku\\font-Pop-x.ttf' }],
+      teks: [{ id: 't1', efekId: 'bab', mulai: 0, durasi: 30, isi: 'Hai', isiKecil: '', nilai: {}, aktif: true, font: 'Pop', tebal: false, miring: true }],
+    };
+    const r = dariTeksProyek(keTeksProyek(p, PATH), PATH);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.proyek.font).toEqual(p.font);
+      expect(r.proyek.teks[0]).toMatchObject({ font: 'Pop', tebal: false, miring: true });
+    }
+  });
+});

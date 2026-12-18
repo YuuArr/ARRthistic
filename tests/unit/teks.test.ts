@@ -58,3 +58,21 @@ describe('tata teks', () => {
     expect(potongHuruf(t, 0.5).baris.map((b) => b.penuh)).toEqual(['XY', 'ab cd']);
   });
 });
+
+describe('font pilihan per teks', () => {
+  it('font, tebal, miring dari balok menimpa gaya; kosong = ikut gaya', async () => {
+    const { gayaBalok } = await import('../../src/render/teks');
+    const g = gaya('tengah');
+    expect(gayaBalok(g, {})).toEqual(g);
+    expect(gayaBalok(g, { font: 'Poppins', tebal: false, miring: true })).toMatchObject({ font: 'Poppins', berat: 400, miring: true });
+    expect(gayaBalok(g, { tebal: true }).berat).toBe(700);
+  });
+
+  it('miring masuk ke font CSS semua baris, termasuk teks kecil', () => {
+    const t = tataTeks({ isi: 'Pulang', isiKecil: 'bab', lebar: 1080, tinggi: 1920, gaya: { ...gaya('bab'), miring: true }, ukur });
+    expect(t.baris.every((b) => b.font.startsWith('italic '))).toBe(true);
+    expect(t.baris[1].font).toBe('italic 600 80px "Cormorant Garamond"');
+    const tegak = tataTeks({ isi: 'Pulang', isiKecil: '', lebar: 1080, tinggi: 1920, gaya: gaya('tengah'), ukur });
+    expect(tegak.baris[0].font).toBe('600 80px "Cormorant Garamond"');
+  });
+});

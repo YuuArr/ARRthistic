@@ -28,6 +28,7 @@ I edit narrated story videos on a mid-range laptop (Core i5-11300H, Iris Xe, 8 G
   | Text | 17 | dramatic centre text, typewriter, chapter card, lower third |
 
 - **63 sound effects** (whooshes, pops, dings, booms, glitches, jingles) from Kenney, CC0. Press ▶ in the gallery's Sound tab to listen, click to drop it at the playhead on its own Sound row.
+- **Any font for text.** Each text block can use Inter, Cormorant Garamond or your own `.ttf`/`.otf`/`.woff2` file, with Bold and Italic buttons.
 - **Effects are small files, not code.** A `.efek` file is JSON with a GLSL shader, a recipe that stacks other effects, a text style, or a colour LUT. Install one by dropping it on the window. `.cube` LUTs from other tools also work. See [docs/format-efek.md](docs/format-efek.md).
 - **Save your own look.** Tweak an effect, then click *Simpan sebagai efek saya* to keep it.
 - **The everyday tools are one key away.** Shortcut letters come from Indonesian words and fit a 60 % keyboard: split (`P`, *potong*), trim to the playhead (`A`/`U`, *awal*/*ujung*), mute (`B`, *bisu*), crop (`T`, *tepi*), replace a clip's file (`G`, *ganti*). Press `?` in the app for the full list.

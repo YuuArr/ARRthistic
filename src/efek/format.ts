@@ -29,6 +29,8 @@ export interface DefTeks {
   ukuran: number;
   warna: string;
   latar: string | null;
+  /** Dari pilihan per balok (tidak ditulis di berkas .efek). */
+  miring?: boolean;
 }
 
 export interface DefEfek {

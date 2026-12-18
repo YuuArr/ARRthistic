@@ -19,8 +19,10 @@
     onKlikTitik?: (x: number, y: number) => void;
     /** Frame awal saat panel dibuat (mis. setelah panel dipindah tempat). */
     frameAwal?: number;
+    /** Naik saat font pengguna selesai dimuat: frame digambar ulang. */
+    versiFont?: number;
   }
-  let { proyek, pustaka, urlDari, modeCek = false, pemutar = $bindable(), onFrame, onKlikTitik, frameAwal = 0 }: Props = $props();
+  let { proyek, pustaka, urlDari, modeCek = false, pemutar = $bindable(), onFrame, onKlikTitik, frameAwal = 0, versiFont = 0 }: Props = $props();
 
   const SISI_PENDEK = 540;
   let kanvas: HTMLCanvasElement;
@@ -65,6 +67,7 @@
   // Proyek berubah (edit/undo) saat diam → gambar ulang frame sekarang.
   $effect(() => {
     void proyek;
+    void versiFont;
     if (pemutar && !pemutar.berjalan) void pemutar.ke(pemutar.frame);
   });
 

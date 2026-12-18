@@ -143,6 +143,13 @@ Suara efek tidak ditaruh di Narasi atau Musik, jadi musik tidak ikut mengecil. S
 1. Pilih gaya teks dari galeri (tab **Teks**) atau ketik, misalnya `bab` atau `ketik`.
 2. Pilih balok teks, lalu tulis isinya di panel Pengaturan. Beberapa gaya punya **teks kecil** (misalnya jabatan di bawah nama).
 3. Ubah warna dan ukuran bila perlu.
+4. **Font:** pilih dari daftar. **Ikuti gaya** memakai font bawaan gaya teks itu. Font yang selalu ada: Inter dan Cormorant Garamond.
+5. **Tebal** dan **Miring:** tekan untuk menyalakan atau mematikan. Font yang tidak punya versi miring asli dimiringkan otomatis.
+6. **+ Masukkan font:** pilih file `.ttf`, `.otf`, `.woff`, atau `.woff2` (misalnya font yang Anda unduh). Cara lain: seret file font ke jendela.
+   - Bila sebuah teks sedang dipilih, font baru langsung dipakai. Font juga muncul di daftar untuk teks lain di proyek ini.
+   - File font disalin ke folder data aplikasi, jadi tetap ada walau file aslinya dihapus.
+   - Bila proyek dibuka di laptop lain, font itu belum ada di sana. Teks memakai font cadangan dan muncul pesan. Masukkan file font yang sama lagi.
+   - Pastikan lisensi font mengizinkan dipakai di video, terutama untuk video komersial.
 
 ## 8. Mengatur klip
 

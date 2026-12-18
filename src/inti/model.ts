@@ -101,6 +101,17 @@ export interface BalokTeks {
   isiKecil: string;
   nilai: Record<string, NilaiParam>;
   aktif: boolean;
+  /** Keluarga font pilihan; kosong = ikut gaya teks. */
+  font?: string;
+  /** Kosong = ketebalan ikut gaya teks. */
+  tebal?: boolean;
+  miring?: boolean;
+}
+
+/** Font yang dimasukkan pengguna (salinan di folder data aplikasi). */
+export interface FontProyek {
+  keluarga: string;
+  path: string;
 }
 
 export interface Proyek {
@@ -121,6 +132,7 @@ export interface Proyek {
   duck?: number;
   /** Penanda di timeline (frame, urut naik). */
   penanda?: number[];
+  font?: FontProyek[];
 }
 
 export const EKSTENSI_PROYEK = '.arrt';
@@ -297,8 +309,19 @@ function cekProyek(x: unknown): Proyek {
     teks(o.isiKecil, `${n}.isiKecil`);
     cekNilai(o.nilai, `${n}.nilai`);
     benar(o.aktif, `${n}.aktif`);
+    if (o.font !== undefined) teks(o.font, `${n}.font`);
+    if (o.tebal !== undefined) benar(o.tebal, `${n}.tebal`);
+    if (o.miring !== undefined) benar(o.miring, `${n}.miring`);
     return teks(o.id, `${n}.id`);
   });
+  if (p.font !== undefined) {
+    const keluarga = daftar(p.font, 'font').map((f, i) => {
+      const o = objek(f, `font[${i}]`);
+      teks(o.path, `font[${i}].path`);
+      return teks(o.keluarga, `font[${i}].keluarga`).trim() || gagal(`font[${i}].keluarga kosong`);
+    });
+    tunggal(keluarga, 'font');
+  }
 
   tunggal([...klip, ...efek, ...transisi, ...teksBalok], 'item');
   return p as unknown as Proyek;

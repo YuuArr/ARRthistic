@@ -56,3 +56,30 @@ describe('model proyek', () => {
     expect(pathRelatif('d:\\Proyek\\p.arrt', 'D:\\Proyek\\a.mp4')).toBe('a.mp4');
   });
 });
+
+describe('font teks', () => {
+  const teksSah = { id: 't1', efekId: 'bab', mulai: 0, durasi: 30, isi: 'Hai', isiKecil: '', nilai: {}, aktif: true };
+
+  test('validasi_terima_font_proyek_dan_gaya_teks', () => {
+    const p = {
+      ...buatProyek('A', '9:16', 30),
+      font: [{ keluarga: 'Poppins', path: 'C:\\data\\beku\\font-poppins.ttf' }],
+      teks: [{ ...teksSah, font: 'Poppins', tebal: true, miring: false }],
+    };
+    const r = validasiProyek(JSON.parse(JSON.stringify(p)));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.proyek.teks[0]).toMatchObject({ font: 'Poppins', tebal: true, miring: false });
+  });
+
+  test('validasi_tolak_font_rusak', () => {
+    const dasar = buatProyek('A', '9:16', 30);
+    const salah: unknown[] = [
+      { ...dasar, font: [{ keluarga: '', path: 'a.ttf' }] },
+      { ...dasar, font: [{ keluarga: 'A', path: 'a.ttf' }, { keluarga: 'A', path: 'b.ttf' }] },
+      { ...dasar, font: 'Poppins' },
+      { ...dasar, teks: [{ ...teksSah, tebal: 'ya' }] },
+      { ...dasar, teks: [{ ...teksSah, font: 5 }] },
+    ];
+    for (const p of salah) expect(validasiProyek(p).ok).toBe(false);
+  });
+});

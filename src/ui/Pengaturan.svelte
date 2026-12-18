@@ -5,6 +5,7 @@
   import type { Editor } from './editor.svelte';
   import { namaBerkas } from './editor.svelte';
   import KontrolParam from './KontrolParam.svelte';
+  import { FONT_BAWAAN_TEKS } from '../media/font-pengguna';
   import { LABEL_CAMPUR, LABEL_PASKAN, T } from './teks-ui';
 
   let { editor }: { editor: Editor } = $props();
@@ -22,6 +23,9 @@
   const def = $derived(balok ? editor.pustaka.dapat(balok.efekId) : undefined);
   const teksBalok = $derived(pil?.jenis === 'teks' ? p.teks.find((x) => x.id === pil.ids[0]) : undefined);
   const aktif = $derived(balok && 'aktif' in balok ? balok.aktif : true);
+  const daftarFont = $derived([...FONT_BAWAAN_TEKS, ...(p.font ?? []).map((f) => f.keluarga)]);
+  const tebal = $derived(teksBalok?.tebal ?? (def?.teks?.berat ?? 400) >= 600);
+  const miring = $derived(teksBalok?.miring ?? false);
 
   let namaResep = $state<string | null>(null);
   async function simpanResep() {
@@ -155,6 +159,21 @@
         <span>Teks kecil (boleh kosong)</span>
         <input type="text" value={teksBalok.isiKecil} onchange={(e) => editor.aturBalokTerpilih({ isiKecil: (e.currentTarget as HTMLInputElement).value })} />
       </label>
+      <label class="kolom">
+        <span>Font</span>
+        <select data-uji="pilih-font" value={teksBalok.font ?? ''} style:font-family={`"${teksBalok.font ?? def?.teks?.font ?? 'Inter'}"`}
+          onchange={(e) => editor.aturBalokTerpilih({ font: (e.currentTarget as HTMLSelectElement).value || undefined })}>
+          <option value="">Ikuti gaya ({def?.teks?.font ?? 'Inter'})</option>
+          {#each daftarFont as f (f)}
+            <option value={f} style:font-family={`"${f}"`}>{f}</option>
+          {/each}
+        </select>
+      </label>
+      <div class="tombol">
+        <button class:aktif={tebal} aria-pressed={tebal} title="Huruf tebal" onclick={() => editor.aturBalokTerpilih({ tebal: !tebal })}><b>B</b> Tebal</button>
+        <button class:aktif={miring} aria-pressed={miring} title="Huruf miring" onclick={() => editor.aturBalokTerpilih({ miring: !miring })}><i>I</i> Miring</button>
+        <button title="Pakai file font sendiri (.ttf, .otf, .woff, .woff2)" onclick={() => editor.pilihFont()}>+ Masukkan font</button>
+      </div>
     {/if}
     {#if pil.jenis === 'transisi'}
       <label class="kolom">

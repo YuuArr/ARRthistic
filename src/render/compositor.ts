@@ -8,7 +8,8 @@ import { nilaiPada } from '../inti/interpolasi';
 import { keadaanAnimasi } from './animasi-teks';
 import { type Fbo, type NilaiUniform, Penggambar, ukuranGambar } from './gl';
 import { rencanaFrame, type SumberKlip } from './rencana';
-import { gambarTeks, pengukurKanvas, tataTeks } from './teks';
+import { gambarTeks, gayaBalok, pengukurKanvas, tataTeks } from './teks';
+import { versiFont } from './font';
 
 export type Rotasi = 0 | 90 | 180 | 270;
 
@@ -256,9 +257,9 @@ export function gambarFrame(
       } else {
         const kanvas = kanvasTeksUntuk(l.balok.id, g.lebar, g.tinggi);
         const nilai = nilaiPada(l.def, l.balok.nilai, l.progres);
-        const gaya = { ...l.def.teks!, ...pilihGaya(nilai) };
+        const gaya = gayaBalok({ ...l.def.teks!, ...pilihGaya(nilai) }, l.balok);
         const anim = keadaanAnimasi(gaya.animasi, l.progres, l.durasiDetik);
-        const kunci = JSON.stringify([l.balok.isi, l.balok.isiKecil, gaya, g.lebar, g.tinggi, anim]);
+        const kunci = JSON.stringify([l.balok.isi, l.balok.isiKecil, gaya, g.lebar, g.tinggi, anim, versiFont()]);
         if (kanvas.kunci !== kunci) {
           const ctx = kanvas.kanvas.getContext('2d') as CanvasRenderingContext2D;
           const tata = tataTeks({ isi: l.balok.isi, isiKecil: l.balok.isiKecil, lebar: g.lebar, tinggi: g.tinggi, gaya, ukur: pengukurKanvas(ctx) });

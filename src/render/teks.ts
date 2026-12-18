@@ -45,7 +45,17 @@ export function bungkus(teks: string, maks: number, ukur: (t: string) => number)
   return hasil;
 }
 
-export const fontCss = (berat: number, ukuran: number, keluarga: string) => `${berat} ${ukuran}px "${keluarga}"`;
+export const fontCss = (berat: number, ukuran: number, keluarga: string, miring = false) =>
+  `${miring ? 'italic ' : ''}${berat} ${ukuran}px "${keluarga}"`;
+
+/** Pilihan font per balok teks menimpa gaya bawaan efek; yang kosong ikut gaya. */
+export function gayaBalok(gaya: DefTeks, b: { font?: string; tebal?: boolean; miring?: boolean }): DefTeks {
+  const hasil = { ...gaya };
+  if (b.font) hasil.font = b.font;
+  if (b.tebal !== undefined) hasil.berat = b.tebal ? 700 : 400;
+  if (b.miring !== undefined) hasil.miring = b.miring;
+  return hasil;
+}
 
 export function tataTeks(o: { isi: string; isiKecil: string; lebar: number; tinggi: number; gaya: DefTeks; ukur: Pengukur }): TataHasil {
   const { lebar, tinggi, gaya, ukur } = o;
@@ -53,7 +63,7 @@ export function tataTeks(o: { isi: string; isiKecil: string; lebar: number; ting
   const maks = lebar * LEBAR_MAKS;
   const blok = (teks: string, keluarga: string, berat: number, ukuranGaya: number, spasi: number, rata: BarisTeks['rata']): BarisTeks[] => {
     const ukuran = Math.round(ukuranGaya * skala * 100) / 100;
-    const font = fontCss(berat, ukuran, keluarga);
+    const font = fontCss(berat, ukuran, keluarga, gaya.miring);
     return bungkus(teks, maks, (t) => ukur(t, ukuran, spasi, font)).map((t) => ({
       teks: t, font, ukuran, spasi, rata, warna: gaya.warna, x: 0, y: 0,
     }));

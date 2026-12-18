@@ -65,6 +65,7 @@ Isi kolom **Hasil** dengan ✓ atau ✗. Tulis apa yang terjadi di **Catatan**, 
 | 48 | Ketik `lumetri`, pasang Koreksi warna. Geser Bayangan +60 lalu Terang −60 pada video langit cerah | Bagian gelap terangkat, langit tidak putih terbakar; video lama yang sudah memakai Koreksi warna tampak sama seperti sebelumnya | | |
 | 49 | Klik di tengah klip video di timeline (tanpa menyeret) | Klip terpilih, playhead pindah ke titik yang diklik, klip tidak bergeser | | |
 | 50 | Ctrl+G, tab Suara: tekan ▶ pada Wus naik 1, lalu klik kartunya di sambungan dua klip. Klik lagi di titik yang sama, lalu ekspor | Suara terdengar saat ▶ ditekan; masuk ke Suara 1 lalu Suara 2; ada di hasil ekspor; musik tidak mengecil | | |
+| 51 | Pasang teks Bab modern. Di panel kanan pilih font Cormorant Garamond, matikan Tebal, nyalakan Miring. Lalu + Masukkan font: pilih file .ttf dari C:\Windows\Fonts (mis. arial.ttf). Simpan, tutup, buka lagi proyeknya, lalu ekspor | Pratinjau langsung berubah tiap pilihan; font baru dipakai teks terpilih; setelah dibuka lagi font tetap; hasil ekspor sama dengan pratinjau | | |
 
 ## Bila ada ✗
 

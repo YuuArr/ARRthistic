@@ -68,4 +68,5 @@ export const FILTER_MEDIA = [
   { nama: 'Video, foto, dan suara', ekstensi: ['mp4', 'mov', 'm4v', 'mkv', 'webm', 'avi', 'jpg', 'jpeg', 'png', 'webp', 'bmp', 'mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac'] },
   { nama: 'Efek ARRthistic dan LUT warna', ekstensi: ['efek', 'cube'] },
 ];
+export const FILTER_FONT = [{ nama: 'Font (TrueType, OpenType, WOFF)', ekstensi: ['ttf', 'otf', 'woff', 'woff2'] }];
 export const FILTER_PROYEK = [{ nama: 'Proyek ARRthistic', ekstensi: ['arrt'] }];
