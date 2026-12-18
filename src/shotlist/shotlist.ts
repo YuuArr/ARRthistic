@@ -247,7 +247,7 @@ export function cocokkan(frasa: string, efek: DefEfek[], jenis: DefEfek['jenis']
 // ---- Kamus istilah Premiere Pro / editor umum ----
 
 interface GayaTeks { font?: string; ukuran?: number; warna?: string }
-type HasilKamus = { efek: string; nilai?: Record<string, NilaiParam> } | { abaikan: string } | { gaya: GayaTeks } | { preset: string | null };
+type HasilKamus = { efek: string; nilai?: Record<string, NilaiParam>; titik?: boolean } | { abaikan: string } | { gaya: GayaTeks } | { preset: string | null };
 interface Aturan { pola: RegExp; hasil: (m: RegExpExecArray, s: string) => HasilKamus[] }
 
 const angka = (s: string) => Number(s.replace(',', '.'));
@@ -273,12 +273,16 @@ function gayaDari(s: string): GayaTeks {
 
 const KAMUS: Aturan[] = [
   { pola: /lumetri\s+hsl|hsl\s+secondary/i, hasil: () => [{ abaikan: 'HSL secondary belum ada; pakai Koreksi warna bila perlu.' }] },
-  { pola: /lumetri\s+preset\s*(?:['"‘’“”]([^'"‘’“”]+)['"‘’“”])?/i, hasil: (m) => [{ preset: m[1]?.trim() ?? null }] },
+  { pola: /lumetri\s*:?\s*preset\s*(?:['"‘’“”]([^'"‘’“”]+)['"‘’“”])?/i, hasil: (m) => [{ preset: m[1]?.trim() ?? null }] },
   { pola: /ken\s*burns/i, hasil: (_m, s) => [{ efek: /kiri|left/i.test(s) ? 'ken-burns-kiri' : 'ken-burns-kanan', nilai: skala(s) }] },
   { pola: /\bnoise\s*(\d+(?:[.,]\d+)?)\s*%?/i, hasil: (m) => [{ efek: 'grain', nilai: { kuat: Math.min(100, Math.round(angka(m[1]) * 3)) } }] },
   { pola: /^(?!.*ken\s*burns).*\bscale\s*\d/i, hasil: (_m, s) => [{ efek: 'zoom-pelan', nilai: skala(s) }] },
   { pola: /gaussian\s+blur|camera\s+blur|\bblur\s+\d/i, hasil: () => [{ efek: 'kabur' }] },
-  { pola: /\bsaturation\s*(\d+)\s*%?/i, hasil: (m) => [{ efek: 'koreksi-warna', nilai: { saturasi: Math.min(200, Number(m[1])) } }] },
+  { pola: /\bsaturation\s*(?:turun|naik|down|up)?\s*(?:ke|to|jadi)?\s*(\d+)\s*%?/i, hasil: (m) => [{ efek: 'koreksi-warna', nilai: { saturasi: Math.min(200, Number(m[1])) } }] },
+  { pola: /lumetri\s*:?\s*vignette/i, hasil: (_m, s) => [{ efek: /kuat|strong|-\s*[2-9]|lebih/i.test(s) ? 'vignette-kuat' : 'vignette' }] },
+  { pola: /\bguncang(?:an)?\s*:|camera\s+shake/i, hasil: (_m, s) => [{ efek: /kuat|keras|strong|hard/i.test(s) ? 'guncangan-kuat' : 'guncangan' }] },
+  { pola: /^zoom\s+(?:ke|in|masuk|to)\b/i, hasil: () => [{ efek: 'zoom-pelan', titik: true }] },
+  { pola: /\b(?:audio|suara)\s+asli\b/i, hasil: () => [{ abaikan: 'Suara klip diatur di panel klip (volume/bisu).' }] },
   { pola: /overlay\s+debu|dust\s+overlay/i, hasil: () => [{ efek: 'debu-goresan' }] },
   { pola: /\bspeed\s*\d|\bkecepatan\s*\d|slow\s*-?\s*mo/i, hasil: () => [{ abaikan: 'Kecepatan diatur di panel klip.' }] },
   { pola: /\bmute\b|\bbisu\b/i, hasil: () => [{ abaikan: 'Bisu diatur di panel klip.' }] },
@@ -297,8 +301,8 @@ function terjemahkan(p: string): HasilKamus[] | null {
 }
 
 const KAMUS_TRANSISI: [RegExp, string, Record<string, NilaiParam>?][] = [
-  [/dip\s+to\s+black|fade\s+to\s+black|celup\s+hitam/i, 'fade-hitam'],
-  [/dip\s+to\s+white|fade\s+to\s+white|celup\s+putih/i, 'dip-warna', { warna: '#ffffff' }],
+  [/dip\s+to\s+black|fade\s+(?:to|from)\s+black|fade\s+(?:dari|ke)\s+hitam|celup\s+hitam/i, 'fade-hitam'],
+  [/dip\s+to\s+white|fade\s+(?:to|from)\s+white|fade\s+(?:dari|ke)\s+putih|celup\s+putih/i, 'dip-warna', { warna: '#ffffff' }],
   [/cross\s*dissolve|film\s+dissolve|crossfade|\bdissolve\b/i, 'larut'],
   [/white\s+flash|\bflash\b/i, 'kilat-putih'],
 ];
@@ -409,6 +413,8 @@ export function rencanakanShotlist(baris: BarisShot[], efek: DefEfek[], p: Proye
           const def = dapat(h.efek);
           // Scale/Opacity di baris teks adalah animasi teks, bukan zoom gambar.
           if (adaTeks && h.efek === 'zoom-pelan') cocok.push({ frasa: f, def: null, yakin: true, alasan: 'Animasi teks: ikut gaya teks.' });
+          else if (h.titik && b.efek.some((x) => x !== f && /ken\s*burns|\bscale\s*\d/i.test(x)))
+            cocok.push({ frasa: f, def: null, yakin: true, alasan: 'Ken Burns/Scale di baris ini sudah memperbesar gambar; arahkan titiknya lewat Crop bila perlu.' });
           else cocok.push({ frasa: f, def: def ?? null, yakin: !!def, ...(h.nilai ? { nilai: h.nilai } : {}) });
         }
       }

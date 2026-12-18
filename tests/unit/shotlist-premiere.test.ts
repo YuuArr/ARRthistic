@@ -164,3 +164,46 @@ describe('xlsx', () => {
     expect(() => bacaXlsx(strToU8('bukan zip'))).toThrow(/xlsx/i);
   });
 });
+
+describe('variasi penulisan Premiere', () => {
+  const tabel = [
+    ['No', 'Waktu', 'Efek', 'Transisi'],
+    ['1', '00:00–00:05', "Lumetri: preset 'Hangat-Redup'; Transform Scale 100→104% pelan; AUDIO ASLI ON", 'Fade from black'],
+    ['2', '00:05–00:10', "Ken Burns kanan; Noise 6%; zoom ke tulisan 'Contoh'", 'Fade to black 6 frame'],
+    ['3', '00:10–00:15', 'Lumetri preset; guncangan: Transform Position keyframe acak 6 frame; Lumetri Vignette lebih kuat (-2)', 'Cut'],
+    ['4', '00:15–00:20', 'Lumetri: Saturation turun ke 70 untuk adegan malam; boleh audio asli ON 3 dtk', ''],
+    ['5', '00:20–00:25', 'zoom ke wajah', ''],
+  ];
+  const r = rencanakanShotlist(bacaTabel(tabel), EFEK, proyek());
+  const efekId = (i: number) => r[i].efek.filter((c) => c.def).map((c) => c.def!.id);
+  const merah = r.flatMap((x) => x.efek.filter((c) => !c.def && !c.alasan).map((c) => c.frasa));
+
+  test('tidak_ada_yang_merah', () => {
+    expect(merah).toEqual([]);
+    expect(r.every((x) => !x.transisi || x.transisi.def)).toBe(true);
+  });
+
+  test('lumetri_dengan_titik_dua_dan_saturasi_turun_ke', () => {
+    expect(efekId(0)).toEqual(['hangat-redup', 'zoom-pelan']);
+    expect(r[3].efek.find((c) => c.def?.id === 'koreksi-warna')?.nilai).toEqual({ saturasi: 70 });
+  });
+
+  test('audio_asli_diabaikan_dengan_alasan', () => {
+    expect(r[0].efek.find((c) => /AUDIO/.test(c.frasa))?.alasan).toMatch(/panel klip/);
+    expect(r[3].efek.find((c) => /audio asli/.test(c.frasa))?.alasan).toMatch(/panel klip/);
+  });
+
+  test('guncangan_vignette_dan_zoom_ke_titik', () => {
+    expect(efekId(2)).toEqual(['hangat-redup', 'guncangan', 'vignette-kuat']);
+    expect(efekId(4)).toEqual(['zoom-pelan']);
+    // Baris dengan Ken Burns: "zoom ke ..." tidak menambah zoom kedua.
+    expect(efekId(1)).toEqual(['ken-burns-kanan', 'grain']);
+    expect(r[1].efek.find((c) => /zoom ke/.test(c.frasa))?.alasan).toMatch(/Ken Burns/);
+  });
+
+  test('fade_from_black_jadi_celup_hitam', () => {
+    expect(r[0].transisi?.def?.id).toBe('fade-hitam');
+    expect(r[1].transisi).toMatchObject({ durasi: 6 });
+    expect(r[1].transisi?.def?.id).toBe('fade-hitam');
+  });
+});

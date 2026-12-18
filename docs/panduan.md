@@ -180,7 +180,7 @@ Kolom yang dibaca (dari judul kolom; huruf besar/kecil bebas). Kolom lain sepert
 | **Durasi** | Dipakai bila Waktu hanya berisi awal, atau bila tidak ada kolom Waktu (baris disusun berurutan). |
 | **Shot** / **No** | Dipakai bila kolom Waktu kosong: shot 3 = klip ke-3 di Video 1. |
 | **Efek** | Nama efek seperti di Ctrl+K, dipisah `;`, koma, atau `+`. Istilah Premiere juga dikenali (tabel di bawah). |
-| **Transisi** | Mis. `Cross Dissolve 1 dtk`, `Dip to Black 12 frame`, `larut`. `Cut` berarti tanpa transisi. Dipasang di sambungan dua klip Video 1 yang paling dekat (paling jauh 0,5 detik). |
+| **Transisi** | Mis. `Cross Dissolve 1 dtk`, `Dip to Black 12 frame`, `Fade from black`, `larut`. `Cut` berarti tanpa transisi. Dipasang di sambungan dua klip Video 1 yang paling dekat (paling jauh 0,5 detik). |
 | **Teks** | Isi teks. Gaya bawaan *Teks naik pelan*; tulis nama gaya di kolom Efek untuk gaya lain, misalnya `mesin ketik`. |
 | **ID katalog** / **ID** / **Kode** | Ditulis di gambar pengganti, mis. `S-01`. |
 | **Visual** / **Jenis visual** | Bila tidak ada kolom Teks: `TEKS: "…"` dan `KARTU INFO: "…"` jadi kartu teks; `KARTU BAB: label '…' / judul '…'` jadi *Pembuka bab*. Isi Visual juga ditulis di gambar pengganti. |
@@ -189,15 +189,18 @@ Istilah Premiere Pro yang dikenali di kolom Efek:
 
 | Di shotlist | Di ARRthistic |
 |---|---|
-| `Lumetri preset 'Hangat-Redup'` | efek bernama sama (*Hangat redup*). `Lumetri preset` tanpa nama = preset terakhir yang disebut. Nama yang tidak ada = *Koreksi warna*. |
+| `Lumetri preset 'Hangat-Redup'` atau `Lumetri: preset '…'` | efek bernama sama (*Hangat redup*). `Lumetri preset` tanpa nama = preset terakhir yang disebut. Nama yang tidak ada = *Koreksi warna*. |
 | `Noise 6%` | *Grain film* (kekuatan 6 × 3 = 18). |
 | `Transform Scale 100→104%` | *Zoom pelan* dari 100 % ke 104 %. Di baris teks dianggap animasi teks. |
 | `Ken Burns: Scale 100→110%` | *Ken Burns ke kanan* (atau *ke kiri* bila tertulis kiri) dengan skala itu. |
 | `Gaussian Blur` | *Kabur*. |
-| `Saturation 60%` | *Koreksi warna*, saturasi 60 %. |
+| `Saturation 60%`, `Saturation turun ke 70` | *Koreksi warna*, saturasi 60 % / 70 %. |
+| `Lumetri Vignette`, `Lumetri Vignette lebih kuat` | *Vignette* / *Vignette kuat*. |
+| `guncangan: …`, `camera shake` | *Guncangan* (*Guncangan kuat* bila tertulis kuat/keras). |
+| `zoom ke …` (awal frasa) | *Zoom pelan*. Bila baris itu sudah punya Ken Burns atau Scale, dilewati agar tidak ada dua zoom. |
 | `overlay debu` | *Debu dan goresan*. |
 | `Cormorant Garamond SemiBold 72pt, #F3E3C3` | Font, ukuran, dan warna teks baris itu. |
-| `Speed 80%`, `audio klip MUTE`, `Opacity`, `fade in`, `Lumetri HSL Secondary`, catatan tata letak | Dilewati (abu-abu). Kecepatan, bisu, dan fade diatur di panel klip. |
+| `Speed 80%`, `audio klip MUTE`, `audio asli ON`, `Opacity`, `fade in`, `Lumetri HSL Secondary`, catatan tata letak | Dilewati (abu-abu). Kecepatan, bisu, dan fade diatur di panel klip. |
 
 Efek warna dan tekstur yang sama di shot yang bersambung digabung jadi satu balok panjang. Zoom dan gerak tetap satu balok per shot, karena animasinya mulai ulang tiap shot.
 
