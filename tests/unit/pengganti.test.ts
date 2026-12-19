@@ -45,7 +45,7 @@ describe('gambar pengganti shotlist', () => {
     expect(q.transisi.map((t) => [t.efekId, t.potonganDi])).toEqual([['larut', 150], ['fade-hitam', 270]]);
     expect(dilewati.map((d) => d.waktu)).toEqual(['00:00']);
     expect(q.bahan.every((b) => b.jenis === 'foto' && b.info.lebar === p.lebar)).toBe(true);
-    expect(() => validasiProyek(JSON.parse(JSON.stringify(q)))).not.toThrow();
+    expect(validasiProyek(JSON.parse(JSON.stringify(q))).ok).toBe(true);
   });
 
   test('pengganti_ditolak_bila_video1_sudah_berisi', () => {

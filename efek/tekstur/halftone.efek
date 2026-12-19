@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [
+    {
+      "id": "ukuran",
+      "label": "Ukuran titik",
+      "tipe": "angka",
+      "min": 4,
+      "maks": 40,
+      "bawaan": 10,
+      "satuan": "px"
+    },
+    {
+      "id": "mode",
+      "label": "Warna",
+      "tipe": "pilihan",
+      "pilihan": [
+        "hitam-putih",
+        "berwarna"
+      ],
+      "bawaan": "hitam-putih"
+    },
+    {
+      "id": "kuat",
+      "label": "Kekuatan",
+      "tipe": "angka",
+      "min": 0,
+      "maks": 100,
+      "bawaan": 100,
+      "satuan": "%",
+      "animasi": true
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\n\nuint pcg(uint v) { uint s = v * 747796405u + 2891336453u; uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return (w >> 22u) ^ w; }\nfloat acak3(float a, float b, float c) { return float(pcg(uint(int(a) + 4096) ^ pcg(uint(int(b) + 4096) ^ pcg(uint(int(c) + 4096))))) / 4294967295.0; }\nfloat acak2(vec2 p) { return acak3(p.x, p.y, u_seed); }\nfloat derau(vec2 p) {\n  vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);\n  return mix(mix(acak2(i), acak2(i + vec2(1, 0)), f.x), mix(acak2(i + vec2(0, 1)), acak2(i + vec2(1, 1)), f.x), f.y);\n}\nfloat skalaPx() { return min(u_resolusi.x, u_resolusi.y) / 1080.0; }\nvec2 pxKeUv(float px) { return vec2(px * skalaPx()) / u_resolusi; }\nfloat luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }\nuniform float u_ukuran; uniform float u_mode; uniform float u_kuat;\nvoid main() {\n  vec4 c = texture(u_sumber, v_uv);\n  float s = max(2.0, u_ukuran * skalaPx());\n  mat2 putar = mat2(0.70710678, -0.70710678, 0.70710678, 0.70710678);\n  vec2 q = putar * (v_uv * u_resolusi) / s;\n  vec2 pusat = floor(q) + 0.5;\n  vec2 pusatPx = transpose(putar) * pusat * s;\n  vec3 cs = texture(u_sumber, clamp(pusatPx / u_resolusi, 0.0, 1.0)).rgb;\n  float jari = sqrt(1.0 - luma(cs)) * 0.72;\n  float jarak = length(q - pusat);\n  float aa = max(fwidth(jarak), 0.02);\n  float titik = 1.0 - smoothstep(jari - aa, jari + aa, jarak);\n  vec3 kertas = vec3(0.97, 0.95, 0.9);\n  vec3 tinta = u_mode < 0.5 ? vec3(0.07) : clamp((cs - 0.5) * 1.3 + 0.4, 0.0, 1.0);\n  warna = vec4(mix(c.rgb, mix(kertas, tinta, titik), u_kuat / 100.0), c.a);\n}",
+  "resep": null,
+  "teks": null,
+  "id": "halftone",
+  "nama": "Halftone",
+  "kelompok": "tekstur",
+  "sinonim": [
+    "titik raster",
+    "komik lama",
+    "pop art",
+    "cetak koran",
+    "dots",
+    "manga screentone"
+  ]
+}

@@ -106,6 +106,8 @@ export interface BalokTeks {
   /** Kosong = ketebalan ikut gaya teks. */
   tebal?: boolean;
   miring?: boolean;
+  /** Geser dari letak bawaan gaya, pecahan lebar (x) dan tinggi (y) layar; kosong = di letak bawaan. */
+  geser?: { x: number; y: number };
 }
 
 /** Font yang dimasukkan pengguna (salinan di folder data aplikasi). */
@@ -312,6 +314,11 @@ function cekProyek(x: unknown): Proyek {
     if (o.font !== undefined) teks(o.font, `${n}.font`);
     if (o.tebal !== undefined) benar(o.tebal, `${n}.tebal`);
     if (o.miring !== undefined) benar(o.miring, `${n}.miring`);
+    if (o.geser !== undefined) {
+      const g = objek(o.geser, `${n}.geser`);
+      angka(g.x, `${n}.geser.x`, -1, 1);
+      angka(g.y, `${n}.geser.y`, -1, 1);
+    }
     return teks(o.id, `${n}.id`);
   });
   if (p.font !== undefined) {

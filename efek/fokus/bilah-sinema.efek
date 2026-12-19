@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [
+    {
+      "id": "tebal",
+      "label": "Tebal tiap bilah",
+      "tipe": "angka",
+      "min": 0,
+      "maks": 30,
+      "bawaan": 12,
+      "satuan": "%",
+      "animasi": true
+    },
+    {
+      "id": "masuk",
+      "label": "Muncul",
+      "tipe": "pilihan",
+      "pilihan": [
+        "geser masuk",
+        "langsung"
+      ],
+      "bawaan": "geser masuk"
+    },
+    {
+      "id": "warna",
+      "label": "Warna",
+      "tipe": "warna",
+      "bawaan": "#000000"
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\n\nuint pcg(uint v) { uint s = v * 747796405u + 2891336453u; uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return (w >> 22u) ^ w; }\nfloat acak3(float a, float b, float c) { return float(pcg(uint(int(a) + 4096) ^ pcg(uint(int(b) + 4096) ^ pcg(uint(int(c) + 4096))))) / 4294967295.0; }\nfloat acak2(vec2 p) { return acak3(p.x, p.y, u_seed); }\nfloat derau(vec2 p) {\n  vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);\n  return mix(mix(acak2(i), acak2(i + vec2(1, 0)), f.x), mix(acak2(i + vec2(0, 1)), acak2(i + vec2(1, 1)), f.x), f.y);\n}\nfloat skalaPx() { return min(u_resolusi.x, u_resolusi.y) / 1080.0; }\nvec2 pxKeUv(float px) { return vec2(px * skalaPx()) / u_resolusi; }\nfloat luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }\nfloat lamaBalok() { return u_progres > 0.0001 ? u_waktu / u_progres : 1.0e6; }\nuniform float u_tebal; uniform vec3 u_warna; uniform float u_masuk;\nvoid main() {\n  vec4 c = texture(u_sumber, v_uv);\n  float a = 1.0;\n  if (u_masuk < 0.5) a = smoothstep(0.0, 0.6, u_waktu) * smoothstep(0.0, 0.6, lamaBalok() - u_waktu);\n  float h = u_tebal / 100.0 * a;\n  float tepi = 1.0 / u_resolusi.y;\n  float m = max(1.0 - smoothstep(h - tepi, h, v_uv.y), smoothstep(1.0 - h, 1.0 - h + tepi, v_uv.y));\n  if (h <= 0.0) m = 0.0;\n  warna = vec4(mix(c.rgb, u_warna, m), c.a);\n}",
+  "resep": null,
+  "teks": null,
+  "id": "bilah-sinema",
+  "nama": "Bilah sinema",
+  "kelompok": "fokus",
+  "sinonim": [
+    "letterbox",
+    "cinematic bars",
+    "bar hitam",
+    "sinematik",
+    "film lebar",
+    "widescreen"
+  ]
+}

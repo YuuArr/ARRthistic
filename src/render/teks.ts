@@ -1,6 +1,8 @@
 // Teks → Canvas2D. Tata letak murni (diuji di Node dengan pengukur palsu), lalu digambar ke kanvas.
 // Diturunkan dari Ketik Efek: ukuran gaya berlaku untuk sisi pendek 1080 px, spasi huruf digambar manual.
-import type { DefTeks } from '../efek/format';
+import type { DefEfek, DefTeks } from '../efek/format';
+import type { BalokTeks } from '../inti/model';
+import { nilaiPada } from '../inti/interpolasi';
 import type { KeadaanAnimasi } from './animasi-teks';
 
 const ACUAN = 1080;
@@ -112,6 +114,85 @@ export function tataTeks(o: { isi: string; isiKecil: string; lebar: number; ting
   return { baris, latar: kiri ? null : gaya.latar, kotak };
 }
 
+// ---- Posisi teks ----
+
+export interface Batas {
+  x: number;
+  y: number;
+  l: number;
+  t: number;
+}
+
+/** Kotak yang memuat semua baris (dan kotak latar lower-third), dalam piksel layar. */
+export function batasTata(tata: TataHasil, ukur: Pengukur): Batas | null {
+  const isi = tata.baris.filter((b) => (b.penuh ?? b.teks).trim());
+  if (!isi.length) return null;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const b of isi) {
+    const l = ukur(b.penuh ?? b.teks, b.ukuran, b.spasi, b.font);
+    const kiri = b.rata === 'center' ? b.x - l / 2 : b.x;
+    const tb = b.ukuran * TINGGI_BARIS;
+    x0 = Math.min(x0, kiri); x1 = Math.max(x1, kiri + l);
+    y0 = Math.min(y0, b.y - tb / 2); y1 = Math.max(y1, b.y + tb / 2);
+  }
+  if (tata.kotak) {
+    x0 = Math.min(x0, tata.kotak.x); y0 = Math.min(y0, tata.kotak.y);
+    x1 = Math.max(x1, tata.kotak.x + tata.kotak.l); y1 = Math.max(y1, tata.kotak.y + tata.kotak.t);
+  }
+  return { x: x0, y: y0, l: x1 - x0, t: y1 - y0 };
+}
+
+/** Pindahkan baris dan kotak sejauh (dx, dy) piksel. Latar penuh layar tetap. */
+export function geserTata(tata: TataHasil, dx: number, dy: number): TataHasil {
+  if (!dx && !dy) return tata;
+  return {
+    ...tata,
+    baris: tata.baris.map((b) => ({ ...b, x: b.x + dx, y: b.y + dy })),
+    kotak: tata.kotak ? { ...tata.kotak, x: tata.kotak.x + dx, y: tata.kotak.y + dy } : null,
+  };
+}
+
+export type ArahRata = 'kiri' | 'tengah-mendatar' | 'kanan' | 'atas' | 'tengah-tegak' | 'bawah';
+export const MARGIN_RATA = MARGIN;
+
+/**
+ * Geser baru supaya teks rata ke tepi/tengah layar (jarak tepi 6 %). batas = kotak teks di letak bawaan (tanpa geser);
+ * sumbu yang tidak diubah memakai geser lama.
+ */
+export function geserUntukRata(batas: Batas, lebar: number, tinggi: number, arah: ArahRata, lama: { x: number; y: number } = { x: 0, y: 0 }) {
+  const mendatar = (tujuanKiri: number) => (tujuanKiri - batas.x) / lebar;
+  const tegak = (tujuanAtas: number) => (tujuanAtas - batas.y) / tinggi;
+  switch (arah) {
+    case 'kiri': return { x: mendatar(lebar * MARGIN), y: lama.y };
+    case 'tengah-mendatar': return { x: mendatar((lebar - batas.l) / 2), y: lama.y };
+    case 'kanan': return { x: mendatar(lebar * (1 - MARGIN) - batas.l), y: lama.y };
+    case 'atas': return { x: lama.x, y: tegak(tinggi * MARGIN) };
+    case 'tengah-tegak': return { x: lama.x, y: tegak((tinggi - batas.t) / 2) };
+    case 'bawah': return { x: lama.x, y: tegak(tinggi * (1 - MARGIN) - batas.t) };
+  }
+}
+
+/** Nilai warna/ukuran/latar dari parameter efek teks. */
+export function pilihGaya(nilai: Record<string, number | number[] | string>) {
+  const gaya: { warna?: string; ukuran?: number; latar?: string } = {};
+  if (typeof nilai.warna === 'string') gaya.warna = nilai.warna;
+  if (typeof nilai.ukuran === 'number') gaya.ukuran = nilai.ukuran;
+  if (typeof nilai.latar === 'string') gaya.latar = nilai.latar;
+  return gaya;
+}
+
+/** Gaya akhir sebuah balok teks pada progres tertentu (nilai parameter + pilihan font). */
+export function gayaBalokPada(def: DefEfek, balok: BalokTeks, progres: number): DefTeks {
+  return gayaBalok({ ...def.teks!, ...pilihGaya(nilaiPada(def, balok.nilai, progres)) }, balok);
+}
+
+/** Tata balok teks di layar lebar×tinggi, sudah termasuk geser balok. */
+export function tataBalok(o: { balok: BalokTeks; gaya: DefTeks; lebar: number; tinggi: number; ukur: Pengukur }): TataHasil {
+  const tata = tataTeks({ isi: o.balok.isi, isiKecil: o.balok.isiKecil, lebar: o.lebar, tinggi: o.tinggi, gaya: o.gaya, ukur: o.ukur });
+  const g = o.balok.geser;
+  return g ? geserTata(tata, g.x * o.lebar, g.y * o.tinggi) : tata;
+}
+
 /** Untuk animasi ketik: hanya sebagian huruf (berurutan antarbaris) yang tampil. */
 export function potongHuruf(t: TataHasil, pecahan: number): TataHasil {
   const total = t.baris.reduce((n, b) => n + b.teks.length, 0);
@@ -171,9 +252,13 @@ export function gambarTeks(ctx: Konteks2D, tata: TataHasil, anim: KeadaanAnimasi
     ctx.fillRect(0, 0, lebar, tinggi);
   }
   const isi = anim.huruf < 1 ? potongHuruf(tata, anim.huruf) : tata;
-  ctx.translate(lebar / 2, tinggi / 2 + anim.geserY * tinggi);
+  // Poros skala di tengah teks (teks yang digeser membesar di tempatnya sendiri).
+  const b = anim.skala !== 1 ? batasTata(tata, pengukurKanvas(ctx)) : null;
+  const px = b ? b.x + b.l / 2 : lebar / 2;
+  const py = b ? b.y + b.t / 2 : tinggi / 2;
+  ctx.translate(px, py + anim.geserY * tinggi);
   ctx.scale(anim.skala, anim.skala);
-  ctx.translate(-lebar / 2, -tinggi / 2);
+  ctx.translate(-px, -py);
   if (tata.kotak) {
     ctx.fillStyle = tata.kotak.warna;
     ctx.fillRect(tata.kotak.x, tata.kotak.y, tata.kotak.l, tata.kotak.t);

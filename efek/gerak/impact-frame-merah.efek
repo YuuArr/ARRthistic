@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "versi": 1,
+  "jenis": "efek",
+  "parameter": [
+    {
+      "id": "kuat",
+      "label": "Kekuatan",
+      "tipe": "angka",
+      "min": 0,
+      "maks": 100,
+      "bawaan": 100,
+      "satuan": "%"
+    },
+    {
+      "id": "gaya",
+      "label": "Kilat",
+      "tipe": "pilihan",
+      "pilihan": [
+        "tinta terbalik",
+        "putih",
+        "merah"
+      ],
+      "bawaan": "merah"
+    }
+  ],
+  "shader": "#version 300 es\nprecision highp float;\nin vec2 v_uv;\nout vec4 warna;\nuniform sampler2D u_sumber;\nuniform vec2 u_resolusi;\nuniform float u_progres;\nuniform float u_waktu;\nuniform float u_seed;\n\nuint pcg(uint v) { uint s = v * 747796405u + 2891336453u; uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return (w >> 22u) ^ w; }\nfloat acak3(float a, float b, float c) { return float(pcg(uint(int(a) + 4096) ^ pcg(uint(int(b) + 4096) ^ pcg(uint(int(c) + 4096))))) / 4294967295.0; }\nfloat acak2(vec2 p) { return acak3(p.x, p.y, u_seed); }\nfloat derau(vec2 p) {\n  vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);\n  return mix(mix(acak2(i), acak2(i + vec2(1, 0)), f.x), mix(acak2(i + vec2(0, 1)), acak2(i + vec2(1, 1)), f.x), f.y);\n}\nfloat skalaPx() { return min(u_resolusi.x, u_resolusi.y) / 1080.0; }\nvec2 pxKeUv(float px) { return vec2(px * skalaPx()) / u_resolusi; }\nfloat luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }\nuniform float u_kuat; uniform float u_gaya;\nvoid main() {\n  float t = u_waktu;\n  float k = u_kuat / 100.0;\n  float reda = exp(-t / 0.18);\n  float langkah = floor(t * 30.0);\n  vec2 arah = vec2(acak3(langkah, 1.0, u_seed), acak3(langkah, 2.0, u_seed)) * 2.0 - 1.0;\n  vec2 amp = pxKeUv(28.0) * reda * k;\n  float zoom = 1.0 + 0.08 * reda * k;\n  vec2 uv = 0.5 + (v_uv - 0.5) / zoom + arah * amp;\n  vec2 pecah = vec2(pxKeUv(12.0).x * reda * k, 0.0);\n  vec3 c = vec3(\n    texture(u_sumber, clamp(uv + pecah, 0.0, 1.0)).r,\n    texture(u_sumber, clamp(uv, 0.0, 1.0)).g,\n    texture(u_sumber, clamp(uv - pecah, 0.0, 1.0)).b);\n  float l = luma(c);\n  float tinta = 1.0 - smoothstep(0.42, 0.48, l);\n  vec3 kejut;\n  if (u_gaya < 0.5) kejut = vec3(tinta);\n  else if (u_gaya < 1.5) kejut = mix(c, vec3(1.0), 0.85);\n  else kejut = mix(vec3(0.06, 0.0, 0.0), vec3(1.0, 0.12, 0.06), tinta);\n  float kilat = (t < 0.08 || (t >= 0.12 && t < 0.16)) ? 1.0 : 0.0;\n  warna = vec4(mix(c, kejut, kilat * k), 1.0);\n}",
+  "resep": null,
+  "teks": null,
+  "kelompok": "gerak",
+  "id": "impact-frame-merah",
+  "nama": "Impact frame merah",
+  "sinonim": [
+    "impact merah",
+    "pukulan merah",
+    "marah",
+    "darah"
+  ]
+}

@@ -8,7 +8,7 @@ import { nilaiPada } from '../inti/interpolasi';
 import { keadaanAnimasi } from './animasi-teks';
 import { type Fbo, type NilaiUniform, Penggambar, ukuranGambar } from './gl';
 import { rencanaFrame, type SumberKlip } from './rencana';
-import { gambarTeks, gayaBalok, pengukurKanvas, tataTeks } from './teks';
+import { gambarTeks, gayaBalokPada, pengukurKanvas, tataBalok } from './teks';
 import { versiFont } from './font';
 
 export type Rotasi = 0 | 90 | 180 | 270;
@@ -256,13 +256,12 @@ export function gambarFrame(
         }
       } else {
         const kanvas = kanvasTeksUntuk(l.balok.id, g.lebar, g.tinggi);
-        const nilai = nilaiPada(l.def, l.balok.nilai, l.progres);
-        const gaya = gayaBalok({ ...l.def.teks!, ...pilihGaya(nilai) }, l.balok);
+        const gaya = gayaBalokPada(l.def, l.balok, l.progres);
         const anim = keadaanAnimasi(gaya.animasi, l.progres, l.durasiDetik);
-        const kunci = JSON.stringify([l.balok.isi, l.balok.isiKecil, gaya, g.lebar, g.tinggi, anim, versiFont()]);
+        const kunci = JSON.stringify([l.balok.isi, l.balok.isiKecil, gaya, l.balok.geser ?? null, g.lebar, g.tinggi, anim, versiFont()]);
         if (kanvas.kunci !== kunci) {
           const ctx = kanvas.kanvas.getContext('2d') as CanvasRenderingContext2D;
-          const tata = tataTeks({ isi: l.balok.isi, isiKecil: l.balok.isiKecil, lebar: g.lebar, tinggi: g.tinggi, gaya, ukur: pengukurKanvas(ctx) });
+          const tata = tataBalok({ balok: l.balok, gaya, lebar: g.lebar, tinggi: g.tinggi, ukur: pengukurKanvas(ctx) });
           gambarTeks(ctx, tata, anim, g.lebar, g.tinggi);
           g.teksturDari(kanvas.kanvas, `teks:${l.balok.id}`);
           kanvas.kunci = kunci;
@@ -289,14 +288,6 @@ function lutDari(g: Penggambar, def: DefEfek): { tekstur: WebGLTexture; ukuran: 
     cacheLut.set(def, lut);
   }
   return { tekstur: g.tekstur3d(`lut:${def.id}@${def.versi}`, lut.ukuran, lut.data), ukuran: lut.ukuran };
-}
-
-function pilihGaya(nilai: Record<string, number | number[] | string>) {
-  const gaya: { warna?: string; ukuran?: number; latar?: string } = {};
-  if (typeof nilai.warna === 'string') gaya.warna = nilai.warna;
-  if (typeof nilai.ukuran === 'number') gaya.ukuran = nilai.ukuran;
-  if (typeof nilai.latar === 'string') gaya.latar = nilai.latar;
-  return gaya;
 }
 
 function kanvasTeksUntuk(id: string, lebar: number, tinggi: number) {

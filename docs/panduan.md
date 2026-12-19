@@ -121,6 +121,17 @@ Angkanya tidak dijamin sama persis dengan Premiere karena rumus Adobe tidak terb
 
 **Tampilan film:** di tab Warna ada 51 efek bernama **Film …** (misalnya Film Portra 400, Film Velvia 50, Film H/P Tri-X 400). Warnanya meniru rol film lama, diambil dari koleksi t3mujinpack (lisensi MIT). Ketik nama filmnya, misalnya `portra`, lalu kecilkan **Kekuatan** bila terlalu kuat.
 
+**Efek dramatis:** ketik namanya di Ctrl+K.
+
+| Efek | Tab | Untuk apa |
+|---|---|---|
+| Bilah sinema | Fokus | Pita hitam atas-bawah yang masuk perlahan, kesan film bioskop. Atur tebal dan warnanya |
+| Impact frame / Impact frame merah | Gerak | Kilatan pukulan ala anime: gambar jadi tinta terbalik, putih, atau merah sekejap, layar bergetar dan zoom menghentak. Pasang tepat di momen pukulan, balok 1–2 detik |
+| Garis kecepatan | Tekstur | Garis-garis menuju satu titik, kesan melaju atau kaget. Pilih titiknya di pratinjau |
+| Halftone | Tekstur | Titik-titik cetak koran/komik lama |
+| Gaya komik | Tekstur | Garis tinta tebal dan warna rata seperti gambar komik |
+| Duotone merah / biru / emas | Warna | Gambar hanya dua warna, untuk poster, kilas balik, atau adegan tegang |
+
 **Memasang efek dari orang lain:** seret berkas `.efek` atau LUT `.cube` ke jendela, atau pilih lewat **＋ Masukkan file**. Efek yang rusak ditolak dengan pesan alasannya.
 
 ## 6. Transisi
@@ -129,7 +140,7 @@ Angkanya tidak dijamin sama persis dengan Premiere karena rumus Adobe tidak terb
 2. Pilih transisi dari galeri (tab **Transisi**) atau ketik namanya.
 3. Transisi tampil sebagai penanda kecil di sambungan. Pilih untuk mengatur panjangnya.
 
-Ada 61 transisi. 35 di antaranya diambil dari koleksi **gl-transitions** (lisensi MIT), koleksi yang juga dipakai editly dan FFmpeg. Contohnya Kubus 3D, Tetes air, Transisi film terbakar dan Transisi semut TV. Cari dengan nama Inggrisnya juga bisa, misalnya `cube` atau `glitch`. Transisi ini belum punya pengaturan tambahan, hanya panjang.
+Ada 62 transisi. 35 di antaranya diambil dari koleksi **gl-transitions** (lisensi MIT), koleksi yang juga dipakai editly dan FFmpeg. Contohnya Kubus 3D, Tetes air, Transisi film terbakar dan Transisi semut TV. Cari dengan nama Inggrisnya juga bisa, misalnya `cube` atau `glitch`. Transisi ini belum punya pengaturan tambahan, hanya panjang.
 
 ### Suara efek
 
@@ -154,6 +165,26 @@ Suara efek tidak ditaruh di Narasi atau Musik, jadi musik tidak ikut mengecil. S
    - File font disalin ke folder data aplikasi, jadi tetap ada walau file aslinya dihapus.
    - Bila proyek dibuka di laptop lain, font itu belum ada di sana. Teks memakai font cadangan dan muncul pesan. Masukkan file font yang sama lagi.
    - Pastikan lisensi font mengizinkan dipakai di video, terutama untuk video komersial.
+
+### Posisi teks
+
+Letak teks bawaan mengikuti gayanya (misalnya Teks bawah di bawah). Untuk memindahkannya:
+
+- **Seret di pratinjau:** klik teksnya di pratinjau lalu seret. Teks yang dipilih diberi kotak garis putus-putus. Satu kali seret = satu langkah **Ctrl+Z**.
+- **Tombol rata:** di panel Pengaturan, bagian **Posisi**, ada ⇤ ↔ ⇥ (kiri, tengah, kanan) dan ⤒ ↕ ⤓ (atas, tengah, bawah). Jarak dari tepi 6 % layar, aman untuk tombol YouTube/TikTok.
+- **Angka:** isi **X** dan **Y** dalam persen layar. 0 = letak bawaan, X positif ke kanan, Y positif ke bawah.
+- **Reset** mengembalikan ke letak bawaan.
+
+Animasi teks (muncul, ketik, dan lain-lain) tetap berjalan di posisi baru. Hasil ekspor sama dengan pratinjau.
+
+### Bunyi mesin ketik
+
+Pada gaya teks yang animasinya mengetik (misalnya **Teks mesin ketik**), panel Pengaturan punya tombol **⌨ + Bunyi mesin ketik**. Satu klik:
+
+1. Membuat suara ketukan, satu per huruf, pas dengan munculnya huruf (spasi tidak berbunyi).
+2. Menaruhnya di baris **Suara** mulai di awal teks, seperti suara efek lain.
+
+Bila isi atau panjang teks diubah, hapus klip bunyinya lalu tekan tombolnya lagi. Suara dibuat di aplikasi, bukan rekaman orang lain, jadi bebas dipakai.
 
 ### Dari shotlist (efek otomatis)
 

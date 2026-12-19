@@ -21,8 +21,14 @@
     frameAwal?: number;
     /** Naik saat font pengguna selesai dimuat: frame digambar ulang. */
     versiFont?: number;
+    /** Tekan di pratinjau (pecahan layar): kembalikan fungsi gerak untuk menyeret, atau null. */
+    seretTeks?: (x: number, y: number) => ((x: number, y: number) => void) | null;
+    /** Kotak teks terpilih (pecahan layar), digambar garis putus-putus. */
+    kotakPilih?: { x: number; y: number; l: number; t: number } | null;
   }
-  let { proyek, pustaka, urlDari, modeCek = false, pemutar = $bindable(), onFrame, onKlikTitik, frameAwal = 0, versiFont = 0 }: Props = $props();
+  let {
+    proyek, pustaka, urlDari, modeCek = false, pemutar = $bindable(), onFrame, onKlikTitik, frameAwal = 0, versiFont = 0, seretTeks, kotakPilih = null,
+  }: Props = $props();
 
   const SISI_PENDEK = 540;
   let kanvas: HTMLCanvasElement;
@@ -77,6 +83,44 @@
     penggambar?.hapus();
   });
 
+  // Letak kanvas di dalam panel (kanvas diperkecil agar muat), untuk kotak pilihan.
+  let wadah: HTMLDivElement;
+  let letak = $state({ x: 0, y: 0, l: 0, t: 0 });
+  const ukurLetak = () => {
+    if (kanvas) letak = { x: kanvas.offsetLeft, y: kanvas.offsetTop, l: kanvas.offsetWidth, t: kanvas.offsetHeight };
+  };
+  onMount(() => {
+    const ro = new ResizeObserver(ukurLetak);
+    ro.observe(wadah);
+    ro.observe(kanvas);
+    return () => ro.disconnect();
+  });
+
+  const titikDari = (e: PointerEvent) => {
+    const r = kanvas.getBoundingClientRect();
+    return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height] as const;
+  };
+  let gerak: ((x: number, y: number) => void) | null = null;
+  function tekan(e: PointerEvent) {
+    if (e.button !== 0 || !seretTeks) return;
+    const [x, y] = titikDari(e);
+    gerak = seretTeks(x, y);
+    if (gerak) {
+      e.preventDefault();
+      // Lepas fokus kotak angka supaya Ctrl+Z sesudah seret mengurungkan seretnya.
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      kanvas.setPointerCapture(e.pointerId);
+    }
+  }
+  function geser(e: PointerEvent) {
+    if (!gerak) return;
+    const [x, y] = titikDari(e);
+    gerak(x, y);
+  }
+  function lepas() {
+    gerak = null;
+  }
+
   function klik(e: MouseEvent) {
     if (!onKlikTitik) return;
     const r = kanvas.getBoundingClientRect();
@@ -84,11 +128,30 @@
   }
 </script>
 
-<div class="pratinjau">
+<div class="pratinjau" bind:this={wadah}>
   {#if galat}
     <p class="galat">Pratinjau tidak bisa dibuat: {galat}</p>
   {/if}
-  <canvas bind:this={kanvas} onclick={klik} data-uji="kanvas-pratinjau"></canvas>
+  <canvas
+    bind:this={kanvas}
+    onclick={klik}
+    onpointerdown={tekan}
+    onpointermove={geser}
+    onpointerup={lepas}
+    onpointercancel={lepas}
+    class:bisa-seret={!!kotakPilih}
+    data-uji="kanvas-pratinjau"
+  ></canvas>
+  {#if kotakPilih && letak.l}
+    <div
+      class="kotak-pilih"
+      data-uji="kotak-teks"
+      style:left="{letak.x + kotakPilih.x * letak.l}px"
+      style:top="{letak.y + kotakPilih.y * letak.t}px"
+      style:width="{kotakPilih.l * letak.l}px"
+      style:height="{kotakPilih.t * letak.t}px"
+    ></div>
+  {/if}
   {#if modeCek}<span class="fps">{fps} fps</span>{/if}
   {#if masalah.length}
     <ul class="masalah" title="Efek yang dilewati">
@@ -112,6 +175,14 @@
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
+  }
+  canvas.bisa-seret { cursor: move; }
+  .kotak-pilih {
+    position: absolute;
+    pointer-events: none;
+    border: 1px dashed rgba(255, 255, 255, 0.85);
+    outline: 1px dashed rgba(0, 0, 0, 0.6);
+    outline-offset: 1px;
   }
   .fps {
     position: absolute;

@@ -7,6 +7,7 @@
   import KontrolParam from './KontrolParam.svelte';
   import { FONT_BAWAAN_TEKS } from '../media/font-pengguna';
   import { LABEL_CAMPUR, LABEL_PASKAN, T } from './teks-ui';
+  import type { ArahRata } from '../render/teks';
 
   let { editor }: { editor: Editor } = $props();
 
@@ -37,6 +38,16 @@
   const CAMPUR = Object.keys(LABEL_CAMPUR) as Campur[];
   const SISI_CROP: [keyof Crop, string][] = [['kiri', 'Kiri'], ['kanan', 'Kanan'], ['atas', 'Atas'], ['bawah', 'Bawah']];
   const CROP_NOL: Crop = { kiri: 0, kanan: 0, atas: 0, bawah: 0 };
+
+  const RATA: [ArahRata, string, string][] = [
+    ['kiri', '⇤', 'Rata kiri'], ['tengah-mendatar', '↔', 'Tengah mendatar'], ['kanan', '⇥', 'Rata kanan'],
+    ['atas', '⤒', 'Rata atas'], ['tengah-tegak', '↕', 'Tengah tegak'], ['bawah', '⤓', 'Rata bawah'],
+  ];
+  function aturXY(sumbu: 'x' | 'y', persen: number) {
+    if (!teksBalok || !Number.isFinite(persen)) return;
+    const g = teksBalok.geser ?? { x: 0, y: 0 };
+    editor.aturGeserTeks(teksBalok.id, { ...g, [sumbu]: Math.max(-100, Math.min(100, persen)) / 100 });
+  }
 </script>
 
 <aside class="pengaturan" data-uji="pengaturan">
@@ -174,6 +185,24 @@
         <button class:aktif={miring} aria-pressed={miring} title="Huruf miring" onclick={() => editor.aturBalokTerpilih({ miring: !miring })}><i>I</i> Miring</button>
         <button title="Pakai file font sendiri (.ttf, .otf, .woff, .woff2)" onclick={() => editor.pilihFont()}>+ Masukkan font</button>
       </div>
+      <div class="kolom" data-uji="posisi-teks">
+        <span>Posisi (atau seret teksnya di pratinjau)</span>
+        <div class="rata">
+          {#each RATA as [arah, ikon, judul] (arah)}
+            <button title={judul} aria-label={judul} onclick={() => editor.rataTeks(arah)}>{ikon}</button>
+          {/each}
+        </div>
+        <div class="xy">
+          <label>X <input type="number" step="1" min="-100" max="100" aria-label="Geser mendatar (%)" value={Math.round((teksBalok.geser?.x ?? 0) * 1000) / 10}
+            onchange={(e) => aturXY('x', (e.currentTarget as HTMLInputElement).valueAsNumber)} /> %</label>
+          <label>Y <input type="number" step="1" min="-100" max="100" aria-label="Geser tegak (%)" value={Math.round((teksBalok.geser?.y ?? 0) * 1000) / 10}
+            onchange={(e) => aturXY('y', (e.currentTarget as HTMLInputElement).valueAsNumber)} /> %</label>
+          <button disabled={!teksBalok.geser} title="Kembali ke letak bawaan gaya" onclick={() => editor.aturGeserTeks(teksBalok!.id, { x: 0, y: 0 })}>Reset</button>
+        </div>
+      </div>
+      {#if def?.teks?.animasi === 'ketik'}
+        <button class="lebar" title="Bunyi ketukan mesin ketik untuk setiap huruf yang muncul, dipasang di baris Suara" onclick={() => editor.pasangBunyiKetik(teksBalok!.id)}>⌨ + Bunyi mesin ketik</button>
+      {/if}
     {/if}
     {#if pil.jenis === 'transisi'}
       <label class="kolom">
@@ -211,6 +240,11 @@
 </aside>
 
 <style>
+  .rata { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .rata button { padding: 3px 0; font-size: 14px; }
+  .xy { display: flex; align-items: center; gap: 8px; color: var(--teks, inherit); }
+  .xy input { width: 56px; }
+  .lebar { width: 100%; margin-bottom: 10px; }
   .catatan { font-size: 12px; color: var(--redup); }
   .catatan.galat { color: var(--galat); }
   .pengaturan { padding: 10px 12px; overflow-y: auto; border-left: 1px solid var(--garis); background: var(--panel); }

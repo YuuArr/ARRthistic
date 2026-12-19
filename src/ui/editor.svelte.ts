@@ -28,6 +28,9 @@ import { labelWaktu, perintahShotlist, ringkasDilewati, type RencanaShot } from 
 import { berkasFont, keluargaDariPath, FONT_BAWAAN_TEKS } from '../media/font-pengguna';
 import { bahanFoto, perintahPengganti, rentangPengganti, video1Kosong } from '../shotlist/pengganti';
 import { gambarSolid, gambarUji, namaWarna, pngDari, rapikanWarna } from '../media/gambar-dibuat';
+import { batasTata, gayaBalokPada, geserUntukRata, pengukurKanvas, tataBalok, type ArahRata, type Batas, type Pengukur } from '../render/teks';
+import type { BalokTeks } from '../inti/model';
+import { keWav, sintesisKetik, waktuKetik } from '../suara/bunyi-ketik';
 
 export type StatusBahan = { tahap: 'menormalisasi' | 'menyiapkan' | 'siap'; persen: number };
 
@@ -97,9 +100,9 @@ export class Editor {
   }
 
   /** Jalankan perintah; galat ditampilkan sebagai pesan, proyek tidak berubah. */
-  lakukan(c: Perintah): boolean {
+  lakukan(c: Perintah, kunciGabung?: string): boolean {
     try {
-      this.riwayat.lakukan(c);
+      this.riwayat.lakukan(c, kunciGabung);
       this.rapikanPilihan();
       void this.pastikanSuaraBersih();
       return true;
@@ -651,6 +654,55 @@ export class Editor {
     }
   }
 
+  /**
+   * Bunyi mesin ketik untuk teks beranimasi ketik: satu ketukan per huruf, dibuat sebagai WAV di folder data,
+   * lalu dipasang di baris Suara yang kosong mulai awal teks (satu langkah urung).
+   */
+  async pasangBunyiKetik(teksId: string) {
+    const t = this.proyek.teks.find((x) => x.id === teksId);
+    if (!t) return;
+    const fps = this.proyek.fps;
+    const durasi = t.durasi / fps;
+    const waktu = waktuKetik(t.isi, durasi);
+    if (!waktu.length) {
+      this.beritahu('Teksnya masih kosong: tulis teksnya dulu.', true);
+      return;
+    }
+    try {
+      const lama = Math.min(durasi, waktu[waktu.length - 1] + 0.3);
+      const kunci = [...`${t.isi}|${durasi}`].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7).toString(36);
+      const path = `${await this.backend.folderBeku()}/ketik-${kunci}.wav`;
+      if (!(await this.backend.adaBerkas([path]))[0]) await this.tulisBerkas(path, keWav(sintesisKetik(waktu, lama)));
+      let b = this.proyek.bahan.find((x) => x.path === path);
+      const baru = !b;
+      if (!b) {
+        b = {
+          id: crypto.randomUUID(), path, jenis: 'audio', pathKerja: null, pathProxy: null,
+          info: { durasi: lama, lebar: 0, tinggi: 0, fps: 0, rotasi: 0, codecVideo: null, codecAudio: 'pcm_s16le', adaAudio: true },
+        };
+      }
+      const panjang = Math.max(1, keFrame(lama, fps));
+      const tujuan = barisUntukSuaraEfek(this.proyek, t.mulai, panjang);
+      if (!tujuan) {
+        this.beritahu('Enam baris Suara sudah terisi di titik ini. Hapus salah satu suara dulu.', true);
+        return;
+      }
+      const daftar: Perintah[] = [];
+      if (baru) daftar.push(tambahBahan(b));
+      if (tujuan.baru) daftar.push(tambahBaris('suara'));
+      daftar.push(tambahKlip(b.id, tujuan.baris, t.mulai));
+      if (this.lakukan(gabung('Bunyi mesin ketik', daftar))) {
+        if (baru) {
+          this.aturStatus(b.id, { tahap: 'siap', persen: 100 });
+          void this.buatGelombang(b);
+        }
+        this.beritahu(`Bunyi mesin ketik (${waktu.length} ketukan) dipasang di baris ${labelBaris(tujuan.baris)}.`);
+      }
+    } catch (e) {
+      this.beritahu(`Bunyi mesin ketik gagal dibuat: ${e instanceof Error ? e.message : String(e)}`, true);
+    }
+  }
+
   async bekukanFrameDiSini() {
     const pil = this.pilihan;
     const k = pil?.jenis === 'klip' && pil.ids.length === 1 ? this.proyek.klip.find((x) => x.id === pil.ids[0]) : undefined;
@@ -750,6 +802,75 @@ export class Editor {
 
   private aturStatus(id: string, s: StatusBahan) {
     this.status = { ...this.status, [id]: s };
+  }
+
+  // ---- Posisi teks ----
+
+  private pengukur: Pengukur | null = null;
+  private ukurTeks(): Pengukur {
+    if (!this.pengukur) {
+      const k = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas');
+      this.pengukur = pengukurKanvas(k.getContext('2d') as CanvasRenderingContext2D);
+    }
+    return this.pengukur;
+  }
+
+  /** Kotak teks di playhead dalam pecahan layar (0..1); tanpaGeser = di letak bawaan gayanya. */
+  batasTeks(t: BalokTeks, tanpaGeser = false): Batas | null {
+    const def = this.pustaka.dapat(t.efekId);
+    if (!def?.teks) return null;
+    const { lebar, tinggi } = this.proyek;
+    const progres = Math.min(1, Math.max(0, (this.playhead - t.mulai) / Math.max(1, t.durasi)));
+    const balok = tanpaGeser ? { ...t, geser: undefined } : t;
+    const b = batasTata(tataBalok({ balok, gaya: gayaBalokPada(def, t, progres), lebar, tinggi, ukur: this.ukurTeks() }), this.ukurTeks());
+    return b && { x: b.x / lebar, y: b.y / tinggi, l: b.l / lebar, t: b.t / tinggi };
+  }
+
+  /** Teks yang tampil di playhead (paling atas dulu). */
+  teksTampil(): BalokTeks[] {
+    const f = this.playhead;
+    return this.proyek.teks.filter((t) => t.aktif && f >= t.mulai && f < akhirItem(t)).reverse();
+  }
+
+  /** Teks teratas di titik (pecahan layar), dengan sedikit kelonggaran. */
+  teksDiTitik(x: number, y: number): BalokTeks | null {
+    const longgar = 0.015;
+    return this.teksTampil().find((t) => {
+      const b = this.batasTeks(t);
+      return !!b && x >= b.x - longgar && x <= b.x + b.l + longgar && y >= b.y - longgar && y <= b.y + b.t + longgar;
+    }) ?? null;
+  }
+
+  private nomorSeret = 0;
+  /**
+   * Mulai seret teks di pratinjau: pilih teks di titik itu, lalu kembalikan fungsi gerak (pecahan layar).
+   * Satu kali seret = satu langkah urung.
+   */
+  mulaiSeretTeks(x: number, y: number): ((x: number, y: number) => void) | null {
+    const t = this.teksDiTitik(x, y);
+    if (!t) return null;
+    this.pilihan = { jenis: 'teks', ids: [t.id] };
+    const awal = t.geser ?? { x: 0, y: 0 };
+    const kunci = `seret-teks-${t.id}-${++this.nomorSeret}`;
+    return (x2, y2) => {
+      this.lakukan(aturBalok(t.id, { geser: { x: awal.x + (x2 - x), y: awal.y + (y2 - y) } }), kunci);
+    };
+  }
+
+  /** Angka posisi di panel (pecahan layar). */
+  aturGeserTeks(id: string, geser: { x: number; y: number }) {
+    this.lakukan(aturBalok(id, { geser }), `posisi-teks-${id}`);
+  }
+
+  /** Tombol rata: semua teks terpilih. */
+  rataTeks(arah: ArahRata) {
+    const pil = this.pilihan;
+    if (pil?.jenis !== 'teks') return;
+    const ubah = this.proyek.teks.filter((t) => pil.ids.includes(t.id)).flatMap((t) => {
+      const b = this.batasTeks(t, true);
+      return b ? [aturBalok(t.id, { geser: geserUntukRata(b, 1, 1, arah, t.geser) })] : [];
+    });
+    if (ubah.length) this.lakukan(gabung('Rata teks', ubah));
   }
 
   private rapikanPilihan() {

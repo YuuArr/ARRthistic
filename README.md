@@ -16,16 +16,16 @@ I edit narrated story videos on a mid-range laptop (Core i5-11300H, Iris Xe, 8 G
 
 - **Effects live on their own layer.** An effect is a block on the *Efek* row above your clips. Stretch it, and everything under it gets the effect. You never need to copy effects from clip to clip. Need more layers? Add extra video, audio or effect rows (up to 6 of each); an extra effect row only changes the rows below it.
 - **Type to find an effect.** Press `Ctrl+K` and type in Indonesian or English (`zoom pelan`, `warm`, `glitch`). Search allows typos and synonyms. Press Enter to apply.
-- **218 built-in effects** in six groups, each with an animated preview in the gallery:
+- **227 built-in effects** in six groups, each with an animated preview in the gallery:
 
   | Group | Count | Examples |
   |---|---|---|
-  | Motion | 21 | slow zoom, Ken Burns, punch-in, shake, handheld |
-  | Colour | 84 | warm moody, teal-orange, sepia, bleach bypass, colour correction, plus 51 film looks from [t3mujinpack](https://github.com/t3mujinpack/t3mujinpack) (MIT): Portra, Velvia, Tri-X |
-  | Texture & film | 22 | film grain, VHS, glitch, light leaks, rain, snow, bokeh |
-  | Focus & blur | 12 | blur, tilt-shift, vignette, zoom blur, sharpen |
-  | Transitions | 61 | dissolve, push, wipe, iris, paper tear, clock wipe, plus 35 from [gl-transitions](https://github.com/gl-transitions/gl-transitions) (MIT): 3D cube, page flip, water drop, swirl, film burn |
-  | Text | 17 | dramatic centre text, typewriter, chapter card, lower third |
+  | Motion | 23 | slow zoom, Ken Burns, punch-in, shake, handheld, anime-style impact frame |
+  | Colour | 87 | warm moody, teal-orange, sepia, bleach bypass, duotone, colour correction, plus 51 film looks from [t3mujinpack](https://github.com/t3mujinpack/t3mujinpack) (MIT): Portra, Velvia, Tri-X |
+  | Texture & film | 25 | film grain, VHS, glitch, light leaks, rain, snow, bokeh, speed lines, halftone, comic |
+  | Focus & blur | 13 | blur, tilt-shift, vignette, zoom blur, sharpen, cinema bars |
+  | Transitions | 62 | dissolve, push, wipe, iris, paper tear, clock wipe, plus 35 from [gl-transitions](https://github.com/gl-transitions/gl-transitions) (MIT): 3D cube, page flip, water drop, swirl, film burn |
+  | Text | 17 | dramatic centre text, typewriter (with optional key-click sound), chapter card, lower third. Drag any text in the preview or use the align buttons |
 
 - **63 sound effects** (whooshes, pops, dings, booms, glitches, jingles) from Kenney, CC0. Press ▶ in the gallery's Sound tab to listen, click to drop it at the playhead on its own Sound row.
 - **From shot list to timeline.** Open your Excel shot list (or paste the table) and the effects, transitions and text cards are placed at the right times in one step. It understands common Premiere Pro wording such as `Lumetri preset 'Warm'`, `Transform Scale 100→104%` and `Dip to Black 12 frame`. No AI or internet needed. No footage yet? Each shot gets a labelled test picture so you can judge the effects first, then swap in the real clip with `G`.

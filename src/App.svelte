@@ -44,6 +44,15 @@
   let layar: Layar = $state('awal');
   let editor = $state.raw<Editor | null>(null);
   let sibuk = $state('');
+  // Teks terpilih yang tampil di playhead: kotaknya digambar di pratinjau dan bisa diseret.
+  const kotakTeksPilih = $derived.by(() => {
+    const e = editor;
+    const pil = e?.pilihan;
+    if (!e || pil?.jenis !== 'teks' || pil.ids.length !== 1) return null;
+    void e.versiFont;
+    const t = e.teksTampil().find((x) => x.id === pil.ids[0]);
+    return t ? e.batasTeks(t) : null;
+  });
   let galatAwal = $state('');
   let bukaEkspor = $state(false);
   let tanyaTutup = $state(false);
@@ -424,6 +433,8 @@
               bind:pemutar={editor.pemutar}
               frameAwal={editor.playhead}
               onFrame={(f) => editor && (editor.playhead = f)}
+              seretTeks={(x, y) => editor?.mulaiSeretTeks(x, y) ?? null}
+              kotakPilih={kotakTeksPilih}
             />
             <div class="kendali">
               <button onclick={() => editor?.mainJeda()}>{editor.pemutar?.berjalan ? '⏸ Jeda (Spasi)' : '▶ Putar (Spasi)'}</button>

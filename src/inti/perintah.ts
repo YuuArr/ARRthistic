@@ -44,15 +44,20 @@ export class Riwayat {
     return this.nanti.length > 0;
   }
 
+  private kunciTerakhir: string | null = null;
+
   // Bila perintah melempar galat, proyek tidak berubah dan galat diteruskan ke pemanggil.
-  lakukan(c: Perintah) {
+  // kunciGabung: perintah berturut-turut dengan kunci sama (mis. satu kali seret) jadi satu langkah urung.
+  lakukan(c: Perintah, kunciGabung?: string) {
     const baru = c.jalankan(this._sekarang);
-    this.lalu.push(this._sekarang);
+    if (!(kunciGabung && kunciGabung === this.kunciTerakhir && this.lalu.length)) this.lalu.push(this._sekarang);
+    this.kunciTerakhir = kunciGabung ?? null;
     this.nanti = [];
     this.ganti(baru);
   }
 
   urungkan(): boolean {
+    this.kunciTerakhir = null;
     const p = this.lalu.pop();
     if (!p) return false;
     this.nanti.push(this._sekarang);
@@ -61,6 +66,7 @@ export class Riwayat {
   }
 
   ulangi(): boolean {
+    this.kunciTerakhir = null;
     const p = this.nanti.pop();
     if (!p) return false;
     this.lalu.push(this._sekarang);
@@ -322,14 +328,36 @@ export const tambahTeks = (def: DefEfekMinimal, mulai: number, durasi: number, i
 // Ubah nilai/aktif balok efek, balok teks, atau transisi.
 export const aturBalok = (
   id: string,
-  ubah: { nilai?: Record<string, NilaiParam>; aktif?: boolean; durasi?: number; isi?: string; isiKecil?: string; font?: string; tebal?: boolean; miring?: boolean },
+  ubah: {
+    nilai?: Record<string, NilaiParam>; aktif?: boolean; durasi?: number; isi?: string; isiKecil?: string;
+    font?: string; tebal?: boolean; miring?: boolean; geser?: { x: number; y: number };
+  },
 ) =>
   perintah('Ubah efek', (p) => ({
     ...p,
-    efek: p.efek.map((e) => (e.id === id ? { ...e, ...ubah, nilai: { ...e.nilai, ...ubah.nilai } } : e)),
-    teks: p.teks.map((t) => (t.id === id ? { ...t, ...ubah, nilai: { ...t.nilai, ...ubah.nilai } } : t)),
+    efek: p.efek.map((e) => {
+      if (e.id !== id) return e;
+      const { geser: _g, ...tanpaGeser } = ubah;
+      void _g;
+      return { ...e, ...tanpaGeser, nilai: { ...e.nilai, ...ubah.nilai } };
+    }),
+    teks: p.teks.map((t) => (t.id === id ? rapikanGeser({ ...t, ...ubah, nilai: { ...t.nilai, ...ubah.nilai } }) : t)),
     transisi: p.transisi.map((t) => (t.id === id ? { ...t, nilai: { ...t.nilai, ...ubah.nilai }, durasi: ubah.durasi ?? t.durasi } : t)),
   }));
+
+/** Geser teks dijepit ke ±1 layar dan dibulatkan; (0,0) dibuang supaya proyek tetap rapi. */
+function rapikanGeser(t: BalokTeks): BalokTeks {
+  if (!t.geser) return t;
+  const bulat = (v: number) => Math.round(Math.min(1, Math.max(-1, v)) * 10000) / 10000;
+  const x = bulat(t.geser.x);
+  const y = bulat(t.geser.y);
+  if (!x && !y) {
+    const { geser: _g, ...tanpa } = t;
+    void _g;
+    return tanpa;
+  }
+  return { ...t, geser: { x, y } };
+}
 
 export const tambahFont = (f: FontProyek) =>
   perintah('Masukkan font', (p) => ({ ...p, font: [...(p.font ?? []).filter((x) => x.keluarga !== f.keluarga), f] }));
