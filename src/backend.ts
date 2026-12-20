@@ -50,6 +50,12 @@ export interface Backend {
   daftarEfekPengguna(): Promise<string[]>;
   simpanEfekPengguna(id: string, isi: string): Promise<void>;
   hapusEfekPengguna(id: string): Promise<void>;
+  /** <data aplikasi>/thumbnail, dibuat bila belum ada. */
+  folderThumbnail(): Promise<string>;
+  /** Isi tiap <id>/thumbnail.json. */
+  daftarThumbnail(): Promise<string[]>;
+  /** Hapus folder <id> beserta isinya. */
+  hapusThumbnail(id: string): Promise<void>;
   /** Berkas dari Windows Explorer dijatuhkan ke jendela. Mengembalikan fungsi pelepas. */
   onBerkasDijatuhkan(cb: (paths: string[]) => void): Promise<() => void>;
 }
@@ -97,6 +103,9 @@ export const backendTauri: Backend = {
   daftarEfekPengguna: () => invoke<string[]>('daftar_efek_pengguna'),
   simpanEfekPengguna: (id, isi) => invoke('simpan_efek_pengguna', { id, isi }),
   hapusEfekPengguna: (id) => invoke('hapus_efek_pengguna', { id }),
+  folderThumbnail: () => invoke<string>('folder_thumbnail'),
+  daftarThumbnail: () => invoke<string[]>('daftar_thumbnail'),
+  hapusThumbnail: (id) => invoke('hapus_thumbnail', { id }),
   // Tauri menangkap seret-jatuh berkas dari OS (HTML5 drag-drop jadi mati; seret internal pakai pointer).
   onBerkasDijatuhkan: (cb) =>
     getCurrentWebview().onDragDropEvent((e) => {

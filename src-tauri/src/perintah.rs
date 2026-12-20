@@ -136,6 +136,27 @@ pub fn hapus_efek_pengguna(app: AppHandle, id: String) -> Result<(), String> {
     efek::hapus(&folder_data(&app)?.join("efek"), &id)
 }
 
+fn folder_thumbnail_path(app: &AppHandle) -> Result<PathBuf, String> {
+    Ok(folder_data(app)?.join("thumbnail"))
+}
+
+#[tauri::command]
+pub fn folder_thumbnail(app: AppHandle) -> Result<String, String> {
+    let f = folder_thumbnail_path(&app)?;
+    std::fs::create_dir_all(&f).map_err(|e| format!("Gagal membuat folder thumbnail: {e}"))?;
+    Ok(f.display().to_string())
+}
+
+#[tauri::command]
+pub fn daftar_thumbnail(app: AppHandle) -> Result<Vec<String>, String> {
+    Ok(crate::thumbnail::daftar(&folder_thumbnail_path(&app)?))
+}
+
+#[tauri::command]
+pub fn hapus_thumbnail(app: AppHandle, id: String) -> Result<(), String> {
+    crate::thumbnail::hapus(&folder_thumbnail_path(&app)?, &id)
+}
+
 #[derive(Clone, serde::Serialize)]
 struct Progres {
     id: String,

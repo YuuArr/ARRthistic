@@ -8,6 +8,7 @@ mod ffmpeg;
 mod pelari;
 mod perintah;
 mod proyek;
+mod thumbnail;
 
 use tauri::{AppHandle, Manager};
 
@@ -52,6 +53,9 @@ fn main() {
             perintah::daftar_efek_pengguna,
             perintah::simpan_efek_pengguna,
             perintah::hapus_efek_pengguna,
+            perintah::folder_thumbnail,
+            perintah::daftar_thumbnail,
+            perintah::hapus_thumbnail,
             perintah::jalankan_ffmpeg,
             perintah::batal_ffmpeg,
         ])

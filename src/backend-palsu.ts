@@ -147,6 +147,23 @@ export class BackendPalsu implements Backend {
     this.efek.delete(id);
   }
 
+  static readonly FOLDER_THUMBNAIL = 'palsu:/data/thumbnail';
+  async folderThumbnail(): Promise<string> {
+    return BackendPalsu.FOLDER_THUMBNAIL;
+  }
+  async daftarThumbnail(): Promise<string[]> {
+    const awal = `${BackendPalsu.FOLDER_THUMBNAIL}/`;
+    return [...this.berkas.entries()]
+      .filter(([p]) => p.startsWith(awal) && /^[a-z0-9-]{2,40}\/thumbnail\.json$/.test(p.slice(awal.length)))
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([, isi]) => (typeof isi === 'string' ? isi : new TextDecoder().decode(isi)));
+  }
+  async hapusThumbnail(id: string): Promise<void> {
+    if (!POLA_ID_EFEK.test(id)) throw new Error(`Thumbnail ditolak: id "${id}" tidak sah.`);
+    const awal = `${BackendPalsu.FOLDER_THUMBNAIL}/${id}/`;
+    for (const p of [...this.berkas.keys()]) if (p.startsWith(awal)) this.berkas.delete(p);
+  }
+
   private cekIdEfek(id: string): void {
     if (!POLA_ID_EFEK.test(id)) {
       throw new Error(`Efek ditolak: nama efek "${id}" hanya boleh huruf kecil, angka, dan tanda minus (2-40 huruf).`);
