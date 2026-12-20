@@ -29,7 +29,9 @@ import { berkasFont, keluargaDariPath, FONT_BAWAAN_TEKS } from '../media/font-pe
 import { bahanFoto, perintahPengganti, rentangPengganti, video1Kosong } from '../shotlist/pengganti';
 import { gambarSolid, gambarUji, namaWarna, pngDari, rapikanWarna } from '../media/gambar-dibuat';
 import { batasTata, gayaBalokPada, geserUntukRata, pengukurKanvas, tataBalok, type ArahRata, type Batas, type Pengukur } from '../render/teks';
-import type { BalokTeks } from '../inti/model';
+import type { BalokTeks, Bingkai, Klip } from '../inti/model';
+import { rencanaFrame } from '../render/rencana';
+import { kotakKlip, zoomDiTitik } from '../inti/bingkai';
 import { keWav, sintesisKetik, waktuKetik } from '../suara/bunyi-ketik';
 
 export type StatusBahan = { tahap: 'menormalisasi' | 'menyiapkan' | 'siap'; persen: number };
@@ -936,6 +938,69 @@ export class Editor {
       return b ? [aturBalok(t.id, { geser: geserUntukRata(b, 1, 1, arah, t.geser) })] : [];
     });
     if (ubah.length) this.lakukan(gabung('Rata teks', ubah));
+  }
+
+  /** Klip bergambar yang tampil di playhead, paling atas dulu (urutan sama dengan renderer). */
+  klipGambarTampil(): Klip[] {
+    const hasil: Klip[] = [];
+    for (const l of rencanaFrame(this.proyek, this.playhead, this.pustaka)) {
+      if (l.jenis === 'klip') hasil.push(l.klip);
+      else if (l.jenis === 'transisi') hasil.push(l.kiri.klip, l.kanan.klip);
+    }
+    return hasil.reverse();
+  }
+
+  /** Kotak gambar klip di layar (pecahan), sudah termasuk ukuran & posisi. */
+  batasKlip(k: Klip): Batas | null {
+    const b = this.proyek.bahan.find((x) => x.id === k.bahanId);
+    if (!b || b.jenis === 'audio' || !b.info.lebar || !b.info.tinggi) return null;
+    return kotakKlip(b, k, this.proyek.lebar, this.proyek.tinggi);
+  }
+
+  /** Klip terpilih (satu) yang sedang tampil di pratinjau. */
+  klipPilihTampil(): Klip | null {
+    const pil = this.pilihan;
+    if (pil?.jenis !== 'klip' || pil.ids.length !== 1) return null;
+    return this.klipGambarTampil().find((k) => k.id === pil.ids[0]) ?? null;
+  }
+
+  /**
+   * Tekan di pratinjau. Teks di titik itu menang. Lalu klip terpilih: seret gambarnya (ukuran & posisi).
+   * Kalau belum ada klip terpilih di titik itu, klik memilih klip paling atas di bawah kursor (belum menggeser).
+   */
+  mulaiSeretPratinjau(x: number, y: number): ((x: number, y: number) => void) | null {
+    const teks = this.mulaiSeretTeks(x, y);
+    if (teks) return teks;
+    const di = (k: Klip) => {
+      const b = this.batasKlip(k);
+      return !!b && x >= b.x && x <= b.x + b.l && y >= b.y && y <= b.y + b.t;
+    };
+    const k = this.klipPilihTampil();
+    if (!k || !di(k)) {
+      const atas = this.klipGambarTampil().find(di);
+      if (atas) this.pilihan = { jenis: 'klip', ids: [atas.id] };
+      return null;
+    }
+    const awal = k.bingkai ?? { skala: 1, x: 0, y: 0 };
+    const kunci = `seret-klip-${k.id}-${++this.nomorSeret}`;
+    return (x2, y2) => {
+      this.lakukan(aturKlip(k.id, { bingkai: { ...awal, x: awal.x + (x2 - x), y: awal.y + (y2 - y) } }), kunci);
+    };
+  }
+
+  /** Ctrl+roda (atau cubit touchpad) di pratinjau: zoom klip terpilih di sekitar kursor. Benar = dipakai. */
+  zoomKlipPratinjau(x: number, y: number, deltaY: number): boolean {
+    const k = this.klipPilihTampil();
+    if (!k) return false;
+    const awal = k.bingkai ?? { skala: 1, x: 0, y: 0 };
+    const baru = zoomDiTitik(awal, awal.skala * Math.exp(-deltaY * 0.002), x, y);
+    this.lakukan(aturKlip(k.id, { bingkai: baru }), `zoom-klip-${k.id}`);
+    return true;
+  }
+
+  /** Angka di panel Ukuran & posisi. undefined = kembali 100 % di tengah. */
+  aturBingkai(id: string, bingkai: Bingkai | undefined) {
+    this.lakukan(aturKlip(id, { bingkai }), `bingkai-klip-${id}`);
   }
 
   private rapikanPilihan() {

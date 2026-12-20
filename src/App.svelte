@@ -61,6 +61,13 @@
     const t = e.teksTampil().find((x) => x.id === pil.ids[0]);
     return t ? e.batasTeks(t) : null;
   });
+  // Klip terpilih yang tampil: kotak gambarnya (ukuran & posisi) digambar di pratinjau.
+  const kotakKlipPilih = $derived.by(() => {
+    const e = editor;
+    if (!e) return null;
+    const k = e.klipPilihTampil();
+    return k ? e.batasKlip(k) : null;
+  });
   let galatAwal = $state('');
   let bukaEkspor = $state(false);
   let tanyaTutup = $state(false);
@@ -443,8 +450,10 @@
               bind:pemutar={editor.pemutar}
               frameAwal={editor.playhead}
               onFrame={(f) => editor && (editor.playhead = f)}
-              seretTeks={(x, y) => editor?.mulaiSeretTeks(x, y) ?? null}
+              seretTeks={(x, y) => editor?.mulaiSeretPratinjau(x, y) ?? null}
               kotakPilih={kotakTeksPilih}
+              kotakKlip={kotakKlipPilih}
+              zoomRoda={(x, y, dy) => editor?.zoomKlipPratinjau(x, y, dy) ?? false}
             />
             <div class="kendali">
               <button onclick={() => editor?.mainJeda()}>{editor.pemutar?.berjalan ? '⏸ Jeda (Spasi)' : '▶ Putar (Spasi)'}</button>

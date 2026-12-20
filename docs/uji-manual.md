@@ -85,6 +85,9 @@ Isi kolom **Hasil** dengan ✓ atau ✗. Tulis apa yang terjadi di **Catatan**, 
 | 68 | Seret footage panjang dari Bahan ke gambar pengganti shot 1; lalu potong footage lain di Video 2 dan seret ke shot 2 | Shot langsung terisi sepanjang shot; klip Video 2 pindah, tidak tertinggal atau hilang; transisi tetap | | |
 | 69 | Seret footage 2 detik ke shot 5 detik, lalu footage kedua ke sisa shot. Alt + seret footage kedua | Footage pertama mengisi awal, sisa tetap pengganti lalu terisi footage kedua; Alt + seret mengganti bagian yang tampil tanpa menggeser klip | | |
 | 70 | Beri klip efek Hangat + crop + volume 50 %, 📋 Salin efek, pilih 2 klip lain, Ctrl+Shift+V, putar dan ekspor | Kedua klip ikut berefek dan ber-crop; efek shot yang sudah menutupi klip tidak dobel; sama di hasil ekspor | | |
+| 71 | Pilih klip video, Ctrl + roda (atau cubit touchpad) di wajah orang di pratinjau sampai ±200 %, lalu seret gambar ke kiri. Ctrl+Z sekali | Zoom berpusat di kursor (wajah tetap di bawah kursor); gambar tajam; Ctrl+Z hanya mengurungkan seretan | | |
+| 72 | Ketik Zoom 60 % pada klip mode Isi penuh, lalu Utuh + latar blur; ekspor 1080p | Isi penuh: sisa layar hitam/baris bawah terlihat; Utuh + latar blur: latar blur penuh, gambar kecil di depannya; ekspor sama dengan pratinjau | | |
+| 73 | 📋 Salin efek dari klip ber-zoom, tempel ke klip berikutnya; lalu Reset ukuran & posisi | Klip tujuan ikut ber-zoom dan bergeser sama; Reset mengembalikan 100 % di tengah | | |
 
 ## Bila ada ✗
 

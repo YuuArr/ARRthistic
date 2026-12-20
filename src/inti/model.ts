@@ -55,9 +55,21 @@ export interface Klip {
   opasitas: number;
   /** Bagian gambar yang dibuang dari tiap sisi (0–0,45), arah tampilan setelah rotasi. Kosong = tanpa crop. */
   crop?: Crop;
+  /** Ukuran & posisi gambar klip (seperti Scale/Position di Premiere). Kosong = 100 %, di tengah. */
+  bingkai?: Bingkai;
   /** Bersihkan suara (kurangi desis/bising). Kosong = mati. */
   bersih?: TingkatBersih;
 }
+
+/** skala 1 = ukuran sesuai mode paskan; x, y = geser pusat gambar dalam pecahan lebar/tinggi layar (kanan/bawah positif). */
+export interface Bingkai {
+  skala: number;
+  x: number;
+  y: number;
+}
+export const SKALA_BINGKAI_MIN = 0.1;
+export const SKALA_BINGKAI_MAKS = 4;
+export const GESER_BINGKAI_MAKS = 2;
 
 export interface Crop {
   kiri: number;
@@ -273,6 +285,12 @@ function cekProyek(x: unknown): Proyek {
     if (o.crop !== undefined) {
       const c = objek(o.crop, `${n}.crop`);
       for (const s of ['kiri', 'kanan', 'atas', 'bawah']) angka(c[s], `${n}.crop.${s}`, 0, CROP_MAKS_SISI);
+    }
+    if (o.bingkai !== undefined) {
+      const c = objek(o.bingkai, `${n}.bingkai`);
+      angka(c.skala, `${n}.bingkai.skala`, SKALA_BINGKAI_MIN, SKALA_BINGKAI_MAKS);
+      angka(c.x, `${n}.bingkai.x`, -GESER_BINGKAI_MAKS, GESER_BINGKAI_MAKS);
+      angka(c.y, `${n}.bingkai.y`, -GESER_BINGKAI_MAKS, GESER_BINGKAI_MAKS);
     }
     if (o.bersih !== undefined) salahSatu(o.bersih, ['ringan', 'kuat'] as const, `${n}.bersih`);
     return o.id as string;

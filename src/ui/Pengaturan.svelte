@@ -38,6 +38,7 @@
   const CAMPUR = Object.keys(LABEL_CAMPUR) as Campur[];
   const SISI_CROP: [keyof Crop, string][] = [['kiri', 'Kiri'], ['kanan', 'Kanan'], ['atas', 'Atas'], ['bawah', 'Bawah']];
   const CROP_NOL: Crop = { kiri: 0, kanan: 0, atas: 0, bawah: 0 };
+  const BINGKAI_NOL = { skala: 1, x: 0, y: 0 };
 
   const RATA: [ArahRata, string, string][] = [
     ['kiri', '⇤', 'Rata kiri'], ['tengah-mendatar', '↔', 'Tengah mendatar'], ['kanan', '⇥', 'Rata kanan'],
@@ -143,6 +144,29 @@
       </div>
       {#if klip.crop}
         <button class="kecil" onclick={() => editor.aturKlipTerpilih({ crop: undefined })}>Reset crop</button>
+      {/if}
+      <span class="sub">Ukuran &amp; posisi</span>
+      <span class="catatan">Seret gambar di pratinjau untuk menggeser; Ctrl+roda (atau cubit touchpad) untuk zoom.</span>
+      <div class="crop">
+        <label class="kolom">
+          <span>Zoom (%)</span>
+          <input type="number" min="10" max="400" step="5" data-uji="bingkai-skala" value={Math.round((klip.bingkai?.skala ?? 1) * 100)}
+            onchange={(e) => editor.aturKlipTerpilih({ bingkai: { ...BINGKAI_NOL, ...klip.bingkai, skala: nomor(e) / 100 } })} />
+        </label>
+        <span></span>
+        <label class="kolom">
+          <span>Geser X (%)</span>
+          <input type="number" min="-200" max="200" step="1" data-uji="bingkai-x" value={Math.round((klip.bingkai?.x ?? 0) * 1000) / 10}
+            onchange={(e) => editor.aturKlipTerpilih({ bingkai: { ...BINGKAI_NOL, ...klip.bingkai, x: nomor(e) / 100 } })} />
+        </label>
+        <label class="kolom">
+          <span>Geser Y (%)</span>
+          <input type="number" min="-200" max="200" step="1" data-uji="bingkai-y" value={Math.round((klip.bingkai?.y ?? 0) * 1000) / 10}
+            onchange={(e) => editor.aturKlipTerpilih({ bingkai: { ...BINGKAI_NOL, ...klip.bingkai, y: nomor(e) / 100 } })} />
+        </label>
+      </div>
+      {#if klip.bingkai}
+        <button class="kecil" data-uji="bingkai-reset" onclick={() => editor.aturKlipTerpilih({ bingkai: undefined })}>Reset ukuran &amp; posisi</button>
       {/if}
       <label class="kolom">
         <span>Opasitas (%)</span>

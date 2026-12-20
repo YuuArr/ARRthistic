@@ -117,6 +117,33 @@ test('golden_crop: crop membuang sisi gambar, arah setelah rotasi', async ({ pag
   for (const px of hasil.putarBuangAtas) mirip(px, BIRU);
 });
 
+test('golden_bingkai: ukuran & posisi klip, arah geser y ke bawah', async ({ page }) => {
+  const hasil = await page.evaluate(({ MERAH }) => {
+    const A = window.ARR;
+    const k = A.kanvas(40, 40, [{ x: 0, y: 0, l: 40, t: 40, w: MERAH as never }]);
+    const satu = (bingkai: object, paskan: 'isi' | 'muat-hitam' | 'muat-blur') => {
+      const r = A.render({
+        lebar: 40, tinggi: 40, gambar: { f: { k } },
+        proyek: { bahan: [A.bahan('f')], klip: [A.klip('k', 'f', 'video1', { paskan, bingkai: bingkai as never })] },
+      });
+      return [r.piksel(30, 30), r.piksel(10, 10), r.piksel(30, 10), r.piksel(10, 30)];
+    };
+    return {
+      // 50 %, digeser ke kanan-bawah: hanya kuadran kanan-bawah yang merah.
+      hitam: satu({ skala: 0.5, x: 0.25, y: 0.25 }, 'muat-hitam'),
+      isi: satu({ skala: 0.5, x: 0.25, y: 0.25 }, 'isi'),
+      // 100 % digeser setengah layar ke kiri-atas: hanya kuadran kiri-atas.
+      besar: satu({ skala: 1, x: -0.5, y: -0.5 }, 'isi'),
+    };
+  }, { MERAH });
+  mirip(hasil.hitam[0], MERAH);
+  for (const px of hasil.hitam.slice(1)) mirip(px, [0, 0, 0]);
+  mirip(hasil.isi[0], MERAH);
+  for (const px of hasil.isi.slice(1)) mirip(px, [0, 0, 0]); // di luar gambar: transparen di atas latar hitam
+  mirip(hasil.besar[1], MERAH);
+  for (const px of [hasil.besar[0], hasil.besar[2], hasil.besar[3]]) mirip(px, [0, 0, 0]);
+});
+
 test('golden_rotasi: sumber 4×2 diputar 90° dan 270°', async ({ page }) => {
   const hasil = await page.evaluate(({ MERAH, BIRU }) => {
     const A = window.ARR;

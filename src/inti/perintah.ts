@@ -4,6 +4,7 @@ import { CROP_MAKS_SISI, type Bahan, type BalokEfek, type BalokTeks, type Baris,
 import { BATAS_BARIS_TAMBAHAN, barisTambahan, jenisBaris, labelBaris, namaBarisBaru, urutanBaris } from './baris';
 import { akhirItem, daftarPotongan, klipBaris, potonganTerdekat, tetangga } from './timeline';
 import { keFrame } from './waktu';
+import { rapikanBingkai } from './bingkai';
 
 export interface Perintah {
   nama: string;
@@ -273,6 +274,12 @@ export const aturKlip = (id: string, ubah: Partial<Omit<Klip, 'id' | 'bahanId' |
       const { crop: _lama, ...tanpa } = baru;
       void _lama;
       baru = crop ? { ...tanpa, crop } : tanpa;
+    }
+    if ('bingkai' in ubah) {
+      const bingkai = rapikanBingkai(ubah.bingkai);
+      const { bingkai: _bk, ...tanpa } = baru;
+      void _bk;
+      baru = bingkai ? { ...tanpa, bingkai } : tanpa;
     }
     if ('bersih' in ubah && !ubah.bersih) {
       const { bersih: _b, ...tanpa } = baru;
@@ -558,7 +565,7 @@ export const hapusBahan = (bahanId: string) =>
   });
 
 /** Pengaturan klip yang ikut disalin "Salin efek". */
-export const SETELAN_KLIP = ['kecepatan', 'volume', 'bisu', 'fadeMasuk', 'fadeKeluar', 'paskan', 'campur', 'opasitas', 'crop', 'bersih'] as const;
+export const SETELAN_KLIP = ['kecepatan', 'volume', 'bisu', 'fadeMasuk', 'fadeKeluar', 'paskan', 'campur', 'opasitas', 'crop', 'bingkai', 'bersih'] as const;
 export type SetelanKlip = Partial<Pick<Klip, (typeof SETELAN_KLIP)[number]>>;
 
 /**
@@ -633,8 +640,17 @@ export const tempelEfekKlip = (s: SalinanEfekKlip, tujuanIds: string[]) =>
   perintah('Tempel efek', (p) => {
     let q = p;
     for (const id of tujuanIds) {
-      // crop dan bersih selalu ikut dikirim: kosong di sumber berarti dimatikan juga di tujuan.
-      q = aturKlip(id, { ...s.setelan, crop: s.setelan.crop, bersih: s.setelan.bersih }).jalankan(q);
+      // crop, bingkai, dan bersih selalu ikut dikirim: kosong di sumber berarti dimatikan juga di tujuan.
+      // Klip suara tidak punya gambar, jadi crop dan bingkai tidak dipasang ke sana.
+      const suara = bahanDari(q, cariKlip(q, id)).jenis === 'audio';
+      const setelan: SetelanKlip = suara
+        ? { ...s.setelan, bersih: s.setelan.bersih }
+        : { ...s.setelan, crop: s.setelan.crop, bingkai: s.setelan.bingkai, bersih: s.setelan.bersih };
+      if (suara) {
+        delete setelan.crop;
+        delete setelan.bingkai;
+      }
+      q = aturKlip(id, setelan).jalankan(q);
       const k = cariKlip(q, id); // durasi bisa berubah karena kecepatan
       const urut = urutanBaris(q);
       const efek: BalokEfek[] = [];

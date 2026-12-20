@@ -255,6 +255,14 @@ Pilih klip, lalu di panel Pengaturan:
 - **Muncul / hilang perlahan:** fade di awal dan akhir klip.
 - **Ukuran di layar:** isi penuh, utuh dengan latar blur, atau utuh dengan latar hitam.
 - **Crop:** buang tepi gambar dari kiri, kanan, atas, dan bawah (masing-masing paling banyak 45 %). Sisa gambar lalu dipaskan ke layar sesuai **Ukuran di layar**. Tekan **T** (potong **T**epi) untuk langsung ke isian crop. **Reset crop** mengembalikan gambar utuh.
+- **Ukuran & posisi** (seperti Scale/Position di Premiere): perbesar atau perkecil gambar satu klip lalu geser letaknya. Klip lain tidak berubah.
+  - Pilih klip. Garis putus-putus biru di pratinjau menunjukkan batas gambarnya.
+  - **Seret** gambar di pratinjau untuk menggeser. Satu kali seret = satu Ctrl+Z.
+  - **Ctrl + roda mouse** (atau cubit dua jari di touchpad) di pratinjau untuk zoom. Bagian di bawah kursor tetap di tempatnya.
+  - Atau ketik **Zoom** (10–400 %) dan **Geser X/Y** (% lebar/tinggi layar; kanan dan bawah positif) di panel. **Reset ukuran & posisi** mengembalikan 100 % di tengah.
+  - Klik pratinjau saat belum ada klip terpilih memilih klip paling atas di titik itu (tanpa menggeser). Teks selalu didahulukan.
+  - Mode **Isi penuh**: bagian layar yang kosong setelah diperkecil jadi tembus (baris di bawahnya terlihat, atau hitam). **Utuh + latar blur** tetap memakai latar blur penuh.
+  - Hasil ekspor sama dengan pratinjau; klip yang diperbesar/diperkecil diekspor dengan supersampling 2× agar tepinya halus.
 - **Cara bercampur** dan **Opasitas** (untuk overlay).
 - **❄ Bekukan frame di sini:** menyisipkan gambar diam 3 detik dari posisi playhead.
 - **🔁 Ganti file… (G):** ganti isi klip dengan file lain. Posisi, panjang, volume, fade, dan pengaturan lain tetap. File baru diputar dari awal. Bila file baru lebih pendek, klip ikut memendek. Crop lama dihapus karena gambarnya berbeda.
@@ -273,7 +281,7 @@ Klik bagian kosong di timeline (tidak ada yang dipilih). Di panel Pengaturan, ce
 ### Salin efek ke klip lain
 
 Pilih klip yang sudah diberi efek, klik **📋 Salin efek** di panel Pengaturan (atau **Ctrl+Shift+C**). Pilih satu atau beberapa klip lain (Shift+klik), lalu **📌 Tempel efek** (**Ctrl+Shift+V**).
-- Yang ikut: pengaturan klip (crop, kecepatan, volume, bisu, fade, mode paskan, opasitas, campur, bersihkan suara) dan balok efek di atas klip sumber. Balok efek ditaruh di atas klip tujuan, panjangnya menyesuaikan klip tujuan.
+- Yang ikut: pengaturan klip (crop, ukuran & posisi, kecepatan, volume, bisu, fade, mode paskan, opasitas, campur, bersihkan suara) dan balok efek di atas klip sumber. Balok efek ditaruh di atas klip tujuan, panjangnya menyesuaikan klip tujuan.
 - Efek yang sama persis yang sudah menutupi klip tujuan (misalnya efek shot yang menutupi dua footage sekaligus) tidak dipasang dua kali.
 - Teks tidak ikut. Satu kali tempel = satu Ctrl+Z.
 
@@ -361,6 +369,7 @@ Hurufnya diambil dari kata Indonesia (**P**otong, **H**apus, **B**isu, …) dan 
 | U | pangkas **u**jung yang dipilih sampai playhead |
 | B | **b**isukan / bunyikan klip terpilih |
 | T | crop (potong **t**epi) klip terpilih |
+| Ctrl + roda (di pratinjau) | zoom gambar klip terpilih di titik kursor |
 | G | **g**anti file klip terpilih |
 | R | **R**apat nyala / mati |
 | , / . | mundur / maju 1 frame |

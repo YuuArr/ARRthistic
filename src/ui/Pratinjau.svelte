@@ -25,9 +25,13 @@
     seretTeks?: (x: number, y: number) => ((x: number, y: number) => void) | null;
     /** Kotak teks terpilih (pecahan layar), digambar garis putus-putus. */
     kotakPilih?: { x: number; y: number; l: number; t: number } | null;
+    /** Kotak gambar klip terpilih (pecahan layar, bisa lewat tepi). */
+    kotakKlip?: { x: number; y: number; l: number; t: number } | null;
+    /** Ctrl+roda di titik (pecahan layar). Kembalikan benar kalau dipakai (gulir halaman dicegah). */
+    zoomRoda?: (x: number, y: number, deltaY: number) => boolean;
   }
   let {
-    proyek, pustaka, urlDari, modeCek = false, pemutar = $bindable(), onFrame, onKlikTitik, frameAwal = 0, versiFont = 0, seretTeks, kotakPilih = null,
+    proyek, pustaka, urlDari, modeCek = false, pemutar = $bindable(), onFrame, onKlikTitik, frameAwal = 0, versiFont = 0, seretTeks, kotakPilih = null, kotakKlip = null, zoomRoda,
   }: Props = $props();
 
   const SISI_PENDEK = 540;
@@ -121,6 +125,20 @@
     gerak = null;
   }
 
+  // Roda harus non-pasif agar Ctrl+roda tidak ikut men-zoom halaman.
+  $effect(() => {
+    const k = kanvas;
+    if (!k || !zoomRoda) return;
+    const roda = (e: WheelEvent) => {
+      if (!e.ctrlKey) return;
+      const r = k.getBoundingClientRect();
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      if (zoomRoda((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, dy)) e.preventDefault();
+    };
+    k.addEventListener('wheel', roda, { passive: false });
+    return () => k.removeEventListener('wheel', roda);
+  });
+
   function klik(e: MouseEvent) {
     if (!onKlikTitik) return;
     const r = kanvas.getBoundingClientRect();
@@ -139,7 +157,7 @@
     onpointermove={geser}
     onpointerup={lepas}
     onpointercancel={lepas}
-    class:bisa-seret={!!kotakPilih}
+    class:bisa-seret={!!kotakPilih || !!kotakKlip}
     data-uji="kanvas-pratinjau"
   ></canvas>
   {#if kotakPilih && letak.l}
@@ -152,6 +170,16 @@
       style:height="{kotakPilih.t * letak.t}px"
     ></div>
   {/if}
+  {#if kotakKlip && !kotakPilih && letak.l}
+    <div
+      class="kotak-pilih klip"
+      data-uji="kotak-klip"
+      style:left="{letak.x + kotakKlip.x * letak.l}px"
+      style:top="{letak.y + kotakKlip.y * letak.t}px"
+      style:width="{kotakKlip.l * letak.l}px"
+      style:height="{kotakKlip.t * letak.t}px"
+    ></div>
+  {/if}
   {#if modeCek}<span class="fps">{fps} fps</span>{/if}
   {#if masalah.length}
     <ul class="masalah" title="Efek yang dilewati">
@@ -162,6 +190,7 @@
 
 <style>
   .pratinjau {
+    overflow: hidden;
     position: relative;
     display: flex;
     align-items: center;
@@ -184,6 +213,7 @@
     outline: 1px dashed rgba(0, 0, 0, 0.6);
     outline-offset: 1px;
   }
+  .kotak-pilih.klip { border-color: rgba(120, 200, 255, 0.9); }
   .fps {
     position: absolute;
     top: 4px;

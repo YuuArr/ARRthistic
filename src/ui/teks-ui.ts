@@ -18,6 +18,7 @@ export const PINTASAN: [string, string][] = [
   ['Shift+H', 'Hapus lalu rapatkan klip sesudahnya'],
   ['Ctrl+C / Ctrl+V', 'Salin / tempel di playhead'],
   ['Ctrl+Shift+C / Ctrl+Shift+V', 'Salin efek klip / tempel efek ke klip terpilih'],
+  ['Ctrl + roda di pratinjau', 'Zoom gambar klip terpilih di titik kursor (seret gambar untuk menggeser)'],
   ['D', 'Duplikat yang dipilih'],
   ['A', 'Pangkas awal yang dipilih sampai playhead'],
   ['U', 'Pangkas ujung yang dipilih sampai playhead'],

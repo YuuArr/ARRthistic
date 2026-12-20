@@ -216,7 +216,9 @@ export function faktorSupersampel(p: Proyek, pustaka: Pustaka, lebar: number, ti
     if (def.kelompok === 'gerak') return true;
     return dalam < 3 && (def.resep ?? []).some((r) => gerak(r.efekId, dalam + 1));
   };
-  return p.efek.some((e) => e.aktif && gerak(e.efekId)) ? 2 : 1;
+  // Klip yang diperkecil/diperbesar lewat Ukuran & posisi juga digambar 2× agar tepinya halus.
+  const bingkai = p.klip.some((k) => k.bingkai && k.bingkai.skala !== 1);
+  return bingkai || p.efek.some((e) => e.aktif && gerak(e.efekId)) ? 2 : 1;
 }
 
 export function sumberDi(p: Proyek, f: number, pustaka: Pustaka): SumberKlip[] {
