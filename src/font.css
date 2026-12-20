@@ -11,3 +11,10 @@
   font-style: normal;
   src: url('/font/inter.woff2') format('woff2');
 }
+/* Font templat thumbnail (SIL Open Font License, lihat public/font/OFL-Anton.txt, OFL-Oswald.txt, OFL-LibreCaslonCondensed.txt). */
+@font-face { font-family: 'Anton'; font-weight: 400; font-style: normal; src: url('/font/anton.woff2') format('woff2'); }
+@font-face { font-family: 'Oswald'; font-weight: 400; font-style: normal; src: url('/font/oswald-400.woff2') format('woff2'); }
+@font-face { font-family: 'Oswald'; font-weight: 700; font-style: normal; src: url('/font/oswald-700.woff2') format('woff2'); }
+@font-face { font-family: 'Libre Caslon Condensed'; font-weight: 400; font-style: normal; src: url('/font/caslon-400.woff2') format('woff2'); }
+@font-face { font-family: 'Libre Caslon Condensed'; font-weight: 400; font-style: italic; src: url('/font/caslon-400i.woff2') format('woff2'); }
+@font-face { font-family: 'Libre Caslon Condensed'; font-weight: 700; font-style: normal; src: url('/font/caslon-700.woff2') format('woff2'); }
