@@ -1,6 +1,10 @@
 <script lang="ts">
   // Layar awal: logo, tiga aksi utama, proyek terakhir, pemulihan, dan formulir proyek baru.
+  import { onDestroy, onMount } from 'svelte';
+  import type { Backend } from '../backend';
   import { buatProyek, type Proyek } from '../inti/model';
+  import type { Thumbnail } from '../thumbnail/model';
+  import { bacaBerkas, muatSemua, pathBerkas } from '../thumbnail/simpanan';
   import Logo from './Logo.svelte';
   import { bacaTerakhir, hapusTerakhir, waktuRelatif, type ProyekTerakhir } from './terakhir';
 
@@ -16,8 +20,42 @@
     onPulihkan: () => void;
     onBuangPemulihan: () => void;
     onBersihkanCache: () => void;
+    backend: Backend;
+    /** null = thumbnail baru. */
+    onThumbnail: (t: Thumbnail | null) => void;
   }
-  let { sibuk, galat, info, infoCache, pemulihan, onBaru, onBuka, onCek, onPulihkan, onBuangPemulihan, onBersihkanCache }: Props = $props();
+  let { sibuk, galat, info, infoCache, pemulihan, onBaru, onBuka, onCek, onPulihkan, onBuangPemulihan, onBersihkanCache, backend, onThumbnail }: Props = $props();
+
+  // Thumbnail tersimpan di folder data aplikasi, dengan gambar kecil pratinjau.jpg.
+  let thumbnail = $state.raw<{ t: Thumbnail; url: string | null }[]>([]);
+  let tanyaHapus = $state<string | null>(null);
+  onMount(async () => {
+    try {
+      const semua = await muatSemua(backend);
+      thumbnail = await Promise.all(
+        semua.map(async (t) => {
+          try {
+            const data = await bacaBerkas(backend, await pathBerkas(backend, t, 'pratinjau.jpg'));
+            return { t, url: URL.createObjectURL(new Blob([data as Uint8Array<ArrayBuffer>], { type: 'image/jpeg' })) };
+          } catch {
+            return { t, url: null };
+          }
+        }),
+      );
+    } catch {
+      thumbnail = [];
+    }
+  });
+  onDestroy(() => {
+    for (const x of thumbnail) if (x.url) URL.revokeObjectURL(x.url);
+  });
+  async function hapusThumbnail(id: string) {
+    tanyaHapus = null;
+    await backend.hapusThumbnail(id);
+    const x = thumbnail.find((y) => y.t.id === id);
+    if (x?.url) URL.revokeObjectURL(x.url);
+    thumbnail = thumbnail.filter((y) => y.t.id !== id);
+  }
 
   let mode = $state<'awal' | 'baru'>('awal');
   let nama = $state('Video baru');
@@ -59,6 +97,11 @@
         <b>Cek laptop</b>
         <span>Seberapa lancar editor di sini</span>
       </button>
+      <button class="kartu" onclick={() => onThumbnail(null)} aria-label="Buat thumbnail" data-uji="tombol-thumbnail">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 15l5-5 4 4 3-3 6 6" /></svg>
+        <b>Buat thumbnail</b>
+        <span>Gambar 1280 × 720 untuk YouTube</span>
+      </button>
     </div>
 
     {#if pemulihan}
@@ -94,6 +137,34 @@
         <p class="kosong">Belum ada proyek. Klik <b>Proyek baru</b> untuk mulai; proyek yang disimpan akan muncul di sini.</p>
       {/if}
     </section>
+
+    {#if thumbnail.length}
+      <section class="terakhir muncul" style="--tunda: 200ms" aria-labelledby="judul-thumbnail">
+        <h2 id="judul-thumbnail">Thumbnail terakhir</h2>
+        <ul class="kisi-thumbnail" data-uji="daftar-thumbnail">
+          {#each thumbnail as x (x.t.id)}
+            <li>
+              <button class="thumb" onclick={() => onThumbnail(x.t)} title="Buka {x.t.nama}" aria-label="Buka thumbnail {x.t.nama}">
+                {#if x.url}<img src={x.url} alt="" />{:else}<span class="kosong-gambar"></span>{/if}
+                <b>{x.t.nama}</b>
+                <small>{waktuRelatif(x.t.diubah, kini)}</small>
+              </button>
+              {#if tanyaHapus === x.t.id}
+                <div class="tanya" role="alertdialog" aria-label="Hapus thumbnail">
+                  <span>Hapus?</span>
+                  <button class="bahaya" onclick={() => hapusThumbnail(x.t.id)}>Hapus</button>
+                  <button onclick={() => (tanyaHapus = null)}>Batal</button>
+                </div>
+              {:else}
+                <button class="lepas atas" aria-label="Hapus thumbnail {x.t.nama}" title="Hapus thumbnail" onclick={() => (tanyaHapus = x.t.id)}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
 
     <footer class="kaki muncul" style="--tunda: 240ms">
       <span>Tekan <kbd>?</kbd> di editor untuk daftar pintasan.</span>
@@ -146,7 +217,7 @@
   .tagline { margin: 4px 0 0; color: var(--redup); font-size: 16px; }
   h2 { margin: 0 0 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--redup); }
 
-  .aksi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 28px; }
+  .aksi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 28px; }
   .kartu { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 132px; padding: 18px; text-align: left;
     border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; background: rgba(34, 34, 42, 0.72);
     transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease; }
@@ -173,6 +244,17 @@
   .lepas { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); min-height: 0; width: 28px; height: 28px; padding: 0; border: none; background: transparent; color: var(--redup); opacity: 0.6; }
   .lepas:hover, .lepas:focus-visible { opacity: 1; color: var(--teks); }
   .lepas svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+  .terakhir + .terakhir { margin-top: 24px; }
+  .kisi-thumbnail { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .thumb { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; padding: 6px; text-align: left; min-height: 0;
+    border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; background: rgba(34, 34, 42, 0.6); }
+  .thumb:hover { border-color: rgba(176, 79, 174, 0.7); }
+  .thumb img, .kosong-gambar { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 7px; object-fit: cover; background: #1c1712; }
+  .thumb b { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .thumb small { color: var(--redup); }
+  .lepas.atas { top: 14px; transform: none; right: 12px; background: rgba(0, 0, 0, 0.55); border-radius: 50%; }
+  .tanya { position: absolute; top: 10px; right: 10px; display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 8px; background: rgba(20, 20, 26, 0.92); }
+  .bahaya { border-color: var(--galat); color: var(--galat); }
   .kosong { margin: 0; padding: 20px; border: 1px dashed var(--garis); border-radius: 12px; color: var(--redup); }
 
   .pulih { padding: 12px 16px; margin: 0 0 24px; border: 1px solid var(--aksen); border-radius: 12px; background: rgba(108, 140, 255, 0.1); }
@@ -211,5 +293,6 @@
   }
   @media (max-width: 640px) {
     .aksi, .terakhir ul { grid-template-columns: 1fr; }
+    .kisi-thumbnail { grid-template-columns: 1fr 1fr !important; }
   }
 </style>

@@ -16,6 +16,8 @@
   import { dariTeksProyek, PenyimpanOtomatis, tandaiHilang, tawaranPemulihan } from './inti/simpan';
   import Bahan from './ui/Bahan.svelte';
   import Beranda from './ui/Beranda.svelte';
+  import LayarThumbnail from './ui/Thumbnail.svelte';
+  import { thumbnailBaru, type Thumbnail } from './thumbnail/model';
   import Bilah from './ui/Bilah.svelte';
   import MenuTataLetak from './ui/MenuTataLetak.svelte';
   import { aturUkuran, bacaTataLetak, NAMA_PANEL, pindahKe, sembunyikan, simpanTataLetak, slotDari, TATA_BAWAAN, terlihat, type Panel, type Slot, type TataLetak, type UkuranSlot } from './ui/tata-letak';
@@ -30,7 +32,7 @@
   import { catatTerakhir } from './ui/terakhir';
   import { pasangPintuUji, terapkanAwalUji } from './ui/uji';
 
-  type Layar = 'awal' | 'editor' | 'cek';
+  type Layar = 'awal' | 'editor' | 'cek' | 'thumbnail';
   const backend = dapatBackend();
   const diAplikasi = adaTauri();
   const pustaka = new Pustaka();
@@ -43,6 +45,12 @@
 
   let layar: Layar = $state('awal');
   let editor = $state.raw<Editor | null>(null);
+  let thumbAktif = $state.raw<Thumbnail | null>(null);
+  function bukaThumbnail(x: Thumbnail | null) {
+    const id = `t-${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
+    thumbAktif = x ?? thumbnailBaru(id, Date.now());
+    layar = 'thumbnail';
+  }
   let sibuk = $state('');
   // Teks terpilih yang tampil di playhead: kotaknya digambar di pratinjau dan bisa diseret.
   const kotakTeksPilih = $derived.by(() => {
@@ -501,7 +509,13 @@
       onPulihkan={pulihkan}
       onBuangPemulihan={buangPemulihan}
       onBersihkanCache={bersihkanCache}
+      {backend}
+      onThumbnail={bukaThumbnail}
     />
+  {:else if layar === 'thumbnail' && thumbAktif}
+    {#key thumbAktif.id}
+      <LayarThumbnail {backend} awal={thumbAktif} onKembali={() => { layar = 'awal'; thumbAktif = null; }} />
+    {/key}
   {:else}
     <main>
       <button onclick={() => (layar = 'awal')}>← Kembali</button>

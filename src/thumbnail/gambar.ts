@@ -268,13 +268,15 @@ export function gambarThumbnail(ctx: Ctx, t: Thumbnail, s: SumberGambar, aset: A
   ctx.restore();
 }
 
-/** PNG 1280×720; JPG 92 % bila PNG lebih dari 2 MB (batas YouTube). */
-export async function simpanGambar(t: Thumbnail, s: SumberGambar, aset: AsetThumbnail | null): Promise<{ data: Uint8Array; ekstensi: 'png' | 'jpg' }> {
+/** PNG 1280×720; JPG 92 % bila diminta atau bila PNG lebih dari 2 MB (batas YouTube). */
+export async function simpanGambar(
+  t: Thumbnail, s: SumberGambar, aset: AsetThumbnail | null, jenis: 'png' | 'jpg' = 'png',
+): Promise<{ data: Uint8Array; ekstensi: 'png' | 'jpg' }> {
   const kanvas = new OffscreenCanvas(LEBAR, TINGGI);
   gambarThumbnail(kanvas.getContext('2d')!, t, s, aset);
   let blob = await kanvas.convertToBlob({ type: 'image/png' });
   let ekstensi: 'png' | 'jpg' = 'png';
-  if (blob.size > 2 * 1024 * 1024) {
+  if (jenis === 'jpg' || blob.size > 2 * 1024 * 1024) {
     blob = await kanvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 });
     ekstensi = 'jpg';
   }
