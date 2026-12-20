@@ -3,6 +3,8 @@ import '../../src/font.css';
 import { gambarThumbnail, muatAsetThumbnail } from '../../src/thumbnail/gambar';
 import { thumbnailBaru, type Thumbnail } from '../../src/thumbnail/model';
 import { tataTulisan } from '../../src/thumbnail/templat';
+import { jalankanModel } from '../../src/thumbnail/ai';
+import { BackendPalsu } from '../../src/backend-palsu';
 
 function fotoUji(): OffscreenCanvas {
   // Latar biru, lingkaran merah di tengah (pengganti wajah tokoh).
@@ -33,6 +35,7 @@ declare global {
       wilayah(i: number, x: number, y: number, l: number, t: number): { r: number; g: number; b: number; sd: number };
       sama(a: number, b: number): boolean;
       kotak(ubah: Partial<Thumbnail> & { teks?: Partial<Thumbnail['teks']> }): Promise<{ x: number; y: number; l: number; t: number }>;
+      ai(): Promise<{ tengah: number; sudut: number; ms: number }>;
     };
   }
 }
@@ -75,5 +78,17 @@ window.THUMB = {
     await muatAsetThumbnail();
     const ctx = new OffscreenCanvas(1280, 720).getContext('2d')!;
     return tataTulisan(buat(ubah), (s, f) => { ctx.font = f; ctx.letterSpacing = '0px'; return ctx.measureText(s).width; }).kotak;
+  },
+  async ai() {
+    // Model u2netp asli (dibawa aplikasi) lewat onnxruntime-web: lingkaran di tengah harus terpilih sebagai tokoh.
+    const awal = performance.now();
+    const p = await jalankanModel(new BackendPalsu(), 'u2netp', fotoUji());
+    const ms = performance.now() - awal;
+    const rata = (x0: number, y0: number, s: number) => {
+      let j = 0;
+      for (let y = y0; y < y0 + s; y++) for (let x = x0; x < x0 + s; x++) j += p[y * 320 + x];
+      return j / (s * s);
+    };
+    return { tengah: rata(140, 140, 40), sudut: (rata(0, 0, 30) + rata(290, 290, 30)) / 2, ms };
   },
 };

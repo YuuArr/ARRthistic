@@ -52,3 +52,11 @@ test('thumbnail_sama_tiap_digambar_ulang', async ({ page }) => {
   const b = await gambar(page, { templat: 'esai', teks: { catatan: 'catatan satu\ncatatan dua' } }, { foto: true });
   expect(await page.evaluate(([a, b]) => window.THUMB.sama(a, b), [a, b])).toBe(true);
 });
+
+test('thumbnail_ai_u2netp_asli_memilih_tokoh', async ({ page }) => {
+  test.setTimeout(90_000);
+  await buka(page);
+  const h = await page.evaluate(() => window.THUMB.ai());
+  expect(h.tengah).toBeGreaterThan(0.8);
+  expect(h.sudut).toBeLessThan(0.2);
+});

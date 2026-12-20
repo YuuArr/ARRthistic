@@ -1,5 +1,5 @@
 // Jembatan ke backend Rust (Tauri). Di luar Tauri (tes, browser biasa) dipakai backend palsu di memori.
-import { convertFileSrc, invoke } from '@tauri-apps/api/core';
+import { Channel, convertFileSrc, invoke } from '@tauri-apps/api/core';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
@@ -56,6 +56,12 @@ export interface Backend {
   daftarThumbnail(): Promise<string[]>;
   /** Hapus folder <id> beserta isinya. */
   hapusThumbnail(id: string): Promise<void>;
+  /** Path model AI di <data aplikasi>/model bila sudah diunduh, null bila belum. */
+  adaModel(nama: string): Promise<string | null>;
+  /** Unduh model AI sekali (ratusan MB). onProgres menerima byte yang sudah masuk. Mengembalikan path. */
+  unduhModel(nama: string, onProgres?: (byte: number) => void): Promise<string>;
+  /** Hentikan unduhan model yang sedang berjalan; unduhModel lalu gagal "Unduhan dibatalkan." */
+  batalUnduh(): Promise<void>;
   /** Berkas dari Windows Explorer dijatuhkan ke jendela. Mengembalikan fungsi pelepas. */
   onBerkasDijatuhkan(cb: (paths: string[]) => void): Promise<() => void>;
 }
@@ -106,6 +112,13 @@ export const backendTauri: Backend = {
   folderThumbnail: () => invoke<string>('folder_thumbnail'),
   daftarThumbnail: () => invoke<string[]>('daftar_thumbnail'),
   hapusThumbnail: (id) => invoke('hapus_thumbnail', { id }),
+  adaModel: (nama) => invoke<string | null>('ada_model', { nama }),
+  unduhModel: (nama, onProgres) => {
+    const saluran = new Channel<number>();
+    saluran.onmessage = (n) => onProgres?.(n);
+    return invoke<string>('unduh_model', { nama, onProgres: saluran });
+  },
+  batalUnduh: () => invoke('batal_unduh'),
   // Tauri menangkap seret-jatuh berkas dari OS (HTML5 drag-drop jadi mati; seret internal pakai pointer).
   onBerkasDijatuhkan: (cb) =>
     getCurrentWebview().onDragDropEvent((e) => {

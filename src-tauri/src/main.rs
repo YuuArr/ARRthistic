@@ -8,6 +8,7 @@ mod ffmpeg;
 mod pelari;
 mod perintah;
 mod proyek;
+mod model;
 mod thumbnail;
 
 use tauri::{AppHandle, Manager};
@@ -31,6 +32,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .manage(berkas::PenulisBerkas::default())
         .manage(pelari::PelariFfmpeg::default())
+        .manage(model::Unduhan::default())
         .invoke_handler(tauri::generate_handler![
             ffmpeg::jalankan_sidecar,
             simpan_laporan,
@@ -56,6 +58,9 @@ fn main() {
             perintah::folder_thumbnail,
             perintah::daftar_thumbnail,
             perintah::hapus_thumbnail,
+            perintah::ada_model,
+            perintah::unduh_model,
+            perintah::batal_unduh,
             perintah::jalankan_ffmpeg,
             perintah::batal_ffmpeg,
         ])

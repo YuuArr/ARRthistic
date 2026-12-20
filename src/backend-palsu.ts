@@ -164,6 +164,29 @@ export class BackendPalsu implements Backend {
     for (const p of [...this.berkas.keys()]) if (p.startsWith(awal)) this.berkas.delete(p);
   }
 
+  static readonly FOLDER_MODEL = 'palsu:/data/model';
+  /** Tes: tiru unduhan model. Bawaan langsung selesai dengan 3 laporan progres. */
+  unduh: (nama: string, onProgres?: (byte: number) => void) => Promise<void> = async (_n, onProgres) => {
+    for (const b of [1, 2, 3]) onProgres?.(b * 1048576);
+  };
+  private batalModel = false;
+  async adaModel(nama: string): Promise<string | null> {
+    const p = `${BackendPalsu.FOLDER_MODEL}/${nama}.onnx`;
+    return this.berkas.has(p) ? p : null;
+  }
+  async unduhModel(nama: string, onProgres?: (byte: number) => void): Promise<string> {
+    if (!['isnet-anime', 'isnet-general-use'].includes(nama)) throw new Error(`Model "${nama}" tidak dikenal.`);
+    this.batalModel = false;
+    await this.unduh(nama, onProgres);
+    if (this.batalModel) throw new Error('Unduhan dibatalkan.');
+    const p = `${BackendPalsu.FOLDER_MODEL}/${nama}.onnx`;
+    this.berkas.set(p, new Uint8Array([1]));
+    return p;
+  }
+  async batalUnduh(): Promise<void> {
+    this.batalModel = true;
+  }
+
   private cekIdEfek(id: string): void {
     if (!POLA_ID_EFEK.test(id)) {
       throw new Error(`Efek ditolak: nama efek "${id}" hanya boleh huruf kecil, angka, dan tanda minus (2-40 huruf).`);

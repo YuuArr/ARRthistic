@@ -157,6 +157,39 @@ pub fn hapus_thumbnail(app: AppHandle, id: String) -> Result<(), String> {
     crate::thumbnail::hapus(&folder_thumbnail_path(&app)?, &id)
 }
 
+fn folder_model(app: &AppHandle) -> Result<PathBuf, String> {
+    Ok(folder_data(app)?.join("model"))
+}
+
+#[tauri::command]
+pub fn ada_model(app: AppHandle, nama: String) -> Result<Option<String>, String> {
+    crate::model::ada(&folder_model(&app)?, &nama)
+}
+
+#[tauri::command]
+pub async fn unduh_model(
+    app: AppHandle,
+    unduhan: tauri::State<'_, crate::model::Unduhan>,
+    nama: String,
+    on_progres: tauri::ipc::Channel<u64>,
+) -> Result<String, String> {
+    let folder = folder_model(&app)?;
+    let batal = unduhan.batal.clone();
+    // Unduhan memblokir; jalankan di utas terpisah supaya antarmuka tetap hidup.
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::model::unduh(&folder, &nama, &batal, &mut |n| {
+            let _ = on_progres.send(n);
+        })
+    })
+    .await
+    .map_err(|e| format!("Unduhan gagal: {e}"))?
+}
+
+#[tauri::command]
+pub fn batal_unduh(unduhan: tauri::State<'_, crate::model::Unduhan>) {
+    unduhan.batal.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
 #[derive(Clone, serde::Serialize)]
 struct Progres {
     id: String,
