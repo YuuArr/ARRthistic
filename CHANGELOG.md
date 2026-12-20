@@ -28,6 +28,9 @@ First version.
 - Text font per text block: Inter, Cormorant Garamond or your own `.ttf`/`.otf`/`.woff`/`.woff2` file (button or drag and drop), plus Bold and Italic. Font files are copied to the app data folder; a missing font on another PC falls back with a message.
 - Clicking a clip or block on the timeline selects it and moves the playhead to that point. Dragging still moves it.
 - Transitions go to the nearest join between two touching clips, however far the playhead is. With nothing selected, the video row with the closest join is used. If there is no join, the message says why (no clip, only one clip, or a gap).
+- Media panel: items are grouped into Video, Pictures, Sound and Shot placeholders (folded by default); click a group title to fold it. Delete an item with ✕; if clips use it, the app asks first and removes those clips too (undo brings everything back).
+- Fill a shot by dropping footage on its placeholder, from the Media panel or from another video row. Footage longer than the shot is cut to the shot (from 0 s, or the part you already trimmed); shorter footage fills the start and the rest stays a placeholder for a second clip. The dragged clip moves instead of landing somewhere else. Alt + drag a clip slides the footage inside it without moving it.
+- Copy effects: 📋 Salin efek (Ctrl+Shift+C) copies a clip's settings and the effect blocks above it; 📌 Tempel efek (Ctrl+Shift+V) applies them to the selected clips, with the blocks fitted to each clip. An identical effect that already covers the clip is not added twice.
 - Adjustable workspace: drag a panel's title onto another panel to swap them, drag the dividers to resize, hide the Media or Settings panel, and reset from the Layout menu. The layout is saved automatically.
 
 ### Thumbnails

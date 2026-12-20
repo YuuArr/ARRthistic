@@ -159,6 +159,13 @@
       {/if}
       <button onclick={() => editor.hapusPilihan()}>{T.hapus}</button>
     </div>
+    <div class="aksi" data-uji="salin-efek-klip">
+      {#if pil.ids.length === 1}
+        <button onclick={() => editor.salinEfek()} title="Salin pengaturan klip ini dan efek di atasnya (Ctrl+Shift+C)">📋 Salin efek</button>
+      {/if}
+      <button onclick={() => editor.tempelEfek()} disabled={!editor.papanEfek}
+        title={editor.papanEfek ? `Tempel efek dari ${editor.papanEfek.nama} ke klip terpilih (Ctrl+Shift+V)` : 'Salin efek dari klip lain dulu'}>📌 Tempel efek</button>
+    </div>
   {:else if balok}
     <p class="nama">{def?.nama ?? `Efek tidak dikenal (${balok.efekId})`}</p>
     {#if teksBalok}

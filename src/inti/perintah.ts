@@ -541,3 +541,112 @@ export const gabung = (nama: string, daftar: Perintah[]): Perintah => ({
 });
 
 export const aturMagnet = (aktif: boolean) => perintah('Magnet', (p) => ({ ...p, magnet: aktif }));
+
+// ---- Bahan: hapus, isi gambar pengganti, geser isi klip, salin efek klip ----
+
+/** Gambar pengganti shotlist dibuat aplikasi dengan nama berkas "pengganti-…png". */
+export const adalahPengganti = (b: Pick<Bahan, 'path' | 'jenis'> | undefined): boolean =>
+  !!b && b.jenis === 'foto' && /(^|[\\/])pengganti-[^\\/]*\.png$/i.test(b.path);
+
+/** Hapus bahan dari daftar beserta semua klip yang memakainya (satu langkah urung). */
+export const hapusBahan = (bahanId: string) =>
+  perintah('Hapus bahan', (p) => {
+    if (!p.bahan.some((b) => b.id === bahanId)) throw new Error('Bahan tidak ditemukan');
+    const ids = p.klip.filter((k) => k.bahanId === bahanId).map((k) => k.id);
+    const q = ids.length ? hapus(ids).jalankan(p) : p;
+    return { ...q, bahan: q.bahan.filter((b) => b.id !== bahanId) };
+  });
+
+/** Pengaturan klip yang ikut disalin "Salin efek". */
+export const SETELAN_KLIP = ['kecepatan', 'volume', 'bisu', 'fadeMasuk', 'fadeKeluar', 'paskan', 'campur', 'opasitas', 'crop', 'bersih'] as const;
+export type SetelanKlip = Partial<Pick<Klip, (typeof SETELAN_KLIP)[number]>>;
+
+/**
+ * Isi gambar pengganti dengan footage. Sumber: bahan dari panel (mulai dari awal footage) atau klip yang
+ * diseret dari baris lain (bagian yang sudah dipotong itu yang dipakai, klip asalnya pindah).
+ * Footage lebih panjang dari shot dipotong sepanjang shot; lebih pendek: sisa shot tetap gambar pengganti,
+ * jadi footage kedua bisa dijatuhkan ke sisanya.
+ */
+export const isiPengganti = (penggantiId: string, sumber: { bahanId: string } | { klipId: string }) =>
+  perintah('Isi gambar pengganti', (p) => {
+    const k = cariKlip(p, penggantiId);
+    if (!adalahPengganti(bahanDari(p, k))) throw new Error('Klip tujuan bukan gambar pengganti.');
+    const asal = 'klipId' in sumber ? cariKlip(p, sumber.klipId) : null;
+    const bahanId = asal ? asal.bahanId : (sumber as { bahanId: string }).bahanId;
+    const b = p.bahan.find((x) => x.id === bahanId);
+    if (!b) throw new Error('Bahan tidak ditemukan');
+    if (b.jenis === 'audio') throw new Error('Gambar pengganti hanya bisa diisi video atau foto.');
+    const dasar: Klip = asal
+      ? { ...asal, id: pembuatId(), baris: k.baris, mulai: k.mulai }
+      : { ...k, id: pembuatId(), bahanId, masuk: 0, kecepatan: 1 };
+    const panjangSumber = asal ? asal.durasi : durasiMaks(p, dasar);
+    const durasi = Math.max(1, Math.min(k.durasi, panjangSumber));
+    const baru: Klip = { ...dasar, durasi, fadeMasuk: Math.min(dasar.fadeMasuk, durasi), fadeKeluar: Math.min(dasar.fadeKeluar, durasi) };
+    let klip = p.klip.filter((x) => x.id !== k.id && x.id !== asal?.id);
+    if (durasi < k.durasi) klip = [...klip, { ...k, mulai: k.mulai + durasi, durasi: k.durasi - durasi }];
+    // Transisi di ujung klip asal ikut hilang bersama klipnya.
+    const transisi = asal
+      ? p.transisi.filter((t) => !(t.baris === asal.baris && asal.baris !== k.baris && (t.potonganDi === asal.mulai || t.potonganDi === akhirItem(asal))))
+      : p.transisi;
+    return rapikanTransisi({ ...p, klip: [...klip, baru], transisi });
+  });
+
+/** Geser isi klip (slip): posisi dan panjang di timeline tetap, bagian footage yang tampil berubah. */
+export const aturMasuk = (id: string, masukBaru: number) =>
+  perintah('Geser isi klip', (p) => {
+    const k = cariKlip(p, id);
+    const b = bahanDari(p, k);
+    if (b.jenis === 'foto') return p;
+    const pakai = (k.durasi / p.fps) * k.kecepatan;
+    const masuk = Math.min(Math.max(0, b.info.durasi - pakai), Math.max(0, masukBaru));
+    return masuk === k.masuk ? p : gantiKlip(p, { ...k, masuk });
+  });
+
+/** Isi "Salin efek": pengaturan klip + balok efek di atasnya (posisi relatif 0–1 terhadap klip). */
+export interface SalinanEfekKlip {
+  setelan: SetelanKlip;
+  balok: { efek: BalokEfek; awal: number; akhir: number }[];
+}
+
+export function salinEfekKlip(p: Proyek, klipId: string): SalinanEfekKlip {
+  const k = cariKlip(p, klipId);
+  const setelan: SetelanKlip = {};
+  for (const kunci of SETELAN_KLIP) if (k[kunci] !== undefined) (setelan as Record<string, unknown>)[kunci] = k[kunci];
+  const balok = p.efek
+    .filter((e) => tumpuk(e, k))
+    .map((e) => ({
+      efek: e,
+      awal: (Math.max(e.mulai, k.mulai) - k.mulai) / k.durasi,
+      akhir: (Math.min(akhirItem(e), akhirItem(k)) - k.mulai) / k.durasi,
+    }));
+  return { setelan, balok };
+}
+
+const samaNilai = (a: BalokEfek, b: BalokEfek) =>
+  a.efekId === b.efekId && (a.baris ?? 'efek') === (b.baris ?? 'efek') && JSON.stringify(a.nilai) === JSON.stringify(b.nilai);
+
+/**
+ * Tempel efek ke klip tujuan: pengaturan dipasang, balok efek ditaruh di atas klip dengan panjang menyesuaikan.
+ * Balok yang sama persis (efek dan nilai sama) yang sudah menutupi bagian itu tidak digandakan.
+ */
+export const tempelEfekKlip = (s: SalinanEfekKlip, tujuanIds: string[]) =>
+  perintah('Tempel efek', (p) => {
+    let q = p;
+    for (const id of tujuanIds) {
+      // crop dan bersih selalu ikut dikirim: kosong di sumber berarti dimatikan juga di tujuan.
+      q = aturKlip(id, { ...s.setelan, crop: s.setelan.crop, bersih: s.setelan.bersih }).jalankan(q);
+      const k = cariKlip(q, id); // durasi bisa berubah karena kecepatan
+      const urut = urutanBaris(q);
+      const efek: BalokEfek[] = [];
+      for (const x of s.balok) {
+        const mulai = k.mulai + Math.round(x.awal * k.durasi);
+        const durasi = Math.max(1, k.mulai + Math.round(x.akhir * k.durasi) - mulai);
+        const b: BalokEfek = { ...x.efek, id: pembuatId(), mulai, durasi };
+        if (b.baris && !urut.includes(b.baris)) delete b.baris;
+        const sudah = q.efek.some((e) => samaNilai(e, b) && e.mulai <= mulai && akhirItem(e) >= mulai + durasi);
+        if (!sudah) efek.push(b);
+      }
+      q = { ...q, efek: [...q.efek, ...efek] };
+    }
+    return q;
+  });

@@ -11,7 +11,7 @@ import { gambarFramePng } from '../ekspor/frame-gambar';
 import { buatResep, pasangBerkas, type UjiShader } from '../efek/pasang';
 import { cekPengganti, keTeksProyek } from '../inti/simpan';
 import {
-  tambahBaris, tambahFont, aturBalok, aturDuck, aturKlip, aturMagnet, aturPenanda, bekukanFrame, duplikat, hapusRapat, salinItem, tempel, type Salinan, gabung, gantiBahan, hapus, potongDi, Riwayat, trim, tambahBahan, tambahEfek, tambahKlip, tambahTeks, tambahTransisi, type Perintah,
+  tambahBaris, tambahFont, aturBalok, aturMasuk, hapusBahan, isiPengganti, salinEfekKlip, tempelEfekKlip, type SalinanEfekKlip, aturDuck, aturKlip, aturMagnet, aturPenanda, bekukanFrame, duplikat, hapusRapat, salinItem, tempel, type Salinan, gabung, gantiBahan, hapus, potongDi, Riwayat, trim, tambahBahan, tambahEfek, tambahKlip, tambahTeks, tambahTransisi, type Perintah,
 } from '../inti/perintah';
 import { akhirItem, akhirProyek, klipBaris } from '../inti/timeline';
 import { argsBersih, argsFrameFoto, argsGelombang } from '../media/ffmpeg-args';
@@ -54,6 +54,8 @@ export class Editor {
   versiFont = $state(0);
   /** Papan salin internal (Ctrl+C / Ctrl+V). */
   papanSalin = $state.raw<{ jenis: Pilihan['jenis']; isi: Salinan } | null>(null);
+  /** "Salin efek" klip: pengaturan + balok efek di atasnya, untuk ditempel ke klip lain. */
+  papanEfek = $state.raw<{ nama: string; isi: SalinanEfekKlip } | null>(null);
   /** Alat render ukuran penuh (diisi App) untuk menyimpan frame sebagai gambar. */
   buatAlatEkspor: (() => AlatEkspor) | null = null;
   /** Uji kompilasi shader (diisi App bila WebGL tersedia). */
@@ -344,6 +346,69 @@ export class Editor {
   private semuaId() {
     const p = this.proyek;
     return new Set([...p.klip, ...p.efek, ...p.teks].map((x) => x.id));
+  }
+
+  /** Hapus bahan dari panel. Klip yang memakainya ikut terhapus (sudah ditanyakan di panel). */
+  hapusBahanIni(bahanId: string) {
+    const b = this.proyek.bahan.find((x) => x.id === bahanId);
+    if (!b) return;
+    const jumlah = this.proyek.klip.filter((k) => k.bahanId === bahanId).length;
+    if (this.lakukan(hapusBahan(bahanId))) {
+      this.beritahu(`${namaBerkas(b.path)} dihapus${jumlah ? ` beserta ${jumlah} klip` : ''}. Ctrl+Z untuk membatalkan.`);
+    }
+  }
+
+  /** Jatuhkan footage ke gambar pengganti shot: langsung mengganti, panjang mengikuti shot. */
+  isiGambarPengganti(penggantiId: string, sumber: { bahanId: string } | { klipId: string }): boolean {
+    const sebelum = new Set(this.proyek.klip.map((k) => k.id));
+    const pengganti = this.proyek.klip.find((k) => k.id === penggantiId);
+    if (!pengganti || !this.lakukan(isiPengganti(penggantiId, sumber))) return false;
+    const baru = this.proyek.klip.find((k) => !sebelum.has(k.id) && k.mulai === pengganti.mulai && k.baris === pengganti.baris);
+    if (baru) this.pilihan = { jenis: 'klip', ids: [baru.id] };
+    const sisa = baru && baru.durasi < pengganti.durasi;
+    this.beritahu(sisa
+      ? 'Footage lebih pendek dari shot: sisa shot tetap gambar pengganti, jatuhkan footage kedua ke sana.'
+      : 'Gambar pengganti diganti footage. Alt + seret klip untuk menggeser isinya.');
+    return true;
+  }
+
+  /** Alt + seret klip: geser bagian footage yang tampil (satu seret = satu langkah urung). */
+  geserIsiKlip(klipId: string, masuk: number, kunci: string) {
+    this.lakukan(aturMasuk(klipId, masuk), kunci);
+  }
+
+  /** Ctrl+Shift+C: salin pengaturan dan efek klip terpilih. */
+  salinEfek() {
+    const pil = this.pilihan;
+    if (pil?.jenis !== 'klip' || pil.ids.length !== 1) {
+      this.beritahu('Pilih satu klip yang efeknya mau disalin.', true);
+      return;
+    }
+    const k = this.proyek.klip.find((x) => x.id === pil.ids[0]);
+    const b = k && this.proyek.bahan.find((x) => x.id === k.bahanId);
+    if (!k || !b) return;
+    const isi = salinEfekKlip(this.proyek, k.id);
+    this.papanEfek = { nama: namaBerkas(b.path), isi };
+    this.beritahu(`Efek ${namaBerkas(b.path)} disalin (${isi.balok.length} efek + pengaturan klip). Pilih klip lain lalu Tempel efek (Ctrl+Shift+V).`);
+  }
+
+  /** Ctrl+Shift+V: tempel efek yang disalin ke klip-klip terpilih. */
+  tempelEfek() {
+    const s = this.papanEfek;
+    const pil = this.pilihan;
+    if (!s) {
+      this.beritahu('Belum ada efek yang disalin. Pilih klip lalu Salin efek (Ctrl+Shift+C).', true);
+      return;
+    }
+    if (pil?.jenis !== 'klip' || !pil.ids.length) {
+      this.beritahu('Pilih klip tujuan dulu.', true);
+      return;
+    }
+    const sebelum = this.proyek.efek.length;
+    if (this.lakukan(tempelEfekKlip(s.isi, pil.ids))) {
+      const tambah = this.proyek.efek.length - sebelum;
+      this.beritahu(`Efek ditempel ke ${pil.ids.length} klip${tambah ? ` (${tambah} balok efek baru)` : ' (efeknya sudah ada di atas klip, hanya pengaturan klip)'}.`);
+    }
   }
 
   /** Ctrl+C: salin yang dipilih (klip, efek, atau teks). */

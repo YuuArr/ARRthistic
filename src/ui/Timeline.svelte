@@ -5,7 +5,7 @@
   import { tick } from 'svelte';
   import { BATAS_BARIS_TAMBAHAN, barisTambahan, jenisBaris, labelBaris, susunLajur, urutanBaris } from '../inti/baris';
   import type { BalokEfek, BalokTeks, Baris } from '../inti/model';
-  import { aturBaris, aturMagnet, gabung, geser, hapusBaris, pindahBaris, tambahBaris, trim } from '../inti/perintah';
+  import { adalahPengganti, aturBaris, aturMagnet, gabung, geser, hapusBaris, pindahBaris, tambahBaris, trim } from '../inti/perintah';
   import { akhirItem, akhirProyek } from '../inti/timeline';
   import { timecode } from '../inti/waktu';
   import { bolehDiBaris, type JenisPilihan } from './aturan';
@@ -24,7 +24,8 @@
 
   type Rentang = { mulai: number; durasi: number };
   type Tarik = {
-    mode: 'geser' | 'awal' | 'akhir';
+    /** slip: Alt + seret klip = geser isi footage, posisi dan panjang tetap. */
+    mode: 'geser' | 'awal' | 'akhir' | 'slip';
     jenis: JenisPilihan;
     id: string;
     ids: string[];
@@ -35,7 +36,12 @@
     frame: number;
     baris: Baris | null;
     bergerak: boolean;
+    /** Gambar pengganti di bawah kursor saat klip diseret: dilepas di sana = mengisi shot itu. */
+    isi?: string | null;
+    masuk0?: number;
+    kunci?: string;
   };
+  let nomorTarik = 0;
   let tarik = $state<Tarik | null>(null);
   let menuBaris = $state(false);
 
@@ -53,7 +59,7 @@
   /** Posisi balok yang ditampilkan (termasuk pratinjau saat ditarik). */
   function tampil(id: string, r: Rentang): Rentang {
     const t = tarik;
-    if (!t?.bergerak || !t.ids.includes(id)) return r;
+    if (!t?.bergerak || !t.ids.includes(id) || t.mode === 'slip') return r;
     if (t.mode === 'geser') return { mulai: Math.max(0, r.mulai + t.delta), durasi: r.durasi };
     if (t.mode === 'awal') {
       const m = Math.min(Math.max(0, t.frame), akhirItem(r) - 1);
@@ -94,9 +100,27 @@
     if (!s) return;
     editor.seret = null;
     // Ctrl + lepas di atas klip = ganti file klip itu (replace).
-    const sasaran = e.ctrlKey ? (e.target as Element).closest<HTMLElement>('[data-uji=klip]')?.dataset.id : undefined;
+    const diKlip = (e.target as Element).closest<HTMLElement>('[data-uji=klip]')?.dataset.id;
+    const sasaran = e.ctrlKey ? diKlip : undefined;
+    // Lepas di atas gambar pengganti shot = langsung mengisi shot itu, panjang mengikuti shot.
+    const pengganti = !e.ctrlKey && diKlip && klipPengganti(diKlip) ? diKlip : undefined;
     if (sasaran) editor.gantiKlip(sasaran, s.bahanId);
+    else if (pengganti && bahanDari(s.bahanId)?.jenis !== 'audio') editor.isiGambarPengganti(pengganti, { bahanId: s.bahanId });
     else editor.tambahKeTimeline(s.bahanId, frameDiLajur(e), { shift: e.shiftKey, alt: e.altKey }, baris);
+  }
+
+  function klipPengganti(id: string) {
+    const k = p.klip.find((x) => x.id === id);
+    return !!k && adalahPengganti(bahanDari(k.bahanId));
+  }
+
+  /** Gambar pengganti di bawah kursor selain klip yang sedang diseret. */
+  function penggantiDiTitik(e: PointerEvent, kecuali: string): string | null {
+    for (const el of document.elementsFromPoint(e.clientX, e.clientY)) {
+      const id = (el as HTMLElement).closest?.<HTMLElement>('[data-uji=klip]')?.dataset.id;
+      if (id && id !== kecuali && klipPengganti(id)) return id;
+    }
+    return null;
   }
 
   function pilihSaja(e: MouseEvent, jenis: JenisPilihan, id: string) {
@@ -117,6 +141,17 @@
     const r = rentangDari(id)!;
     const lajur = (e.currentTarget as Element).closest<HTMLElement>('[data-lajur]');
     const tanpaPengubah = !e.shiftKey && !e.ctrlKey && !e.metaKey;
+    if (mode === 'geser' && jenis === 'klip' && e.altKey && pil.ids.length === 1) {
+      const k = p.klip.find((x) => x.id === id);
+      if (k && bahanDari(k.bahanId)?.jenis !== 'foto') {
+        e.preventDefault();
+        tarik = {
+          mode: 'slip', jenis, id, ids: [id], x0: e.clientX, frameKlik: null, delta: 0, frame: k.mulai, baris: null, bergerak: false,
+          masuk0: k.masuk, kunci: `slip-${id}-${++nomorTarik}`,
+        };
+        return;
+      }
+    }
     const frameKlik = mode === 'geser' && lajur && tanpaPengubah
       ? frameDariX(e.clientX - lajur.getBoundingClientRect().left, zoom, p.fps) : null;
     tarik = {
@@ -142,6 +177,13 @@
     const kand = kandidatTempel(t.ids);
     const tempel = (f: number) => tempelkan(f, kand, AMBANG_TEMPEL_PX, zoom, p.fps);
     let baris = t.baris;
+    if (t.mode === 'slip') {
+      // Seret ke kanan = isi footage ikut bergeser ke kanan (bagian lebih awal yang tampil).
+      const k = p.klip.find((x) => x.id === t.id);
+      if (k) editor.geserIsiKlip(t.id, (t.masuk0 ?? 0) - (dx / zoom) * k.kecepatan, t.kunci!);
+      tarik = { ...t, bergerak: true };
+      return;
+    }
     if (t.mode === 'geser') {
       let m = Math.max(0, r.mulai + df);
       const m1 = tempel(m);
@@ -157,7 +199,12 @@
           baris = lajur === asal ? null : lajur;
         }
       }
-      tarik = { ...t, bergerak: true, delta: Math.max(0, m) - r.mulai, baris };
+      let isi: string | null = null;
+      if (t.jenis === 'klip' && t.ids.length === 1 && !klipPengganti(t.id)) {
+        const k = p.klip.find((x) => x.id === t.id);
+        if (k && bahanDari(k.bahanId)?.jenis !== 'audio') isi = penggantiDiTitik(e, t.id);
+      }
+      tarik = { ...t, bergerak: true, delta: Math.max(0, m) - r.mulai, baris, isi };
     } else {
       const asal = t.mode === 'akhir' ? akhirItem(r) : r.mulai;
       tarik = { ...t, bergerak: true, frame: Math.max(0, tempel(asal + df)) };
@@ -173,7 +220,11 @@
       if (t.frameKlik !== null) void editor.keFrame(t.frameKlik);
       return;
     }
-    if (!t) return;
+    if (!t || t.mode === 'slip') return;
+    if (t.mode === 'geser' && t.isi) {
+      editor.isiGambarPengganti(t.isi, { klipId: t.id });
+      return;
+    }
     if (t.mode === 'geser') {
       if (t.delta === 0 && !t.baris) return;
       // Urutan geser: yang paling depan arah gerak dulu agar tidak saling tabrak.
@@ -298,6 +349,7 @@
                 {@const r = tampil(k.id, k)}
                 {@const b = bahanDari(k.bahanId)}
                 <div class="balok {baris === 'overlay' ? 'overlay' : (b?.jenis ?? 'video')}" class:pilih={terpilih(k.id)} class:hilang={b?.hilang}
+                  class:sasaran-isi={tarik?.isi === k.id} class:pengganti={adalahPengganti(b)}
                   data-uji="klip" data-baris={baris} data-id={k.id} role="button" tabindex="-1"
                   style:left="{x(r.mulai)}px" style:width="{x(r.durasi)}px"
                   onpointerdown={(e) => mulaiTarik(e, 'klip', k.id, 'geser')} onclick={(e) => e.stopPropagation()} onkeydown={() => {}}>
@@ -364,6 +416,8 @@
   .tepi.kanan { right: 0; }
   .tepi:hover { background: rgba(255, 255, 255, 0.35); }
   .balok.video { background: #3b5bdb; }
+  .balok.foto.pengganti { background: repeating-linear-gradient(135deg, #5c5f66 0 8px, #4a4d54 8px 16px); }
+  .balok.sasaran-isi { outline: 3px solid #ffd43b; outline-offset: -2px; z-index: 3; }
   .balok.foto { background: #2f9e44; }
   .balok.audio { background: #7048e8; }
   .balok.overlay { background: #d6336c; }

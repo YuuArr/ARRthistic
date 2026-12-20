@@ -77,7 +77,9 @@ test('shotlist_tanpa_footage_diisi_gambar_pengganti_transisi_ikut_terpasang', as
   expect(s.bahan).toEqual(Array(4).fill(['foto', 1920, 1080]));
   expect(s.transisi.map((t) => t[1])).toEqual([60, 180]); // baris 00:04 = Cut
   await expect(page.getByText(/4 gambar pengganti di Video 1/)).toBeVisible();
-  await expect(page.locator('[data-uji=bahan]').first()).toContainText('pengganti-shot-1-x-01-');
+  // Gambar pengganti punya kelompok sendiri di panel Bahan, terlipat; buka dulu.
+  await page.locator('[data-uji=kelompok-bahan][data-kelompok=pengganti] .judul').click();
+  await expect(page.locator('[data-kelompok=pengganti] [data-uji=bahan]').first()).toContainText('pengganti-shot-1-x-01-');
   // Pesan bukan galat (tidak merah).
   await expect(page.locator('[data-uji=pesan]')).not.toHaveClass(/galat/);
 

@@ -17,6 +17,7 @@ export const PINTASAN: [string, string][] = [
   ['H atau Backspace', 'Hapus yang dipilih'],
   ['Shift+H', 'Hapus lalu rapatkan klip sesudahnya'],
   ['Ctrl+C / Ctrl+V', 'Salin / tempel di playhead'],
+  ['Ctrl+Shift+C / Ctrl+Shift+V', 'Salin efek klip / tempel efek ke klip terpilih'],
   ['D', 'Duplikat yang dipilih'],
   ['A', 'Pangkas awal yang dipilih sampai playhead'],
   ['U', 'Pangkas ujung yang dipilih sampai playhead'],
@@ -40,6 +41,8 @@ export const PINTASAN: [string, string][] = [
   ['Ctrl+Y', 'Ulangi'],
   ['?', 'Daftar pintasan ini'],
   ['Ctrl + seret bahan ke klip', 'Ganti file klip itu'],
+  ['Seret bahan/klip ke gambar pengganti', 'Isi shot itu (panjang mengikuti shot)'],
+  ['Alt + seret klip', 'Geser isi footage (posisi dan panjang tetap)'],
 ];
 
 export const T = {

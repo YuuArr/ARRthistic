@@ -80,6 +80,11 @@ Isi kolom **Hasil** dengan ✓ atau ✗. Tulis apa yang terjadi di **Catatan**, 
 | 63 | Cari frame terbaik pada video episode 10 menit | 6 frame muncul dalam ±1 menit; tidak ada frame hitam atau buram; frame terpilih tajam dalam ukuran penuh | | detik: |
 | 64 | Simpan gambar, unggah sebagai thumbnail video privat di YouTube | Diterima YouTube; tajam; warna sama | | |
 | 65 | Tutup aplikasi, buka lagi, klik thumbnail di Thumbnail terakhir; lalu hapus satu thumbnail lain | Semua isian, potongan dan foto kembali; hapus bertanya dulu lalu hilang dari daftar | | |
+| 66 | Masukkan 2 video, 2 foto, 1 suara, lalu pasang shotlist dengan gambar pengganti. Lipat dan buka tiap kelompok di panel Bahan | Kelompok Video, Gambar, Suara, Gambar pengganti shot dengan jumlah benar; pengganti terlipat | | |
+| 67 | Klik ✕ pada video yang dipakai di timeline → Hapus. Lalu Ctrl+Z | Muncul pertanyaan dengan jumlah klip; bahan dan klipnya hilang; Ctrl+Z mengembalikan keduanya | | |
+| 68 | Seret footage panjang dari Bahan ke gambar pengganti shot 1; lalu potong footage lain di Video 2 dan seret ke shot 2 | Shot langsung terisi sepanjang shot; klip Video 2 pindah, tidak tertinggal atau hilang; transisi tetap | | |
+| 69 | Seret footage 2 detik ke shot 5 detik, lalu footage kedua ke sisa shot. Alt + seret footage kedua | Footage pertama mengisi awal, sisa tetap pengganti lalu terisi footage kedua; Alt + seret mengganti bagian yang tampil tanpa menggeser klip | | |
+| 70 | Beri klip efek Hangat + crop + volume 50 %, 📋 Salin efek, pilih 2 klip lain, Ctrl+Shift+V, putar dan ekspor | Kedua klip ikut berefek dan ber-crop; efek shot yang sudah menutupi klip tidak dobel; sama di hasil ekspor | | |
 
 ## Bila ada ✗
 

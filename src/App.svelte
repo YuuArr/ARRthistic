@@ -303,6 +303,8 @@
     if (ctrl && k === 'z' && !e.shiftKey) ed.urungkan();
     else if (ctrl && (k === 'y' || (k === 'z' && e.shiftKey))) ed.ulangi();
     else if (ctrl && k === 'b') ed.potong();
+    else if (ctrl && k === 'c' && e.shiftKey) ed.salinEfek();
+    else if (ctrl && k === 'v' && e.shiftKey) ed.tempelEfek();
     else if (ctrl && k === 'c' && !e.shiftKey) ed.salin();
     else if (ctrl && k === 'v' && !e.shiftKey) ed.tempelDiPlayhead();
     else if (ctrl || e.altKey) return;

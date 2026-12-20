@@ -29,6 +29,8 @@ Proyek yang sudah pernah disimpan atau dibuka muncul di **Proyek terakhir** (pal
 - Video, foto, dan suara muncul di panel **Bahan** (kiri).
 - Video dari HP disiapkan dulu di latar (membuat salinan kecil agar pratinjau lancar). Selama itu bahan sudah bisa dipakai.
 - Video HDR dari HP (misalnya Samsung dengan HDR10+ nyala) otomatis diubah ke warna biasa (SDR) saat disiapkan, supaya warnanya tidak pucat atau gelap di hasil akhir.
+- Bahan dikelompokkan: **Video**, **Gambar**, **Suara**, dan **Gambar pengganti shot** (dari shotlist, terlipat). Klik judul kelompok untuk melipat atau membukanya.
+- **Menghapus bahan:** arahkan kursor ke bahan, klik **✕**. Bila bahan masih dipakai di timeline, muncul pertanyaan "Dipakai di N klip. Hapus bahan dan klipnya?". **Ctrl+Z** mengembalikan bahan beserta klipnya.
 
 ### Layar hitam dan warna solid
 
@@ -201,6 +203,12 @@ Tombol **📋 Shotlist** di bilah atas memasang efek, transisi, dan teks dari sh
 
 **Belum ada footage?** Bila Video 1 masih kosong, kotak **Isi Video 1 dengan gambar pengganti** tercentang. Setiap shot diberi satu gambar uji berwarna (langit, kulit, daun, merah dan biru, tangga abu-abu hitam → putih) dengan nomor shot, *ID katalog*, waktu, dan isi kolom *Visual*. Panjangnya persis sesuai waktu shot, jadi sambungannya ada dan transisi ikut terpasang. Putar pratinjau untuk menilai apakah efek dan transisinya cocok. Nanti pilih satu klip pengganti, tekan **G**, dan pilih footage aslinya: posisi, efek, dan transisi tetap. Bila footage lebih pendek dari shot, klipnya ikut memendek. Hapus centang bila Anda tidak mau gambar pengganti.
 
+**Cara cepat mengisi shot:** seret footage dari panel Bahan, atau klip yang sudah Anda potong di Video 2, lalu lepas tepat di atas gambar pengganti (gambar pengganti bergaris abu-abu; saat diseret, shot tujuan diberi bingkai kuning). Gambar pengganti langsung diganti dan footage tidak hilang:
+- Footage lebih panjang dari shot dipotong sepanjang shot. Dari panel Bahan dipakai mulai detik 0; dari Video 2 dipakai bagian yang sudah Anda potong, dan klipnya pindah dari Video 2.
+- Footage lebih pendek dari shot mengisi awal shot. Sisa shot tetap gambar pengganti, jadi footage kedua bisa langsung dijatuhkan ke sisanya (dua footage dalam satu shot).
+- Ingin bagian footage yang lain? Tahan **Alt** lalu seret klipnya ke kiri atau kanan: isinya bergeser, posisi dan panjangnya tetap. Satu seret = satu Ctrl+Z.
+- Efek dan transisi shot tetap di tempatnya.
+
 **Bila footage sudah masuk duluan:** transisi dipasang di sambungan klip Video 1 terdekat. Bila shotlist sudah dipasang sebelum footage masuk (tanpa gambar pengganti), setelah footage masuk buka Shotlist lagi, centang **Hanya transisi**, lalu Pasang. Efek dan teks tidak dipasang dua kali. Transisi di 00:00 selalu dilewati karena tidak ada klip sebelumnya; untuk awal yang muncul dari hitam, pakai klip warna solid hitam di depan.
 
 Kolom yang dibaca (dari judul kolom; huruf besar/kecil bebas). Kolom lain seperti VO, Narasi, Musik/SFX, dan Catatan diabaikan.
@@ -261,6 +269,13 @@ Klik bagian kosong di timeline (tidak ada yang dipilih). Di panel Pengaturan, ce
 - **Volume musik saat narasi** mengatur seberapa kecil musiknya (bawaan 25 %).
 - Jeda narasi yang pendek (0,6 detik atau kurang) tidak membuat musik naik.
 - Hanya baris Musik yang diturunkan. Sound effect di baris Suara tidak ikut.
+
+### Salin efek ke klip lain
+
+Pilih klip yang sudah diberi efek, klik **📋 Salin efek** di panel Pengaturan (atau **Ctrl+Shift+C**). Pilih satu atau beberapa klip lain (Shift+klik), lalu **📌 Tempel efek** (**Ctrl+Shift+V**).
+- Yang ikut: pengaturan klip (crop, kecepatan, volume, bisu, fade, mode paskan, opasitas, campur, bersihkan suara) dan balok efek di atas klip sumber. Balok efek ditaruh di atas klip tujuan, panjangnya menyesuaikan klip tujuan.
+- Efek yang sama persis yang sudah menutupi klip tujuan (misalnya efek shot yang menutupi dua footage sekaligus) tidak dipasang dua kali.
+- Teks tidak ikut. Satu kali tempel = satu Ctrl+Z.
 
 ### Simpan frame sebagai gambar
 
