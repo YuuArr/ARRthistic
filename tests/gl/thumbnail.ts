@@ -4,6 +4,7 @@ import { gambarThumbnail, muatAsetThumbnail } from '../../src/thumbnail/gambar';
 import { thumbnailBaru, type Thumbnail } from '../../src/thumbnail/model';
 import { tataTulisan } from '../../src/thumbnail/templat';
 import { jalankanModel } from '../../src/thumbnail/ai';
+import { cariFrameTerbaik } from '../../src/thumbnail/frame-terbaik';
 import { BackendPalsu } from '../../src/backend-palsu';
 
 function fotoUji(): OffscreenCanvas {
@@ -36,6 +37,7 @@ declare global {
       sama(a: number, b: number): boolean;
       kotak(ubah: Partial<Thumbnail> & { teks?: Partial<Thumbnail['teks']> }): Promise<{ x: number; y: number; l: number; t: number }>;
       ai(): Promise<{ tengah: number; sudut: number; ms: number }>;
+      frame(batal: boolean): Promise<{ detik: number[]; lebar: number[]; galat: string; dibatalkan: string[] }>;
     };
   }
 }
@@ -78,6 +80,41 @@ window.THUMB = {
     await muatAsetThumbnail();
     const ctx = new OffscreenCanvas(1280, 720).getContext('2d')!;
     return tataTulisan(buat(ubah), (s, f) => { ctx.font = f; ctx.letterSpacing = '0px'; return ctx.measureText(s).width; }).kotak;
+  },
+  async frame(batal) {
+    // Video palsu 12 detik: 0–3 hitam, 4–11 abu-abu datar, detik 5 dan 9 ada tokoh tajam (detik 5 lebih besar).
+    const b = new BackendPalsu();
+    b.ffmpeg = async (_id, args, _d, onProgres) => {
+      const pola = args[args.length - 1];
+      for (let i = 1; i <= 12; i++) {
+        const detik = i - 1;
+        const c = new OffscreenCanvas(320, 180);
+        const x = c.getContext('2d')!;
+        x.fillStyle = detik < 4 ? '#000' : '#777';
+        x.fillRect(0, 0, 320, 180);
+        if (detik === 5 || detik === 9) {
+          for (let k = 0; k < 320; k += 16) for (let j = 0; j < 180; j += 16) {
+            x.fillStyle = (k + j) % 32 ? '#2a2a60' : '#3a3a80';
+            x.fillRect(k, j, 16, 16);
+          }
+          x.fillStyle = '#e03020';
+          x.beginPath();
+          x.arc(160, 90, detik === 5 ? 60 : 30, 0, Math.PI * 2);
+          x.fill();
+        }
+        const data = new Uint8Array(await (await c.convertToBlob({ type: 'image/jpeg' })).arrayBuffer());
+        b.berkas.set(pola.replace('%04d', String(i).padStart(4, '0')), data);
+      }
+      onProgres?.(100);
+    };
+    const kendali = new AbortController();
+    if (batal) kendali.abort();
+    try {
+      const h = await cariFrameTerbaik(b, 'palsu:/video.mp4', 12, () => {}, kendali.signal);
+      return { detik: h.map((x) => x.detik), lebar: h.map((x) => x.gambar.width), galat: '', dibatalkan: b.dibatalkan };
+    } catch (e) {
+      return { detik: [], lebar: [], galat: (e as Error).name, dibatalkan: b.dibatalkan };
+    }
   },
   async ai() {
     // Model u2netp asli (dibawa aplikasi) lewat onnxruntime-web: lingkaran di tengah harus terpilih sebagai tokoh.

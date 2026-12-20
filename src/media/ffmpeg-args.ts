@@ -45,6 +45,12 @@ export const argsFrameFoto = (masuk: string, detik: number, keluar: string): str
   '-y', '-ss', n(detik), '-i', masuk, '-frames:v', '1', keluar,
 ];
 
+/** Frame kandidat thumbnail: kecil (lebar 320) dan jarang (detik ke-(i−1)/fps untuk berkas ke-i). */
+export const fpsKandidat = (durasi: number): number => (durasi <= 600 ? 1 : Math.min(0.5, 900 / durasi));
+export const argsKandidat = (masuk: string, keluarPola: string, durasi: number): string[] => [
+  '-y', '-i', masuk, '-an', '-sn', '-vf', `fps=${n(fpsKandidat(durasi))},scale=320:-2`, '-q:v', '4', keluarPola,
+];
+
 // Gambar gelombang suara untuk balok timeline (dibentangkan selebar seluruh bahan).
 export const argsGelombang = (masuk: string, keluarPng: string): string[] => [
   '-y', '-i', masuk, '-filter_complex', 'aformat=channel_layouts=mono,showwavespic=s=2000x40:colors=#d8ccff',

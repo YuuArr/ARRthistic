@@ -60,3 +60,18 @@ test('thumbnail_ai_u2netp_asli_memilih_tokoh', async ({ page }) => {
   expect(h.tengah).toBeGreaterThan(0.8);
   expect(h.sudut).toBeLessThan(0.2);
 });
+
+test('thumbnail_frame_terbaik_memilih_tokoh_tajam_dan_bisa_dibatalkan', async ({ page }) => {
+  test.setTimeout(90_000);
+  await buka(page);
+  const h = await page.evaluate(() => window.THUMB.frame(false));
+  expect(h.galat).toBe('');
+  expect(h.detik[0]).toBe(5);
+  expect(h.detik).toContain(9);
+  expect(h.detik.length).toBeLessThanOrEqual(6);
+  expect(h.detik.every((d) => d >= 4)).toBe(true); // frame hitam tidak pernah dipilih
+  for (const a of h.detik) for (const c of h.detik) if (a !== c) expect(Math.abs(a - c)).toBeGreaterThanOrEqual(3);
+  expect(h.lebar.every((l) => l === 320)).toBe(true);
+  const batal = await page.evaluate(() => window.THUMB.frame(true));
+  expect(batal.galat).toBe('AbortError');
+});
