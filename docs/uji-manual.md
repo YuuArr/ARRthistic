@@ -73,6 +73,13 @@ Isi kolom **Hasil** dengan ✓ atau ✗. Tulis apa yang terjadi di **Catatan**, 
 | 56 | Pasang teks Teks dramatis. Seret teksnya di pratinjau ke kiri atas, lalu Ctrl+Z. Lalu tekan ⤒ dan ⇥, isi X = −10, lalu Reset. Ekspor 5 detik dengan teks digeser | Kotak garis putus-putus ikut teks; Ctrl+Z mengembalikan satu kali seret; tombol rata menempelkan teks 6 % dari tepi; Reset kembali ke tengah; posisi di hasil ekspor sama | | |
 | 57 | Pasang Teks mesin ketik, tulis kalimat pendek, tekan ⌨ + Bunyi mesin ketik, putar lalu ekspor | Klip suara muncul di baris Suara mulai di awal teks; ketukan terdengar pas dengan huruf yang muncul; ada di hasil ekspor | | |
 | 58 | Pada video aksi, pasang Bilah sinema, Impact frame (1 detik), Garis kecepatan (klik titik di wajah), Halftone, Komik, Duotone merah satu per satu; putar dan ekspor | Bilah masuk dan keluar halus; impact frame berkedip lalu kembali normal; garis mengarah ke titik; semua sama di hasil ekspor | | |
+| 59 | Layar awal → Buat thumbnail. Tulis judul sendiri, coba keenam templat, seret tulisan, ⇥, A+ dua kali, lalu Ctrl+Z | Pratinjau langsung berubah; huruf Anton/Oswald/Caslon tampil (bukan font biasa); Ctrl+Z membatalkan satu langkah | | |
+| 60 | Masukkan gambar foto tokoh (JPG HP), ✂ Potong tokoh → Film / foto asli (pertama kali: tunggu unduhan) | Progres unduhan tampil sampai 100 %; tokoh terpotong rapi dalam ±30 detik | | detik: |
+| 61 | Putuskan Wi-Fi saat unduhan model kedua (Anime / kartun) berjalan, lalu sambungkan lagi dan ulangi | Pesan galat jelas; percobaan kedua berhasil | | |
+| 62 | Potong tokoh dari gambar anime, rapikan rambut dengan Kuas Hapus/Kembalikan, lalu Ctrl+Z | Kuas mengikuti kursor; bagian terhapus tampak samar; Ctrl+Z membatalkan satu sapuan | | |
+| 63 | Cari frame terbaik pada video episode 10 menit | 6 frame muncul dalam ±1 menit; tidak ada frame hitam atau buram; frame terpilih tajam dalam ukuran penuh | | detik: |
+| 64 | Simpan gambar, unggah sebagai thumbnail video privat di YouTube | Diterima YouTube; tajam; warna sama | | |
+| 65 | Tutup aplikasi, buka lagi, klik thumbnail di Thumbnail terakhir; lalu hapus satu thumbnail lain | Semua isian, potongan dan foto kembali; hapus bertanya dulu lalu hilang dari daftar | | |
 
 ## Bila ada ✗
 

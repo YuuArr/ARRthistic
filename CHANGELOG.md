@@ -30,6 +30,17 @@ First version.
 - Transitions go to the nearest join between two touching clips, however far the playhead is. With nothing selected, the video row with the closest join is used. If there is no join, the message says why (no clip, only one clip, or a gap).
 - Adjustable workspace: drag a panel's title onto another panel to swap them, drag the dividers to resize, hide the Media or Settings panel, and reset from the Layout menu. The layout is saved automatically.
 
+### Thumbnails
+- New "Buat thumbnail" card on the start screen opens a separate thumbnail maker (1280 × 720). It does not touch the video project.
+- Six templates in one hand-made family (Esai, Sinema, Terang, Dibalik, Satu kata, Kutipan): torn paper collage, film grain, serif and condensed titles. Fonts and colours are fixed per template so the look stays recognisable.
+- You write the title yourself. Move the text block by dragging it, align it left, centre or right, and make it 60–160 % of its size. Long titles shrink to fit instead of running off the picture.
+- Add your own picture, or "Cari frame terbaik": pick a video and get the 6 best frames (sharp, not too dark or bright, a clear subject in the middle, at least 3 s apart). The chosen frame is taken again at full size.
+- "✂ Potong tokoh" cuts the person out of the background with AI that runs on the laptop, no account and no upload. Choose Anime / kartun or Film / foto asli. The model (about 175 MB) is downloaded once and kept in the app data folder; the download shows progress and can be cancelled, and an interrupted download leaves nothing behind.
+- Brush to fix the cut-out: Hapus or Kembalikan, 10–120 px. Removed parts are shown faintly while brushing.
+- Move, zoom and flip the photo. Undo and redo (Ctrl+Z / Ctrl+Y) for every change, including each brush stroke.
+- Saved automatically. "Thumbnail terakhir" on the start screen shows a small picture of each one; delete asks first.
+- "Simpan gambar" writes a PNG, or a JPG at 92 % when the PNG is over YouTube's 2 MB limit (or when you name the file .jpg).
+
 ### Start screen and logo
 - New logo: the letters A and R joined into an arrow that ends in a play button, in an orange-to-purple gradient. Used for the app icon, installer, window and README.
 - Redesigned start screen with large cards for New project, Open project and Check laptop.

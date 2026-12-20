@@ -17,8 +17,21 @@ ARRthistic is MIT-licensed. The installer also ships or bundles the components b
 |---|---|---|
 | Inter | SIL Open Font License 1.1 | <https://github.com/rsms/inter> |
 | Cormorant Garamond (600) | SIL Open Font License 1.1 | <https://github.com/CatharsisFonts/Cormorant> |
+| Anton (thumbnails) | SIL Open Font License 1.1 | <https://github.com/googlefonts/AntonFont> |
+| Oswald 400/700 (thumbnails) | SIL Open Font License 1.1 | <https://github.com/googlefonts/OswaldFont> |
+| Libre Caslon Condensed 400/400 italic/700 (thumbnails) | SIL Open Font License 1.1 | <https://github.com/impallari/Libre-Caslon-Condensed> |
 
-The full licence texts are in `public/font/OFL-Inter.txt` and `public/font/OFL-CormorantGaramond.txt`.
+The full licence texts are in `public/font/OFL-*.txt`. The thumbnail fonts are the Latin subsets from the @fontsource packages.
+
+## AI models (thumbnail cut-out)
+
+| Model | Shipped | Licence | Source |
+|---|---|---|---|
+| u2netp (frame scoring) | yes, `public/model/u2netp.onnx` | Apache-2.0 | [U-2-Net](https://github.com/xuebinqin/U-2-Net), ONNX export from [rembg](https://github.com/danielgatis/rembg) (MIT) |
+| isnet-general-use ("Film / foto asli") | downloaded once on first use | Apache-2.0 | [DIS](https://github.com/xuebinqin/DIS), ONNX export from rembg |
+| isnet-anime ("Anime / kartun") | downloaded once on first use | Apache-2.0 | [anime-segmentation](https://github.com/SkyTNT/anime-segmentation), ONNX export from rembg |
+
+Credits and the full Apache 2.0 text are in `public/model/LISENSI.txt`, which ships with the app. Downloads come from the rembg GitHub release `v0.0.0`.
 
 ## JavaScript libraries (bundled)
 
@@ -29,6 +42,7 @@ The full licence texts are in `public/font/OFL-Inter.txt` and `public/font/OFL-C
 | [@tauri-apps/api](https://github.com/tauri-apps/tauri) | 2 | Apache-2.0 OR MIT | calls into the Rust side |
 | [fflate](https://github.com/101arrowz/fflate) | 0.8.4 | MIT | unzipping `.xlsx` shot lists |
 | [@tauri-apps/plugin-dialog](https://github.com/tauri-apps/plugins-workspace) | 2 | MIT OR Apache-2.0 | open and save dialogs |
+| [onnxruntime-web](https://github.com/microsoft/onnxruntime) | 1.23.2 | MIT | running the thumbnail AI models (WebGPU / WASM) |
 
 mediabunny is used unmodified. Its source is available at the link above, as MPL-2.0 requires.
 

@@ -35,6 +35,7 @@ I edit narrated story videos on a mid-range laptop (Core i5-11300H, Iris Xe, 8 G
 - **Save your own look.** Tweak an effect, then click *Simpan sebagai efek saya* to keep it.
 - **The everyday tools are one key away.** Shortcut letters come from Indonesian words and fit a 60 % keyboard: split (`P`, *potong*), trim to the playhead (`A`/`U`, *awal*/*ujung*), mute (`B`, *bisu*), crop (`T`, *tepi*), replace a clip's file (`G`, *ganti*). Press `?` in the app for the full list.
 - **Made for narrated videos.** Music ducks automatically under narration, export can even out loudness to −14 LUFS, and `F` saves the current frame as a full-size PNG thumbnail.
+- **Thumbnails in the same app.** *Buat thumbnail* on the start screen opens a separate 1280 × 720 maker with six templates in one recognisable style. You write the title; drag, align and resize it. Add a picture or let it pick the 6 best frames from a video, then cut the person out of the background with AI that runs on the laptop (ONNX models in the browser engine, WebGPU when available). A brush fixes the edges.
 - **Safe by default.** The app saves 2 seconds after every change and keeps a recovery copy. If a media file moves, it is marked red and you can relink it.
 - **Preview matches export.** Both use the same WebGL2 renderer. Export renders every frame at full size, encodes H.264 with WebCodecs (on the GPU when available), and mixes the audio with FFmpeg.
 
@@ -70,6 +71,7 @@ More detail in [docs/arsitektur.md](docs/arsitektur.md).
 | **Effects as data (`.efek` JSON + GLSL), never JavaScript** | Shared effects cannot run code on your machine. Files are validated strictly, limited to 256 KB, and shaders are compiled before install. |
 | **Proxy video for preview** | Phone footage (HEVC, 4K) is converted in the background to a small 540p H.264 copy, so the timeline stays smooth. Export always reads the original file. |
 | **FFmpeg as a sidecar** | It probes files, makes proxies and handles audio. The LGPL build keeps the licence simple. Video encoding runs in WebCodecs, using the GPU encoder when the laptop has one. |
+| **On-device AI with onnxruntime-web** | Cutting out a person runs in the app's own WebView (WebGPU, or WASM on the CPU), so pictures never leave the laptop and no account or API key is needed. The large model is downloaded once by Rust, which checks its size before keeping it; the small frame-scoring model ships with the app. |
 | **Deterministic randomness** | Grain, glitch and dust use the frame number and a seed, so preview and export match exactly. |
 
 ## Install
@@ -120,6 +122,7 @@ A manual test checklist for a real laptop is in [docs/uji-manual.md](docs/uji-ma
 - Windows 10/11 only. Output is MP4 (H.264 + AAC) at 1080p, 24/25/30 fps, in 9:16 or 16:9.
 - Animated effect values (start → end) come from the effect itself. There is no keyframe editor.
 - Audio tools are limited to volume, fades, mute, clean-up and ducking. There is no EQ or reverb.
+- Cutting a person out of a thumbnail needs a one-time download of about 175 MB per model. Without WebGPU it runs on the CPU and takes longer (roughly 10–30 s per picture).
 - The installer is not code-signed.
 
 ## Licence

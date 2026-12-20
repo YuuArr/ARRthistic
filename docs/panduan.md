@@ -295,6 +295,32 @@ Agar hasilnya setara aplikasi besar seperti Premiere:
 
 Hasilnya tidak akan sama persis per piksel dengan Premiere (rumus efek dan encoder berbeda), tapi mata tidak bisa membedakannya.
 
+## 11. Membuat thumbnail
+
+Thumbnail dibuat di layar sendiri, terpisah dari proyek video. Di layar awal klik **Buat thumbnail**. Hasilnya gambar 1280 × 720 untuk YouTube.
+
+1. **Pilih templat** di panel kanan. Keenamnya satu keluarga gaya (kertas sobek, grain film, judul serif), jadi channel tetap punya ciri khas:
+   - **Esai**: latar kolase gelap, foto di kanan, judul krem dan merah.
+   - **Sinema**: latar hitam, foto kelam, judul putih.
+   - **Terang**: kertas krem, judul cokelat tua dan merah.
+   - **Dibalik**: seperti Sinema, foto di kiri dan tulisan rata kanan.
+   - **Satu kata**: satu kata raksasa, cocok untuk nama tokoh.
+   - **Kutipan**: kutipan tokoh dengan tanda petik besar dan namanya.
+2. **Tulis judul** di kolom Tulisan. Font dan warnanya mengikuti templat. Judul yang panjang mengecil sendiri supaya tetap di dalam gambar.
+3. **Atur tulisan**: seret kotak garis putus-putus di pratinjau untuk memindahkan. Tombol **⇤ ↔ ⇥** meratakan kiri, tengah, kanan. **A− / A+** mengubah ukuran (60–160 %). **Kembalikan letak & ukuran tulisan** mengembalikan bawaan templat.
+4. **Masukkan foto**:
+   - **Masukkan gambar** memakai foto Anda sendiri (PNG, JPG, WEBP, BMP). Foto disalin ke folder aplikasi, jadi thumbnail tetap bisa dibuka walau foto aslinya dipindah.
+   - **Cari frame terbaik** memilih video, lalu menampilkan 6 frame terbaik: tajam, tidak terlalu gelap atau silau, dan tokohnya jelas di tengah. Klik satu untuk memakainya dalam ukuran penuh. Video 10 menit butuh kira-kira setengah menit.
+5. **Atur foto**: seret di luar tulisan untuk menggeser foto. Geser **Perbesar foto**, **⇋ Balik** untuk mencerminkan, **Pusatkan** untuk kembali.
+6. **✂ Potong tokoh** memisahkan tokoh dari latarnya dengan AI di laptop sendiri (tanpa akun, tanpa internet setelah model terunduh). Pilih **Anime / kartun** atau **Film / foto asli**.
+   - Pertama kali, model AI diunduh sekali (±175 MB per jenis). Kemajuan tampil dalam persen dan bisa dibatalkan. Bila internet putus, tidak ada berkas setengah jadi yang tertinggal; klik lagi untuk mencoba.
+   - Memotong butuh sekitar 5–30 detik, tergantung laptop.
+7. **🖌 Kuas** merapikan potongan. **Hapus** membuang sisa latar, **Kembalikan** memunculkan lagi bagian tokoh yang ikut terhapus. Bagian yang terhapus tampak samar selama kuas aktif. Atur ukuran kuas 10–120 px. **Buang potongan** kembali ke foto utuh.
+8. **Ctrl+Z / Ctrl+Y** mengurungkan dan mengulang, termasuk tiap sapuan kuas.
+9. **Simpan gambar** menyimpan PNG. Bila PNG lebih dari 2 MB (batas YouTube), otomatis disimpan sebagai JPG kualitas 92 %. Beri nama berakhiran `.jpg` bila memang ingin JPG.
+
+Thumbnail tersimpan sendiri setiap ada perubahan. Semuanya muncul di **Thumbnail terakhir** di layar awal; klik untuk membuka lagi. Tombol ✕ menghapus thumbnail itu (ada pertanyaan dulu).
+
 ## Tata letak ruang kerja
 
 Keempat panel (Bahan, Pratinjau, Pengaturan, Timeline) bisa diatur sesuai selera. Tata letak tersimpan otomatis dan tetap sama saat aplikasi dibuka lagi.
