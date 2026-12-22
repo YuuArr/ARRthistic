@@ -84,9 +84,9 @@ jobs:
           key: android
       - run: npm ci
       - name: APK (arm64)
-        env:
-          NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
-        run: npx tauri android build --apk --target aarch64
+        run: |
+          export NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          npx tauri android build --apk --target aarch64
       # Kunci tanda tangan tetap dari GitHub Secrets (pembaruan bisa dipasang menimpa).
       # Bila secret belum diisi, dipakai kunci sekali pakai: APK tetap bisa dipasang, tapi versi lama harus dihapus dulu.
       - name: Tanda tangan APK
