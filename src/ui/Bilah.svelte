@@ -13,11 +13,13 @@
     onGaleri?: () => void;
     onPintasan?: () => void;
     onShotlist?: () => void;
+    /** Laptop: buka dialog Siapkan untuk HP. */
+    onSiapHp?: () => void;
     onTutup: () => void;
     /** Tombol tambahan sebelum tombol pintasan (mis. menu Tata letak). */
     tambahan?: Snippet;
   }
-  let { editor, onEkspor, onGaleri, onPintasan, onShotlist, onTutup, tambahan }: Props = $props();
+  let { editor, onEkspor, onGaleri, onPintasan, onShotlist, onSiapHp, onTutup, tambahan }: Props = $props();
 
   let kotak: HTMLInputElement;
   let kueri = $state('');
@@ -77,6 +79,8 @@
   {@render tambahan?.()}
   {#if onPintasan}<button onclick={onPintasan} title="Daftar pintasan keyboard (?)" aria-label="Pintasan keyboard">⌨</button>{/if}
   <span class="nama">{editor.proyek.nama}{editor.adaPerubahan ? ' •' : ''}</span>
+  {#if editor.hanyaLihat}<span class="lencana" data-uji="hanya-lihat" title="Proyek {editor.hanyaLihat}">👁 Hanya lihat</span>{/if}
+  {#if onSiapHp}<button onclick={onSiapHp} title="Kumpulkan file proyek supaya bisa dibuka di HP" data-uji="tombol-siap-hp">📱{editor.siapHp ? ' ✓' : ''} HP</button>{/if}
   <button onclick={() => editor.simpan()}>{T.simpan}</button>
   <button class="utama" onclick={onEkspor} title="Ctrl+E">{T.ekspor}</button>
   <button onclick={onTutup} aria-label="Tutup proyek" title="Tutup proyek">✕</button>
@@ -90,4 +94,5 @@
   .saran button { width: 100%; text-align: left; border: none; background: none; }
   .saran button.sorot, .saran button:hover { background: var(--aksen); color: #fff; }
   .nama { flex: 1; text-align: right; color: var(--redup); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lencana { padding: 2px 8px; border-radius: 10px; background: var(--peringatan, #a66d00); color: #fff; font-size: 12px; white-space: nowrap; }
 </style>

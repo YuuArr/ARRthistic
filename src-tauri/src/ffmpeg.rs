@@ -1,6 +1,7 @@
 // Menjalankan FFmpeg/ffprobe yang dibundel (sidecar). Argumen selalu array, tidak lewat shell.
 use serde::Serialize;
 use tauri::AppHandle;
+#[cfg(desktop)]
 use tauri_plugin_shell::ShellExt;
 
 #[derive(Serialize)]
@@ -14,6 +15,13 @@ pub fn nama_sidecar_valid(nama: &str) -> bool {
     matches!(nama, "ffmpeg" | "ffprobe")
 }
 
+#[cfg(mobile)]
+#[tauri::command]
+pub async fn jalankan_sidecar(_app: AppHandle, _nama: String, _args: Vec<String>) -> Result<HasilSidecar, String> {
+    Err("Kerjakan di laptop: FFmpeg tidak ada di HP.".into())
+}
+
+#[cfg(desktop)]
 #[tauri::command]
 pub async fn jalankan_sidecar(app: AppHandle, nama: String, args: Vec<String>) -> Result<HasilSidecar, String> {
     if !nama_sidecar_valid(&nama) {

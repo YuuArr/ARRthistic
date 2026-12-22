@@ -363,10 +363,16 @@ export function validasiProyek(x: unknown): Hasil {
 
 // ---- Path relatif terhadap folder proyek (Windows) ----
 
-const folderDari = (path: string) => path.slice(0, Math.max(path.lastIndexOf('\\'), path.lastIndexOf('/')));
+export const folderDari = (path: string) => path.slice(0, Math.max(path.lastIndexOf('\\'), path.lastIndexOf('/')));
 
 // Bahan di dalam folder proyek (atau subfoldernya) disimpan relatif dengan '/', selain itu absolut.
+// Path Windows (D:\…) memakai '\'; path HP/Android (/storage/…) memakai '/'.
+const gayaWindows = (p: string) => /^[A-Za-z]:[\\/]/.test(p) || p.startsWith('\\\\') || p.includes('\\');
 export function pathRelatif(pathProyek: string, pathBahan: string): string {
+  if (!gayaWindows(pathProyek)) {
+    const folder = `${folderDari(pathProyek)}/`;
+    return pathBahan.startsWith(folder) ? pathBahan.slice(folder.length) : pathBahan;
+  }
   const folder = `${folderDari(pathProyek).replace(/\//g, '\\')}\\`;
   const bahan = pathBahan.replace(/\//g, '\\');
   if (bahan.toLowerCase().startsWith(folder.toLowerCase())) return bahan.slice(folder.length).replace(/\\/g, '/');
@@ -377,5 +383,6 @@ const absolut = (p: string) => /^[A-Za-z]:[\\/]/.test(p) || p.startsWith('\\\\')
 
 export function pathAbsolut(pathProyek: string, simpanan: string): string {
   if (absolut(simpanan)) return simpanan;
+  if (!gayaWindows(pathProyek)) return `${folderDari(pathProyek)}/${simpanan}`;
   return `${folderDari(pathProyek).replace(/\//g, '\\')}\\${simpanan.replace(/\//g, '\\')}`;
 }

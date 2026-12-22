@@ -58,3 +58,61 @@ jobs:
           name: arrthistic-installer
           path: src-tauri/target/release/bundle/nsis/*-setup.exe
           if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-24.04
+    needs: uji
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: NDK
+        run: sdkmanager "ndk;27.2.12479018" "build-tools;34.0.0"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: android
+      - run: npm ci
+      - name: APK (arm64)
+        env:
+          NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
+        run: npx tauri android build --apk --target aarch64
+      # Kunci tanda tangan tetap dari GitHub Secrets (pembaruan bisa dipasang menimpa).
+      # Bila secret belum diisi, dipakai kunci sekali pakai: APK tetap bisa dipasang, tapi versi lama harus dihapus dulu.
+      - name: Tanda tangan APK
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          set -e
+          BT=$ANDROID_HOME/build-tools/34.0.0
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > rilis.jks
+          else
+            KS_PASS=$(openssl rand -hex 16)
+            keytool -genkeypair -keystore rilis.jks -alias arrthistic -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=ARRthistic sementara" -storetype PKCS12
+            echo "::warning::Secret ANDROID_KEYSTORE_B64 belum diisi: APK ditandatangani kunci sekali pakai."
+          fi
+          APK=$(find src-tauri/gen/android/app/build/outputs/apk -name '*release*.apk' | head -1)
+          echo "APK: $APK"
+          $BT/zipalign -f -p 4 "$APK" rata.apk
+          KS_PASS="$KS_PASS" $BT/apksigner sign --ks rilis.jks --ks-pass env:KS_PASS --out arrthistic-hp.apk rata.apk
+          rm -f rilis.jks
+          $BT/apksigner verify arrthistic-hp.apk
+          ls -l arrthistic-hp.apk
+      - uses: actions/upload-artifact@v5
+        with:
+          name: arrthistic-android
+          path: arrthistic-hp.apk
+          if-no-files-found: error

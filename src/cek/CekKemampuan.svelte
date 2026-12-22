@@ -2,6 +2,8 @@
   import { invoke } from '@tauri-apps/api/core';
   import { adaTauri, backendTauri } from '../backend';
   import { cekKemampuan, ringkasKemampuan } from './cek';
+  import { cekFolder, cekVideo, videoTerbaru } from './cek-hp';
+  import { diHp, FOLDER_AWAL_HP } from '../platform';
 
   let langkah = $state('');
   let laporan = $state('');
@@ -16,6 +18,13 @@
       if (!adaTauri()) throw new Error('Cek harus dijalankan di aplikasi ARRthistic, bukan di browser.');
       const k = await cekKemampuan(backendTauri, (l) => (langkah = l));
       laporan = ringkasKemampuan(k);
+      if (diHp()) {
+        langkah = 'Memeriksa folder dan video di HP…';
+        const baris = [await cekFolder(backendTauri, FOLDER_AWAL_HP)];
+        const video = await videoTerbaru(backendTauri, `${FOLDER_AWAL_HP}/DCIM/Camera`);
+        baris.push(video ? await cekVideo(backendTauri.urlDari(video), video.split('/').pop()!) : '– Tidak ada video di DCIM/Camera untuk dicoba');
+        laporan += `\n\nHP:\n${baris.join('\n')}\nLayar: ${screen.width}×${screen.height} @${devicePixelRatio}x`;
+      }
       langkah = 'Selesai.';
     } catch (e) {
       pesan = `Cek gagal: ${e instanceof Error ? e.message : String(e)}`;
@@ -40,7 +49,7 @@
 </script>
 
 <section>
-  <h2>Cek kemampuan laptop</h2>
+  <h2>Cek kemampuan {diHp() ? 'HP' : 'laptop'}</h2>
   <p class="redup">Memeriksa apakah chip grafis bisa mempercepat pratinjau dan ekspor. Butuh sekitar 15 detik.</p>
   <button class="utama" onclick={mulai} disabled={sibuk}>{sibuk ? 'Sedang mengecek…' : 'Mulai cek'}</button>
   {#if langkah}<p class="langkah">{langkah}</p>{/if}
@@ -48,7 +57,7 @@
     <pre>{laporan}</pre>
     <div class="tombol">
       <button onclick={salin}>Salin</button>
-      <button onclick={simpan}>Simpan ke berkas</button>
+      {#if !diHp()}<button onclick={simpan}>Simpan ke berkas</button>{/if}
     </div>
   {/if}
   {#if pesan}<p class="pesan">{pesan}</p>{/if}

@@ -31,6 +31,9 @@ import { gambarSolid, gambarUji, namaWarna, pngDari, rapikanWarna } from '../med
 import { batasTata, gayaBalokPada, geserUntukRata, pengukurKanvas, tataBalok, type ArahRata, type Batas, type Pengukur } from '../render/teks';
 import type { BalokTeks, Bingkai, Klip } from '../inti/model';
 import { rencanaFrame } from '../render/rencana';
+import { diDalam, FOLDER_BAHAN, FOLDER_DARI_HP, FOLDER_DATA, gabungPath, rencanaSiapHp } from '../inti/siap-hp';
+import { folderDari } from '../inti/model';
+import { bisa } from '../platform';
 import { kotakKlip, zoomDiTitik } from '../inti/bingkai';
 import { keWav, sintesisKetik, waktuKetik } from '../suara/bunyi-ketik';
 
@@ -41,6 +44,10 @@ export class Editor {
   pilihan = $state.raw<Pilihan | null>(null);
   playhead = $state(0);
   pathProyek = $state<string | null>(null);
+  /** Folder proyek berisi .arrthistic/ (sudah "Siapkan untuk HP"): proxy/gelombang disimpan di sana. */
+  siapHp = $state(false);
+  /** Proyek sedang dibuka di perangkat lain: semua bisa dilihat dan dicoba, tapi tidak disimpan ke berkas. */
+  hanyaLihat = $state<string | null>(null);
   status = $state.raw<Record<string, StatusBahan>>({});
   pesan = $state.raw<{ teks: string; galat: boolean; id: number } | null>(null);
   /** Bahan yang sedang diseret ke timeline. */
@@ -88,6 +95,78 @@ export class Editor {
     this.antrean.onGagal = (path, pesan) => this.beritahu(`${namaBerkas(path)}: ${pesan}`, true);
     this.antrean.onProgres = (id, langkah, persen) =>
       this.aturStatus(id, { tahap: langkah === 'normalisasi' ? 'menormalisasi' : 'menyiapkan', persen });
+    this.antrean.folderKeluaran = async (langkah) => {
+      const data = this.folderData();
+      if (!data) return this.backend.folderCache();
+      const folder = gabungPath(data, langkah === 'normalisasi' ? 'kerja' : 'proxy');
+      await this.backend.buatFolder(folder);
+      return folder;
+    };
+  }
+
+  /** <proyek>/.arrthistic bila proyek siap HP, selain itu null. */
+  folderData(): string | null {
+    return this.siapHp && this.pathProyek ? gabungPath(folderDari(this.pathProyek), FOLDER_DATA) : null;
+  }
+
+  /** Periksa apakah folder proyek sudah siap HP (ada .arrthistic/). */
+  async periksaSiapHp(): Promise<boolean> {
+    if (!this.pathProyek) return (this.siapHp = false);
+    try {
+      const isi = await this.backend.daftarFolder(folderDari(this.pathProyek));
+      this.siapHp = isi.some((x) => x.folder && x.nama === FOLDER_DATA);
+    } catch {
+      this.siapHp = false;
+    }
+    return this.siapHp;
+  }
+
+  /**
+   * "📱 Siapkan untuk HP": bahan ke <proyek>/bahan, salinan kerja & proxy ke .arrthistic/, lalu buat
+   * proxy dan gelombang yang belum ada, dan simpan. Tidak bisa diurungkan (berkas dipindah).
+   */
+  async siapkanUntukHp(mode: 'pindah' | 'salin', onProgres: (selesai: number, total: number) => void = () => {}): Promise<{ gagal: string[] }> {
+    if (!this.pathProyek && !(await this.simpan())) return { gagal: ['Proyek belum disimpan.'] };
+    const pathProyek = this.pathProyek!;
+    const folder = folderDari(pathProyek);
+    let namaAda = new Set<string>();
+    try {
+      namaAda = new Set((await this.backend.daftarFolder(gabungPath(folder, FOLDER_BAHAN))).map((x) => x.nama.toLowerCase()));
+    } catch {
+      /* folder bahan belum ada */
+    }
+    const r = rencanaSiapHp(this.proyek, pathProyek, namaAda);
+    const gagal: string[] = [];
+    const berhasil = new Set<string>();
+    let n = 0;
+    for (const l of r.langkah) {
+      try {
+        if (l.jenis === 'bahan' && mode === 'salin') await this.backend.salinBerkas(l.dari, l.ke);
+        else await this.backend.pindahBerkas(l.dari, l.ke);
+        berhasil.add(l.dari);
+      } catch (e) {
+        gagal.push(`${namaBerkas(l.dari)}: ${e instanceof Error ? e.message : String(e)}`);
+      }
+      onProgres(++n, r.langkah.length);
+    }
+    // Path hanya diganti untuk berkas yang benar-benar berhasil dipindah/disalin.
+    const lama = new Map(this.proyek.bahan.map((b) => [b.id, b]));
+    const pilih = (asal: string | null, baru: string | null) => (asal && !berhasil.has(asal) ? asal : baru);
+    this.riwayat.perbaruiSemua((p) => ({
+      ...p,
+      bahan: p.bahan.map((b) => {
+        const rb = r.proyek.bahan.find((x) => x.id === b.id);
+        const a = lama.get(b.id);
+        if (!rb || !a) return b;
+        return { ...b, path: pilih(a.path, rb.path)!, pathKerja: pilih(a.pathKerja, rb.pathKerja), pathProxy: pilih(a.pathProxy, rb.pathProxy) };
+      }),
+    }));
+    await this.backend.buatFolder(gabungPath(folder, FOLDER_DATA));
+    this.siapHp = true;
+    this.gelombang = {};
+    await this.simpan();
+    await this.siapkanSetelahBuka();
+    return { gagal };
   }
 
   get bisaUrungkan() {
@@ -503,7 +582,19 @@ export class Editor {
   async buatGelombang(b: Bahan) {
     if (b.jenis === 'foto' || !b.info.adaAudio || this.gelombang[b.id]) return;
     try {
-      const keluar = `${await this.backend.folderCache()}/${b.id}-gelombang.png`;
+      const data = this.folderData();
+      let keluar = `${await this.backend.folderCache()}/${b.id}-gelombang.png`;
+      if (data) {
+        // Proyek siap HP: gelombang disimpan di folder proyek supaya HP (tanpa FFmpeg) juga bisa menampilkannya.
+        await this.backend.buatFolder(gabungPath(data, 'gelombang'));
+        keluar = gabungPath(data, 'gelombang', `${b.id}.png`);
+        const [ada] = await this.backend.adaBerkas([keluar]);
+        if (ada) {
+          this.gelombang = { ...this.gelombang, [b.id]: keluar };
+          return;
+        }
+      }
+      if (!bisa().ffmpeg) return;
       const h = await this.backend.jalankanSidecar('ffmpeg', argsGelombang(b.path, keluar));
       if (h.kode === 0) this.gelombang = { ...this.gelombang, [b.id]: keluar };
     } catch {
@@ -586,10 +677,28 @@ export class Editor {
   /** Setelah proyek dibuka: buat ulang format kerja/salinan kecil yang hilang (cache dibersihkan) dan gelombang suara. */
   async siapkanSetelahBuka() {
     void this.muatFontProyek();
+    await this.periksaSiapHp();
     const video = this.proyek.bahan.filter((b) => b.jenis === 'video' && !b.hilang);
     const cache = video.flatMap((b) => [b.pathKerja, b.pathProxy]).filter((x): x is string => !!x);
     const ada = new Map<string, boolean>();
     if (cache.length) (await this.backend.adaBerkas(cache)).forEach((x, i) => ada.set(cache[i], x));
+    if (!bisa().ffmpeg) {
+      // HP: tidak membuat apa pun. Proxy yang sudah ada dipakai; sisanya dibuat laptop nanti.
+      for (const b of video) if (b.pathProxy && ada.get(b.pathProxy)) this.aturStatus(b.id, { tahap: 'siap', persen: 100 });
+      for (const b of this.proyek.bahan) if (!b.hilang) void this.buatGelombang(b);
+      return;
+    }
+    // File yang dimasukkan dari HP: info dari HP hanya perkiraan, baca ulang dengan ffprobe sebelum dibuat proxy.
+    const dariHp = this.pathProyek ? gabungPath(folderDari(this.pathProyek), FOLDER_DARI_HP) : null;
+    for (const b of video) {
+      if (!dariHp || b.pathProxy || !diDalam(dariHp, b.path)) continue;
+      try {
+        const { info } = await this.antrean.periksa(b.path);
+        this.riwayat.perbaruiSemua((p) => ({ ...p, bahan: p.bahan.map((x) => (x.id === b.id ? { ...x, info } : x)) }));
+      } catch {
+        /* tetap pakai info dari HP */
+      }
+    }
     for (const b of video) {
       const rusak = (b.pathKerja && !ada.get(b.pathKerja)) || !b.pathProxy || !ada.get(b.pathProxy);
       if (!rusak) {
@@ -598,7 +707,7 @@ export class Editor {
       }
       this.riwayat.perbaruiSemua((p) => ({ ...p, bahan: p.bahan.map((x) => (x.id === b.id ? { ...x, pathKerja: null, pathProxy: null } : x)) }));
       this.aturStatus(b.id, { tahap: 'menyiapkan', persen: 0 });
-      this.antrean.siapkanUlang(b);
+      this.antrean.siapkanUlang(this.proyek.bahan.find((x) => x.id === b.id) ?? b);
     }
     for (const b of this.proyek.bahan) if (!b.hilang) void this.buatGelombang(b);
     // Salinan suara bersih yang sudah terhapus dibuat ulang.
@@ -837,6 +946,10 @@ export class Editor {
   /** Simpan ke .arrt. Belum punya path (atau "simpan sebagai") → tanya lokasi. */
   async simpan(sebagai = false): Promise<boolean> {
     let path = sebagai ? null : this.pathProyek;
+    if (this.hanyaLihat && !sebagai) {
+      this.beritahu(`Hanya lihat: ${this.hanyaLihat}. Pakai "Simpan sebagai" untuk menyimpan salinan.`, true);
+      return false;
+    }
     if (!path) {
       const pilih = await this.backend.dialogSimpan({ judul: 'Simpan proyek', namaBawaan: `${this.proyek.nama || 'proyek'}.arrt`, filter: FILTER_PROYEK });
       if (!pilih) return false;

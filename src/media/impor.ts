@@ -18,6 +18,8 @@ export class AntreanImpor {
   onGagal: (path: string, pesan: string) => void = () => {};
   onProgres: (bahanId: string, langkah: LangkahImpor, persen: number) => void = () => {};
   private rantai: Promise<void> = Promise.resolve();
+  /** Folder keluaran normalisasi/proxy. Proyek siap HP: <proyek>/.arrthistic/{kerja,proxy}; selain itu cache. */
+  folderKeluaran: (langkah: LangkahImpor) => Promise<string> = () => this.backend.folderCache();
   private readonly enc: string;
 
   constructor(
@@ -65,8 +67,8 @@ export class AntreanImpor {
 
   private async proses(awal: Bahan): Promise<void> {
     let b = awal;
-    const folder = await this.backend.folderCache();
     if (perluNormalisasi(b.info, b.path, this.kemampuan)) {
+      const folder = await this.folderKeluaran('normalisasi');
       const keluar = `${folder}/${b.id}-kerja.mp4`;
       try {
         try {
@@ -83,6 +85,7 @@ export class AntreanImpor {
         this.onGagal(b.path, `Gagal mengubah format video: ${pesanDari(e)}`);
       }
     }
+    const folder = await this.folderKeluaran('proxy');
     const keluar = `${folder}/${b.id}-proxy.mp4`;
     try {
       await this.jalankan(b, 'proxy', argsProxy(b.pathKerja ?? b.path, keluar, this.enc), folder);

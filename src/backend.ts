@@ -64,6 +64,24 @@ export interface Backend {
   batalUnduh(): Promise<void>;
   /** Berkas dari Windows Explorer dijatuhkan ke jendela. Mengembalikan fungsi pelepas. */
   onBerkasDijatuhkan(cb: (paths: string[]) => void): Promise<() => void>;
+  /** Isi folder (subfolder dulu, lalu nama). */
+  daftarFolder(path: string): Promise<IsiFolder[]>;
+  /** Pindah berkas (tujuan yang sudah ada tidak ditimpa; folder tujuan dibuat). */
+  pindahBerkas(dari: string, ke: string): Promise<void>;
+  salinBerkas(dari: string, ke: string): Promise<void>;
+  /** Hapus satu berkas; yang tidak ada bukan galat. */
+  hapusBerkas(path: string): Promise<void>;
+  buatFolder(path: string): Promise<void>;
+  /** Nama perangkat untuk kunci proyek ("HP" di Android, nama komputer di Windows). */
+  namaPerangkat(): Promise<string>;
+}
+
+export interface IsiFolder {
+  nama: string;
+  folder: boolean;
+  ukuran: number;
+  /** Milidetik sejak 1970. */
+  waktu: number;
 }
 
 const filterTauri = (f: FilterBerkas[]) => f.map((x) => ({ name: x.nama, extensions: x.ekstensi }));
@@ -120,6 +138,12 @@ export const backendTauri: Backend = {
   },
   batalUnduh: () => invoke('batal_unduh'),
   // Tauri menangkap seret-jatuh berkas dari OS (HTML5 drag-drop jadi mati; seret internal pakai pointer).
+  daftarFolder: (path) => invoke<IsiFolder[]>('daftar_folder', { path }),
+  pindahBerkas: (dari, ke) => invoke('pindah_berkas', { dari, ke }),
+  salinBerkas: (dari, ke) => invoke('salin_berkas', { dari, ke }),
+  hapusBerkas: (path) => invoke('hapus_berkas', { path }),
+  buatFolder: (path) => invoke('buat_folder', { path }),
+  namaPerangkat: () => invoke<string>('perangkat'),
   onBerkasDijatuhkan: (cb) =>
     getCurrentWebview().onDragDropEvent((e) => {
       if (e.payload.type === 'drop' && e.payload.paths.length) cb(e.payload.paths);

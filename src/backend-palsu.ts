@@ -1,5 +1,5 @@
 // Backend di memori untuk tes dan untuk menjalankan antarmuka di browser biasa (tanpa Tauri).
-import type { Backend, HasilSidecar } from './backend';
+import type { Backend, HasilSidecar, IsiFolder } from './backend';
 
 const FOLDER_CACHE = 'palsu:/cache/proxy';
 const POLA_ID_EFEK = /^[a-z0-9-]{2,40}$/;
@@ -34,6 +34,46 @@ export class BackendPalsu implements Backend {
     return () => {
       this.penjatuh = this.penjatuh.filter((x) => x !== cb);
     };
+  }
+  /** Folder kosong yang dibuat (folder berisi tersirat dari path berkas). */
+  readonly folder = new Set<string>();
+  /** Waktu ubah berkas palsu (ms); bawaan 0. */
+  readonly waktu = new Map<string, number>();
+  perangkat = 'Laptop uji';
+  async daftarFolder(path: string): Promise<IsiFolder[]> {
+    const awal = path.replace(/\/+$/, '') + '/';
+    const isi = new Map<string, IsiFolder>();
+    for (const p of [...this.berkas.keys(), ...this.folder]) {
+      if (!p.startsWith(awal)) continue;
+      const sisa = p.slice(awal.length);
+      if (!sisa) continue;
+      const [nama, ...lagi] = sisa.split('/');
+      const folder = lagi.length > 0 || this.folder.has(p);
+      if (isi.get(nama)?.folder) continue;
+      const b = this.berkas.get(p);
+      isi.set(nama, { nama, folder, ukuran: folder || b === undefined ? 0 : typeof b === 'string' ? b.length : b.length, waktu: this.waktu.get(p) ?? 0 });
+    }
+    if (!isi.size && !this.folder.has(path.replace(/\/+$/, ''))) throw new Error(`Tidak bisa membuka folder ${path}`);
+    return [...isi.values()].sort((a, b) => Number(b.folder) - Number(a.folder) || a.nama.toLowerCase().localeCompare(b.nama.toLowerCase()));
+  }
+  async pindahBerkas(dari: string, ke: string): Promise<void> {
+    await this.salinBerkas(dari, ke);
+    this.berkas.delete(dari);
+  }
+  async salinBerkas(dari: string, ke: string): Promise<void> {
+    const isi = this.berkas.get(dari);
+    if (isi === undefined) throw new Error(`Berkas tidak ditemukan: ${dari}`);
+    if (this.berkas.has(ke)) throw new Error(`Sudah ada: ${ke}`);
+    this.berkas.set(ke, isi);
+  }
+  async hapusBerkas(path: string): Promise<void> {
+    this.berkas.delete(path);
+  }
+  async buatFolder(path: string): Promise<void> {
+    this.folder.add(path.replace(/\/+$/, ''));
+  }
+  async namaPerangkat(): Promise<string> {
+    return this.perangkat;
   }
   private terbuka = new Map<number, { path: string; potong: Uint8Array[] }>();
   private berikut = 0;

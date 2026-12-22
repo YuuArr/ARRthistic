@@ -24,6 +24,10 @@
   import { Editor, namaBerkas } from './ui/editor.svelte';
   import Ekspor from './ui/Ekspor.svelte';
   import Shotlist from './ui/Shotlist.svelte';
+  import SiapHp from './ui/SiapHp.svelte';
+  import Tanya from './ui/Tanya.svelte';
+  import { SesiProyek } from './ui/sesi-proyek';
+  import { diHp } from './platform';
   import { muatKemampuan } from './ui/kemampuan';
   import Pengaturan from './ui/Pengaturan.svelte';
   import Pratinjau from './ui/Pratinjau.svelte';
@@ -75,6 +79,7 @@
   let timeline = $state<ReturnType<typeof Timeline>>();
   let bukaPintasan = $state(false);
   let bukaShotlist = $state(false);
+  let bukaSiapHp = $state(false);
 
   // Tata letak ruang kerja (panel bisa dipindah, diubah ukurannya, disembunyikan).
   let tata = $state<TataLetak>(bacaTataLetak());
@@ -141,15 +146,72 @@
 
   // Simpan otomatis 2 detik setelah perubahan terakhir (berkas proyek bila ada + salinan pemulihan).
   const penyimpan = new PenyimpanOtomatis(backend);
-  penyimpan.onTersimpan = (versi) => {
-    if (editor && versi >= 0) editor.tersimpanDiVersi = Math.max(editor.tersimpanDiVersi, versi);
-  };
   penyimpan.onGagal = (pesan) => editor?.beritahu(pesan, true);
   $effect(() => {
     const ed = editor;
     if (!ed || ed.versi === ed.tersimpanDiVersi) return;
-    penyimpan.ubah(ed.proyek, ed.pathProyek, ed.pathProyek ? ed.versi : -1);
+    // Hanya lihat: perubahan tetap masuk salinan pemulihan, tapi berkas proyek tidak ditulis.
+    const path = ed.hanyaLihat ? null : ed.pathProyek;
+    penyimpan.ubah(ed.proyek, path, path ? ed.versi : -1);
   });
+  penyimpan.onTersimpan = (versi) => {
+    if (editor && versi >= 0) editor.tersimpanDiVersi = Math.max(editor.tersimpanDiVersi, versi);
+    void sesi?.cadangkan();
+  };
+
+  // Proyek siap HP: kunci "sedang dibuka di …", cadangan, dan bentrok dari Syncthing.
+  let sesi: SesiProyek | null = null;
+  let tanya = $state.raw<{ judul: string; teks: string; pilihan: string[]; rincian?: string[]; jawab: (i: number) => void } | null>(null);
+  const tanyakan = (judul: string, teks: string, pilihan: string[], rincian?: string[]) =>
+    new Promise<number>((jawab) => (tanya = { judul, teks, pilihan, rincian, jawab: (i) => { tanya = null; jawab(i); } }));
+  const jam = (ms: number) => new Date(ms).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+
+  /** Sebelum membuka: selesaikan bentrok dan cek kunci. null = batal; selain itu teks hanya-lihat (atau ''). */
+  async function siapkanSesi(path: string): Promise<{ hanyaLihat: string } | null> {
+    await sesi?.lepas();
+    const s = new SesiProyek(backend, path);
+    let cek = await s.periksa();
+    if (cek.konflik.length) {
+      const versi = [{ nama: null as string | null, waktu: cek.waktuUtama }, ...cek.konflik];
+      const i = await tanyakan(
+        'Ada versi proyek yang bentrok',
+        'Proyek ini diubah di dua perangkat sebelum sempat tersinkron. Pilih versi yang dipakai; versi lain disimpan di cadangan.',
+        [...versi.map((v, n) => `${n === 0 ? 'Versi utama' : `Versi ${n + 1}`} (${jam(v.waktu)})`), 'Batal'],
+      );
+      if (i >= versi.length) return null;
+      await s.selesaikanKonflik(cek.konflik.map((k) => k.nama), versi[i].nama);
+      cek = await s.periksa();
+    }
+    let hanyaLihat = '';
+    const k = cek.kunci;
+    if (k.status === 'dipakai') {
+      const i = await tanyakan('Proyek sedang dibuka', `Proyek ini sedang dibuka di ${k.perangkat} (sejak ${jam(k.sejak)}). Tutup dulu di sana supaya perubahan tidak saling menimpa.`, ['Buka hanya-lihat', 'Batal']);
+      if (i !== 0) return null;
+      hanyaLihat = `sedang dibuka di ${k.perangkat}`;
+    } else if (k.status === 'basi') {
+      const i = await tanyakan('Proyek tidak ditutup dengan benar', `Terakhir dibuka di ${k.perangkat} (${jam(k.sejak)}) dan tidak ditutup. Bila ${k.perangkat} sudah tidak membukanya, ambil alih.`, ['Ambil alih', 'Buka hanya-lihat', 'Batal']);
+      if (i === 2) return null;
+      if (i === 1) hanyaLihat = `terakhir dibuka di ${k.perangkat}`;
+    }
+    sesi = s;
+    if (!hanyaLihat) {
+      await s.ambilKunci();
+      await s.cadangkan(true);
+    }
+    return { hanyaLihat };
+  }
+  /** Sesudah "Siapkan untuk HP" (atau simpan pertama) proyek mulai dikunci. */
+  async function kunciSetelahSiapHp() {
+    const ed = editor;
+    if (!ed?.pathProyek || !ed.siapHp || ed.hanyaLihat) return;
+    if (sesi?.pathProyek !== ed.pathProyek) {
+      await sesi?.lepas();
+      sesi = new SesiProyek(backend, ed.pathProyek);
+    }
+    await sesi.periksa();
+    if (!sesi.memegangKunci) await sesi.ambilKunci();
+  }
+  if (typeof window !== 'undefined') window.addEventListener('pagehide', () => void sesi?.lepas());
 
   // Proyek yang punya berkas masuk daftar "Proyek terakhir" di layar awal.
   $effect(() => {
@@ -226,6 +288,8 @@
     const pilih = path ?? (await backend.dialogBuka({ judul: 'Buka proyek', filter: FILTER_PROYEK }))?.[0];
     if (!pilih) return;
     try {
+      const s = await siapkanSesi(pilih);
+      if (!s) return;
       const h = dariTeksProyek(await backend.bacaProyek(pilih), pilih);
       if (!h.ok) {
         galatAwal = h.pesan;
@@ -234,6 +298,10 @@
       const ada = await backend.adaBerkas(h.proyek.bahan.map((b) => b.path));
       const p = tandaiHilang(h.proyek, ada);
       await mulaiEditor(p, pilih);
+      if (editor && s.hanyaLihat) {
+        editor.hanyaLihat = s.hanyaLihat;
+        editor.beritahu(`Hanya lihat: proyek ${s.hanyaLihat}. Perubahan tidak disimpan ke berkas.`, true);
+      }
       const hilang = p.bahan.filter((b) => b.hilang).length;
       if (hilang) editor?.beritahu(`${hilang} file bahan tidak ditemukan (ditandai merah). Klik "Cari file" untuk menggantinya.`, true);
       void editor?.siapkanSetelahBuka();
@@ -250,6 +318,8 @@
     editor?.pemutar?.jeda();
     if (editor?.pathProyek && !editor.adaPerubahan) await penyimpan.segera();
     penyimpan.batal();
+    await sesi?.lepas();
+    sesi = null;
     await backend.hapusPemulihan();
     tanyaTutup = false;
     editor = null;
@@ -401,7 +471,7 @@
 
 {#if layar === 'editor' && editor}
   <div class="editor" class:menyeret={!!editor.seret || !!seretPanel} style:grid-template-rows={barisEditor}>
-    <Bilah bind:this={bilah} {editor} onGaleri={() => (bukaGaleri = !bukaGaleri)} onPintasan={() => (bukaPintasan = true)} onShotlist={() => (bukaShotlist = true)} onEkspor={() => { editor?.pemutar?.jeda(); bukaEkspor = true; }} onTutup={() => tutup()}>
+    <Bilah bind:this={bilah} {editor} onGaleri={() => (bukaGaleri = !bukaGaleri)} onPintasan={() => (bukaPintasan = true)} onShotlist={() => (bukaShotlist = true)} onSiapHp={diHp() ? undefined : () => (bukaSiapHp = true)} onEkspor={() => { editor?.pemutar?.jeda(); bukaEkspor = true; }} onTutup={() => tutup()}>
       {#snippet tambahan()}
         <MenuTataLetak tata={tata} onPindah={(p, ke) => ubahTata(pindahKe(tata, p, ke))} onSembunyi={(p, ya) => ubahTata(sembunyikan(tata, p, ya))} onReset={() => ubahTata(TATA_BAWAAN)} />
       {/snippet}
@@ -485,6 +555,9 @@
   {#if bukaShotlist && editor}
     <Shotlist {editor} {backend} onTutup={() => (bukaShotlist = false)} />
   {/if}
+  {#if bukaSiapHp && editor}
+    <SiapHp {editor} onTutup={() => { bukaSiapHp = false; void kunciSetelahSiapHp(); }} />
+  {/if}
   {#if bukaEkspor}
     <Ekspor proyek={editor.proyek} {pustaka} {backend} buatAlat={() => buatAlatEkspor(backend, (p) => backend.urlDari(p))} onTutup={() => (bukaEkspor = false)} />
   {/if}
@@ -533,6 +606,10 @@
       <CekKemampuan />
     </main>
   {/if}
+{/if}
+
+{#if tanya}
+  <Tanya judul={tanya.judul} teks={tanya.teks} pilihan={tanya.pilihan} rincian={tanya.rincian} onPilih={tanya.jawab} />
 {/if}
 
 <style>

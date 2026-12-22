@@ -6,7 +6,13 @@ export function keTeksProyek(p: Proyek, pathProyek: string): string {
   const simpanan: Proyek = {
     ...p,
     // Tanda "hilang" tidak disimpan: diperiksa ulang tiap kali proyek dibuka.
-    bahan: p.bahan.map(({ hilang: _h, ...b }) => ({ ...b, path: pathRelatif(pathProyek, b.path) })),
+    // Salinan kerja/proxy di dalam folder proyek (proyek siap HP) juga relatif.
+    bahan: p.bahan.map(({ hilang: _h, ...b }) => ({
+      ...b,
+      path: pathRelatif(pathProyek, b.path),
+      pathKerja: b.pathKerja && pathRelatif(pathProyek, b.pathKerja),
+      pathProxy: b.pathProxy && pathRelatif(pathProyek, b.pathProxy),
+    })),
   };
   return JSON.stringify(simpanan, null, 1);
 }
@@ -20,7 +26,11 @@ export function dariTeksProyek(isi: string, pathProyek: string): { ok: true; pro
   }
   const h = validasiProyek(data);
   if (!h.ok) return h;
-  return { ok: true, proyek: { ...h.proyek, bahan: h.proyek.bahan.map((b) => ({ ...b, path: pathAbsolut(pathProyek, b.path) })) } };
+  const abs = (x: string | null) => x && pathAbsolut(pathProyek, x);
+  return {
+    ok: true,
+    proyek: { ...h.proyek, bahan: h.proyek.bahan.map((b) => ({ ...b, path: pathAbsolut(pathProyek, b.path), pathKerja: abs(b.pathKerja), pathProxy: abs(b.pathProxy) })) },
+  };
 }
 
 // ---- Simpan otomatis + salinan pemulihan ----
