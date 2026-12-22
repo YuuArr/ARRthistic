@@ -6,6 +6,7 @@
   import type { Thumbnail } from '../thumbnail/model';
   import { bacaBerkas, muatSemua, pathBerkas } from '../thumbnail/simpanan';
   import Logo from './Logo.svelte';
+  import { diHp, TEKS_LAPTOP } from '../platform';
   import { bacaTerakhir, hapusTerakhir, waktuRelatif, type ProyekTerakhir } from './terakhir';
 
   interface Props {
@@ -92,15 +93,15 @@
         <b>Buka proyek</b>
         <span>Lanjutkan berkas .arrt</span>
       </button>
-      <button class="kartu" onclick={onCek} aria-label="Cek laptop">
+      <button class="kartu" onclick={onCek} aria-label={diHp() ? 'Cek HP' : 'Cek laptop'}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H4zM2 19h20" /></svg>
-        <b>Cek laptop</b>
+        <b>{diHp() ? 'Cek HP' : 'Cek laptop'}</b>
         <span>Seberapa lancar editor di sini</span>
       </button>
-      <button class="kartu" onclick={() => onThumbnail(null)} aria-label="Buat thumbnail" data-uji="tombol-thumbnail">
+      <button class="kartu" onclick={() => onThumbnail(null)} aria-label="Buat thumbnail" data-uji="tombol-thumbnail" disabled={diHp()}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 15l5-5 4 4 3-3 6 6" /></svg>
         <b>Buat thumbnail</b>
-        <span>Gambar 1280 × 720 untuk YouTube</span>
+        <span>{diHp() ? TEKS_LAPTOP : 'Gambar 1280 × 720 untuk YouTube'}</span>
       </button>
     </div>
 

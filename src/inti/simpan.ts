@@ -122,6 +122,20 @@ export async function tawaranPemulihan(backend: Backend): Promise<{ proyek: Proy
 
 // ---- Bahan hilang dan penggantinya ----
 
+/**
+ * Bahan dianggap ada bila berkasnya ada. Di HP, video juga dianggap ada bila salinan kecilnya (proxy) ada:
+ * pratinjau HP memakai proxy, footage asli boleh tidak ikut disinkron.
+ */
+export async function periksaAda(backend: Pick<Backend, 'adaBerkas'>, p: Proyek, hp: boolean): Promise<boolean[]> {
+  const asli = await backend.adaBerkas(p.bahan.map((b) => b.path));
+  if (!hp) return asli;
+  const proxy = p.bahan.map((b) => (b.jenis === 'video' ? b.pathProxy : null));
+  const daftar = proxy.filter((x): x is string => !!x);
+  const adaProxy = new Map<string, boolean>();
+  if (daftar.length) (await backend.adaBerkas(daftar)).forEach((x, i) => adaProxy.set(daftar[i], x));
+  return asli.map((a, i) => a || (!!proxy[i] && adaProxy.get(proxy[i]!) === true));
+}
+
 export const tandaiHilang = (p: Proyek, ada: boolean[]): Proyek => ({
   ...p,
   bahan: p.bahan.map((b, i) => ({ ...b, hilang: !ada[i] })),

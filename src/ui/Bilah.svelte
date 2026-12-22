@@ -6,6 +6,7 @@
   import type { Editor } from './editor.svelte';
   import { bacaFavorit, bacaPakai } from './simpanan-lokal';
   import { T } from './teks-ui';
+  import { diHp, TEKS_LAPTOP } from '../platform';
 
   interface Props {
     editor: Editor;
@@ -82,7 +83,11 @@
   {#if editor.hanyaLihat}<span class="lencana" data-uji="hanya-lihat" title="Proyek {editor.hanyaLihat}">👁 Hanya lihat</span>{/if}
   {#if onSiapHp}<button onclick={onSiapHp} title="Kumpulkan file proyek supaya bisa dibuka di HP" data-uji="tombol-siap-hp">📱{editor.siapHp ? ' ✓' : ''} HP</button>{/if}
   <button onclick={() => editor.simpan()}>{T.simpan}</button>
-  <button class="utama" onclick={onEkspor} title="Ctrl+E">{T.ekspor}</button>
+  {#if diHp()}
+    <button disabled title="{TEKS_LAPTOP}: ekspor memakai FFmpeg" data-uji="ekspor-laptop">{T.ekspor} (laptop)</button>
+  {:else}
+    <button class="utama" onclick={onEkspor} title="Ctrl+E">{T.ekspor}</button>
+  {/if}
   <button onclick={onTutup} aria-label="Tutup proyek" title="Tutup proyek">✕</button>
 </header>
 

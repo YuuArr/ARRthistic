@@ -6,6 +6,7 @@
   import { WARNA_SOLID_CEPAT } from '../media/gambar-dibuat';
   import { adalahPengganti } from '../inti/perintah';
   import type { Bahan } from '../inti/model';
+  import { diHp } from '../platform';
 
   let { editor }: { editor: Editor } = $props();
 
@@ -75,14 +76,16 @@
               data-jenis={b.jenis}
               class:hilang={b.hilang}
               onpointerdown={(e) => mulaiSeret(e, b.id)}
-              title={b.hilang ? `File tidak ditemukan: ${b.path}` : b.path}
+              title={b.hilang ? (diHp() ? 'Belum ada di HP. Tunggu Syncthing selesai, atau jalankan 📱 HP di laptop.' : `File tidak ditemukan: ${b.path}`) : b.path}
             >
               <span class="ikon">{IKON_JENIS[b.jenis]}</span>
               <span class="nama">{namaBerkas(b.path)}</span>
               <button class="hapus" aria-label="Hapus bahan {namaBerkas(b.path)}" title="Hapus dari Bahan"
                 onpointerdown={(e) => e.stopPropagation()} onclick={() => minta(b.id)}>✕</button>
               {#if keterangan(b.id, b.jenis)}<span class="status">{keterangan(b.id, b.jenis)}</span>{/if}
-              {#if b.hilang}
+              {#if b.hilang && diHp()}
+                <span class="status menunggu" data-uji="menunggu-sinkron">⏳ menunggu sinkron</span>
+              {:else if b.hilang}
                 <span class="status merah">file hilang</span>
                 <button class="cari" onpointerdown={(e) => e.stopPropagation()} onclick={() => editor.cariFile(b.id)}>Cari file</button>
               {/if}
@@ -132,6 +135,7 @@
   .bahaya { border-color: var(--galat); color: var(--galat); }
   .status { grid-column: 2; font-size: 11px; color: var(--redup); }
   .merah, .hilang .nama { color: var(--galat); }
+  .menunggu { color: var(--peringatan, #d9a400); }
   .redup { color: var(--redup); }
   .cari { grid-column: 2; justify-self: start; min-height: 26px; margin-top: 4px; border-color: var(--galat); }
 </style>

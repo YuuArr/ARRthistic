@@ -13,7 +13,7 @@
   import Galeri from './ui/Galeri.svelte';
   import { buatAlatEkspor } from './ekspor/alat-nyata';
   import type { Proyek } from './inti/model';
-  import { dariTeksProyek, PenyimpanOtomatis, tandaiHilang, tawaranPemulihan } from './inti/simpan';
+  import { dariTeksProyek, PenyimpanOtomatis, periksaAda, tandaiHilang, tawaranPemulihan } from './inti/simpan';
   import Bahan from './ui/Bahan.svelte';
   import Beranda from './ui/Beranda.svelte';
   import LayarThumbnail from './ui/Thumbnail.svelte';
@@ -295,7 +295,7 @@
         galatAwal = h.pesan;
         return;
       }
-      const ada = await backend.adaBerkas(h.proyek.bahan.map((b) => b.path));
+      const ada = await periksaAda(backend, h.proyek, diHp());
       const p = tandaiHilang(h.proyek, ada);
       await mulaiEditor(p, pilih);
       if (editor && s.hanyaLihat) {
@@ -303,7 +303,8 @@
         editor.beritahu(`Hanya lihat: proyek ${s.hanyaLihat}. Perubahan tidak disimpan ke berkas.`, true);
       }
       const hilang = p.bahan.filter((b) => b.hilang).length;
-      if (hilang) editor?.beritahu(`${hilang} file bahan tidak ditemukan (ditandai merah). Klik "Cari file" untuk menggantinya.`, true);
+      if (hilang && diHp()) editor?.beritahu(`${hilang} file bahan belum ada di HP (⏳). Tunggu Syncthing selesai, atau jalankan 📱 HP di laptop.`, true);
+      else if (hilang) editor?.beritahu(`${hilang} file bahan tidak ditemukan (ditandai merah). Klik "Cari file" untuk menggantinya.`, true);
       void editor?.siapkanSetelahBuka();
     } catch (e) {
       galatAwal = `Proyek tidak bisa dibuka: ${e instanceof Error ? e.message : String(e)}`;
@@ -360,7 +361,7 @@
       bilah?.fokusKetik();
       return;
     }
-    if (ctrl && k === 'e') {
+    if (ctrl && k === 'e' && !diHp()) {
       e.preventDefault();
       ed.pemutar?.jeda();
       bukaEkspor = true;

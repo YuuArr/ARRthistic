@@ -7,6 +7,7 @@
   import KontrolParam from './KontrolParam.svelte';
   import { FONT_BAWAAN_TEKS } from '../media/font-pengguna';
   import { LABEL_CAMPUR, LABEL_PASKAN, T } from './teks-ui';
+  import { diHp, TEKS_LAPTOP } from '../platform';
   import type { ArahRata } from '../render/teks';
 
   let { editor }: { editor: Editor } = $props();
@@ -99,7 +100,9 @@
             <option value="ringan">Ringan</option>
             <option value="kuat">Kuat</option>
           </select>
-          {#if kunciBersih && editor.bersihGagal.has(kunciBersih)}
+          {#if kunciBersih && diHp() && !bahan.pathBersih?.[klip.bersih!]}
+            <span class="catatan" data-uji="status-bersih">Dibersihkan di laptop. Di HP pratinjau memakai suara asli.</span>
+          {:else if kunciBersih && editor.bersihGagal.has(kunciBersih)}
             <span class="catatan galat" data-uji="status-bersih">Gagal dibersihkan; ekspor tetap memakai filternya.</span>
           {:else if kunciBersih && !bahan.pathBersih?.[klip.bersih!]}
             <span class="catatan" data-uji="status-bersih">Sedang membersihkan… sementara pratinjau memakai suara asli.</span>
@@ -176,7 +179,7 @@
     {/if}
     <div class="aksi">
       {#if bahan?.jenis === 'video' && pil.ids.length === 1}
-        <button onclick={() => editor.bekukanFrameDiSini()} title="Sisipkan gambar diam 3 detik dari frame di playhead">❄ Bekukan frame di sini</button>
+        <button onclick={() => editor.bekukanFrameDiSini()} disabled={diHp()} title={diHp() ? TEKS_LAPTOP : 'Sisipkan gambar diam 3 detik dari frame di playhead'}>❄ Bekukan frame di sini{diHp() ? ` (${TEKS_LAPTOP.toLowerCase()})` : ''}</button>
       {/if}
       {#if pil.ids.length === 1}
         <button onclick={() => editor.gantiDenganFile()} title="Ganti file klip ini; posisi dan panjangnya tetap (G)">🔁 Ganti file… (G)</button>

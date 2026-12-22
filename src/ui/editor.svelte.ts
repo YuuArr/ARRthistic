@@ -33,7 +33,7 @@ import type { BalokTeks, Bingkai, Klip } from '../inti/model';
 import { rencanaFrame } from '../render/rencana';
 import { diDalam, FOLDER_BAHAN, FOLDER_DARI_HP, FOLDER_DATA, gabungPath, rencanaSiapHp } from '../inti/siap-hp';
 import { folderDari } from '../inti/model';
-import { bisa } from '../platform';
+import { bisa, TEKS_LAPTOP } from '../platform';
 import { kotakKlip, zoomDiTitik } from '../inti/bingkai';
 import { keWav, sintesisKetik, waktuKetik } from '../suara/bunyi-ketik';
 
@@ -732,6 +732,7 @@ export class Editor {
 
   /** Buat salinan suara bersih (di latar) untuk tiap klip yang memintanya dan belum punya. */
   async pastikanSuaraBersih() {
+    if (!bisa().ffmpeg) return; // HP: suara bersih dibuat di laptop
     const perlu = new Map<string, { b: Bahan; t: TingkatBersih }>();
     for (const k of this.proyek.klip) {
       if (!k.bersih) continue;
@@ -761,6 +762,7 @@ export class Editor {
 
   /** Ganti berkas bahan yang hilang dengan berkas lain (durasi harus cukup). */
   async cariFile(bahanId: string) {
+    if (!bisa().ffmpeg) return this.beritahu(`${TEKS_LAPTOP}: mencari file pengganti butuh FFmpeg.`, true);
     const lama = this.proyek.bahan.find((b) => b.id === bahanId);
     if (!lama) return;
     const pilih = (await this.backend.dialogBuka({ judul: `Cari pengganti ${namaBerkas(lama.path)}`, filter: FILTER_MEDIA }))?.[0];
@@ -880,6 +882,7 @@ export class Editor {
   }
 
   async bekukanFrameDiSini() {
+    if (!bisa().ffmpeg) return this.beritahu(`${TEKS_LAPTOP}: bekukan frame butuh FFmpeg.`, true);
     const pil = this.pilihan;
     const k = pil?.jenis === 'klip' && pil.ids.length === 1 ? this.proyek.klip.find((x) => x.id === pil.ids[0]) : undefined;
     const b = k && this.proyek.bahan.find((x) => x.id === k.bahanId);
