@@ -95,6 +95,7 @@ Isi kolom **Hasil** dengan ✓ atau ✗. Tulis apa yang terjadi di **Catatan**, 
 | 78 | Buka proyek yang sama di laptop dan HP | Perangkat kedua menampilkan "Proyek sedang dibuka" dengan nama perangkat pertama; Buka hanya-lihat tidak menimpa | | |
 | 79 | Ubah proyek di laptop dan HP saat Syncthing dijeda, lalu sinkronkan dan buka | Muncul pilihan versi; versi lain ada di `.arrthistic/cadangan` | | |
 | 80 | HP: cubit timeline, tekan lama klip → Duplikat; buka lembar Bahan dan Pengaturan | Zoom mengikuti jari; menu muncul setelah ±0,5 detik; lembar bisa ditutup | | |
+| 81 | HP: putar ke mendatar di editor, lalu tegak lagi; buka Galeri efek dan pilih satu efek | Mendatar: pratinjau kiri, timeline kanan dengan baris Video 1 terlihat, tidak ada tombol tertutup bar sistem; pekerjaan tidak hilang saat diputar; galeri penuh layar dan tertutup setelah memilih | | |
 
 ## Bila ada ✗
 

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { jarak, TekanLama, zoomCubit } from './sentuh';
+  import { label, tampilan } from './tampilan.svelte';
   // Timeline: 7 baris tetap + baris tambahan (atas→bawah), penggaris, playhead, balok berwarna per jenis.
   // Tarik balok = geser (satu langkah urung saat dilepas), tarik tepi = pangkas, Ctrl+gulir = zoom.
   // Balok efek/teks yang bertumpuk waktunya ditaruh di lajur kecil bersusun agar semuanya terlihat.
@@ -17,7 +18,8 @@
 
   let { editor }: { editor: Editor } = $props();
 
-  const LEBAR_LABEL = 132;
+  // Layar sentuh: kolom nama baris lebih sempit supaya lajur klip lebih lebar.
+  const LEBAR_LABEL = $derived(tampilan.ringkas ? 96 : 132);
   const TINGGI_LAJUR = 28;
   let zoom = $state(60); // piksel per detik
   let lebarTampak = $state(800);
@@ -339,12 +341,12 @@
   onpointerdown={(e) => { if (menuBaris && !(e.target as Element).closest?.('.menu-baris')) menuBaris = false; }} />
 
 <section class="timeline" data-uji="timeline">
-  <div class="alat">
-    <button onclick={() => editor.potong()}>{T.potong}</button>
-    <button onclick={() => editor.hapusPilihan()} disabled={!editor.pilihan}>{T.hapus}</button>
-    <button class:aktif={p.magnet} onclick={() => editor.lakukan(aturMagnet(!p.magnet))} title="Klip di Video 1 selalu rapat tanpa celah">{T.rapat}</button>
-    <button onclick={() => editor.urungkan()} disabled={!editor.bisaUrungkan}>{T.urungkan}</button>
-    <button onclick={() => editor.ulangi()} disabled={!editor.bisaUlangi}>{T.ulangi}</button>
+  <div class="alat" class:ringkas={tampilan.ringkas}>
+    <button onclick={() => editor.potong()}>{label(T.potong)}</button>
+    <button onclick={() => editor.hapusPilihan()} disabled={!editor.pilihan}>{label(T.hapus)}</button>
+    <button class:aktif={p.magnet} onclick={() => editor.lakukan(aturMagnet(!p.magnet))} title="Klip di Video 1 selalu rapat tanpa celah">{label(T.rapat)}</button>
+    <button onclick={() => editor.urungkan()} disabled={!editor.bisaUrungkan}>{label(T.urungkan)}</button>
+    <button onclick={() => editor.ulangi()} disabled={!editor.bisaUlangi}>{label(T.ulangi)}</button>
     <span class="menu-baris">
       <button onclick={() => (menuBaris = !menuBaris)} aria-expanded={menuBaris} title="Tambah baris seperti track di Premiere">{T.tambahBaris}</button>
       {#if menuBaris}
@@ -472,6 +474,7 @@
   .nama-baris { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kecil { min-height: 22px; padding: 0 3px; border: none; background: none; font-size: 11px; color: var(--redup); }
   .kecil:disabled { opacity: 0.3; }
+  :global(.sentuh) .label button { min-height: 28px; min-width: 28px; }
   .mata { min-height: 22px; padding: 0 4px; border: none; background: none; font-size: 12px; }
   .lajur, .penggaris { position: relative; flex: 1; border-bottom: 1px solid #2a2a33; }
   .penggaris { cursor: pointer; }
@@ -508,4 +511,6 @@
   .menu-sentuh { position: fixed; z-index: 55; display: flex; flex-direction: column; min-width: 190px; padding: 4px; border-radius: 10px; background: var(--panel); border: 1px solid var(--garis); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
   .menu-sentuh button { min-height: 44px; text-align: left; border: none; background: none; }
   .menu-sentuh .bahaya { color: var(--galat); }
+  .alat.ringkas { flex-wrap: nowrap; overflow-x: auto; gap: 4px; padding: 3px 4px; }
+  .alat.ringkas :global(button) { flex: none; min-height: 40px; white-space: nowrap; padding: 0 10px; }
 </style>

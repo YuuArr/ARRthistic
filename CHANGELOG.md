@@ -38,6 +38,7 @@ First version.
 - Android APK (arm64, Android 8+), built by CI. Same editor as on the laptop; projects move between laptop and phone through a synced folder (Syncthing).
 - "📱 HP" on the laptop gathers a project into one folder: original files in `bahan/`, preview copies, waveforms and backups in `.arrthistic/`. Choose move or copy.
 - On the phone: in-app folder browser for opening and saving (Phone memory, Camera, Download, Movies), add videos and photos from the gallery (copied to `dari-hp/`; the laptop re-reads them with ffprobe), touch layout with preview on top, timeline below and Media/Settings as bottom sheets, pinch to zoom the timeline, long-press a clip for a menu, 44 px touch targets.
+- Landscape layout for phones held sideways (preview left, timeline right, tabs as a side rail, side sheets), icon-only top bar, no keyboard-shortcut hints on touch, full-screen effect gallery. The app ignores the system font size and keeps clear of the status bar, navigation bar, camera cut-out and keyboard.
 - Export, thumbnails, voice clean-up, freeze frame and AI stay on the laptop and say so.
 - Media that has not synced yet shows "⏳ menunggu sinkron"; the phone plays the 540p copy when the original is not there.
 - "Open on another device" lock with read-only mode, take-over after 10 minutes, a choice of version when Syncthing reports a conflict, and up to 20 automatic backups.

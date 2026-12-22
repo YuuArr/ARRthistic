@@ -296,4 +296,10 @@
     .aksi, .terakhir ul { grid-template-columns: 1fr; }
     .kisi-thumbnail { grid-template-columns: 1fr 1fr !important; }
   }
+  /* HP mendatar / layar pendek: lebih rapat supaya kartu terlihat tanpa menggulir jauh. */
+  @media (max-height: 560px) {
+    .beranda { padding: 16px 20px; }
+    .kartu { min-height: 0; padding: 12px; }
+    .kartu svg { width: 22px; height: 22px; margin-bottom: 2px; padding: 6px; }
+  }
 </style>

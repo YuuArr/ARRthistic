@@ -31,3 +31,15 @@ describe('sentuh', () => {
     expect(kena).toHaveBeenCalledTimes(1);
   });
 });
+
+import { tanpaPintasan } from '../../src/ui/tampilan.svelte';
+describe('label ringkas', () => {
+  test('petunjuk pintasan dibuang, teks lain tetap', () => {
+    expect(tanpaPintasan('✂ Potong (P)')).toBe('✂ Potong');
+    expect(tanpaPintasan('↶ Urungkan (Ctrl+Z)')).toBe('↶ Urungkan');
+    expect(tanpaPintasan('▶ Putar (Spasi)')).toBe('▶ Putar');
+    expect(tanpaPintasan('📷 Simpan gambar (F)')).toBe('📷 Simpan gambar');
+    expect(tanpaPintasan('Ekspor MP4 (laptop)')).toBe('Ekspor MP4 (laptop)');
+    expect(tanpaPintasan('＋ Baris ▾')).toBe('＋ Baris ▾');
+  });
+});

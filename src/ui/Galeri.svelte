@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tampilan } from './tampilan.svelte';
   // Galeri efek: kelompok, cari, favorit, pratinjau bergerak saat kursor di atas kartu.
   // Tab Suara: suara efek bawaan (Kenney, CC0), dengar dulu lalu klik untuk memasang di playhead.
   import { onDestroy } from 'svelte';
@@ -100,11 +101,11 @@
   });
 </script>
 
-<div class="galeri" data-uji="galeri" role="dialog" aria-label="Galeri efek">
+<div class="galeri" class:layar-penuh={tampilan.ringkas} data-uji="galeri" role="dialog" aria-label="Galeri efek">
   <div class="kepala">
     <input type="search" bind:value={kueri} placeholder={tab === 'suara' ? 'Cari suara…' : 'Cari efek…'} aria-label={tab === 'suara' ? 'Cari suara efek' : 'Cari efek di galeri'} />
     <span class="redup">{tab === 'suara' ? 'Tekan ▶ untuk mendengar. Klik kartu untuk memasang suara di playhead (baris Suara).' : 'Klik kartu untuk memakai efek. Bintang = favorit.'}</span>
-    <button onclick={onTutup}>Tutup galeri (Esc)</button>
+    <button onclick={onTutup}>{tampilan.ringkas ? '✕ Tutup' : 'Tutup galeri (Esc)'}</button>
   </div>
   <div class="tab" role="tablist">
     {#each TAB as t (t.id)}
@@ -138,7 +139,7 @@
     {/if}
     {#each daftar as d (d.id)}
       <div class="kartu" data-uji="kartu-efek" data-id={d.id} role="button" tabindex="0"
-        onclick={() => editor.terapkanEfek(d)} onkeydown={(e) => e.key === 'Enter' && editor.terapkanEfek(d)}
+        onclick={() => { editor.terapkanEfek(d); if (tampilan.ringkas) onTutup(); }} onkeydown={(e) => e.key === 'Enter' && editor.terapkanEfek(d)}
         onmouseenter={() => mulaiHover(d)} onmouseleave={selesaiHover}>
         <div class="gambar">
           {#if hover === d.id && pratinjau}
@@ -192,4 +193,12 @@
   .putar { min-height: 30px; width: 34px; padding: 0; border-radius: 6px; }
   .durasi { font-size: 11px; color: var(--redup); }
   .kredit { margin-top: 14px; }
+  /* Layar sentuh: galeri menutupi seluruh layar; pilih efek lalu galeri ditutup. */
+  .galeri.layar-penuh { inset: 0; z-index: 45; border-left: none; }
+  .layar-penuh .kepala .redup { display: none; }
+  .layar-penuh .kepala input { flex: 1 1 auto; min-height: 40px; }
+  .layar-penuh .tab { flex-wrap: nowrap; overflow-x: auto; }
+  .layar-penuh .tab :global(button) { flex: none; }
+  .layar-penuh .kisi { grid-template-columns: repeat(auto-fill, 100px); gap: 8px; }
+  .layar-penuh .gambar, .layar-penuh .gambar img, .layar-penuh .gambar :global(canvas) { width: 92px; height: 164px; }
 </style>

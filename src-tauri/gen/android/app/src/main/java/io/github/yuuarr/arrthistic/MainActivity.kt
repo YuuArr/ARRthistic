@@ -7,8 +7,12 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
+import android.view.View
+import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.app.ActivityCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : TauriActivity() {
   // Ditanya sekali per buka aplikasi supaya tidak berulang bila pemilik menolak.
@@ -17,6 +21,22 @@ class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    // Android 15+ selalu menggambar di bawah status bar, navigation bar, dan poni kamera.
+    // Beri jarak sebesar bar itu (dan keyboard) supaya tombol tidak tertutup, juga saat HP diputar.
+    val akar = findViewById<View>(android.R.id.content)
+    ViewCompat.setOnApplyWindowInsetsListener(akar) { v, insets ->
+      val b = insets.getInsets(
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime(),
+      )
+      v.setPadding(b.left, b.top, b.right, b.bottom)
+      WindowInsetsCompat.CONSUMED
+    }
+  }
+
+  // Ukuran huruf sistem (mis. Samsung "Ukuran font" besar) tidak ikut memperbesar teks aplikasi,
+  // karena tata letak editor dihitung untuk ukuran normal.
+  override fun onWebViewCreate(webView: WebView) {
+    webView.settings.textZoom = 100
   }
 
   override fun onResume() {

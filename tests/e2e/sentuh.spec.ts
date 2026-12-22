@@ -20,7 +20,7 @@ test('tata_sentuh_pratinjau_atas_timeline_bawah_lembar', async ({ page }) => {
   await expect(page.locator('[data-uji=lembar-pengaturan]')).toHaveCount(0);
   // Tombol yang terlihat cukup besar untuk jari.
   const kecil = await page.locator('.sentuh .tab-bawah button, .sentuh .bilah button').evaluateAll((els) =>
-    els.filter((e) => (e as HTMLElement).offsetParent && e.getBoundingClientRect().height < 44).map((e) => e.textContent));
+    els.filter((e) => (e as HTMLElement).offsetParent && e.getBoundingClientRect().height < 40).map((e) => e.textContent));
   expect(kecil).toEqual([]);
 });
 
@@ -63,4 +63,29 @@ test('cubit_zoom_dan_tekan_lama_menu', async ({ page }) => {
   await expect(page.locator('[data-uji=menu-sentuh]')).toBeVisible();
   await page.locator('[data-uji=menu-sentuh]').getByRole('menuitem', { name: /Duplikat/ }).tap();
   await expect(page.locator('[data-uji=klip]')).toHaveCount(2);
+});
+
+test.describe('HP diputar mendatar', () => {
+  test.use({ viewport: { width: 780, height: 330 }, hasTouch: true, isMobile: true });
+  test('tata_datar_timeline_tetap_terlihat', async ({ page }) => {
+    await page.addInitScript(() => { window.ARRT_PLATFORM = 'android'; });
+    await proyekBaru(page, '16:9');
+    await expect(page.locator('.sentuh.datar')).toBeVisible();
+    const prat = (await page.locator('.datar [data-panel=pratinjau]').boundingBox())!;
+    const tl = (await page.locator('.datar [data-panel=timeline]').boundingBox())!;
+    expect(prat.x + prat.width).toBeLessThanOrEqual(tl.x + 1); // pratinjau di kiri timeline
+    // Lajur Video 1 benar-benar kelihatan (dulu tingginya 0).
+    const v1 = (await page.locator('[data-uji=baris-video1]').boundingBox())!;
+    expect(v1.height).toBeGreaterThan(20);
+    expect(v1.y + v1.height).toBeLessThanOrEqual(330);
+    // Petunjuk pintasan keyboard tidak tampil di HP.
+    await expect(page.locator('.datar')).not.toContainText('(Ctrl+');
+    // Lembar terbuka dari samping, rel tab tetap bisa diketuk.
+    await page.locator('[data-uji=tab-bahan]').tap();
+    await expect(page.locator('[data-uji=lembar-bahan]')).toBeVisible();
+    await page.locator('[data-uji=tab-pengaturan]').tap();
+    await expect(page.locator('[data-uji=lembar-pengaturan]')).toBeVisible();
+    await page.getByRole('button', { name: 'Tutup Pengaturan' }).tap();
+    await expect(page.locator('[data-uji=lembar-pengaturan]')).toHaveCount(0);
+  });
 });

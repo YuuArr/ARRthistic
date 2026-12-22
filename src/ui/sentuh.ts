@@ -7,6 +7,10 @@ export const TEKAN_LAMA_MS = 500;
 /** Gerak jari lebih dari ini membatalkan tekan lama. */
 export const GESER_BATAL_PX = 10;
 
+/** Layar mendatar yang pendek (HP diputar): tinggi di bawah ini memakai tata letak mendatar. */
+export const TINGGI_DATAR = 560;
+export const pakaiTataDatar = (lebar: number, tinggi: number) => lebar > tinggi && tinggi < TINGGI_DATAR;
+
 export const pakaiTataSentuh = (lebarLayar: number, hp: boolean) => hp || lebarLayar < LEBAR_SENTUH;
 
 export const jarak = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);

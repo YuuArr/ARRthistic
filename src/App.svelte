@@ -29,7 +29,8 @@
   import PemilihHp from './ui/PemilihHp.svelte';
   import { pasangPemilihHp, pemilih } from './ui/pemilih-hp.svelte';
   import { SesiProyek } from './ui/sesi-proyek';
-  import { pakaiTataSentuh } from './ui/sentuh';
+  import { pakaiTataDatar, pakaiTataSentuh } from './ui/sentuh';
+  import { label, tampilan } from './ui/tampilan.svelte';
   import { diHp } from './platform';
   import { muatKemampuan } from './ui/kemampuan';
   import Pengaturan from './ui/Pengaturan.svelte';
@@ -165,7 +166,13 @@
 
   // Layar sentuh (HP atau jendela sempit): pratinjau di atas, timeline di bawah, Bahan/Pengaturan sebagai lembar.
   let lebarLayar = $state(typeof window === 'undefined' ? 1366 : window.innerWidth);
+  let tinggiLayar = $state(typeof window === 'undefined' ? 768 : window.innerHeight);
   const sentuh = $derived(pakaiTataSentuh(lebarLayar, diHp()));
+  // HP diputar mendatar: tinggi layar kecil, jadi pratinjau di kiri, timeline di kanan, tab jadi rel di tepi.
+  const datar = $derived(sentuh && pakaiTataDatar(lebarLayar, tinggiLayar));
+  $effect(() => {
+    tampilan.ringkas = sentuh;
+  });
   let lembar = $state<'bahan' | 'pengaturan' | null>(null);
 
   // Proyek siap HP: kunci "sedang dibuka di …", cadangan, dan bentrok dari Syncthing.
@@ -478,19 +485,19 @@
   });
 </script>
 
-<svelte:window onkeydown={tombol} onpointermove={gerakPointer} bind:innerWidth={lebarLayar} />
+<svelte:window onkeydown={tombol} onpointermove={gerakPointer} bind:innerWidth={lebarLayar} bind:innerHeight={tinggiLayar} />
 
 {#if layar === 'editor' && editor}
   {#if sentuh}
-  <div class="editor sentuh" data-uji="tata-sentuh">
+  <div class="editor sentuh" class:datar data-uji="tata-sentuh">
     <Bilah bind:this={bilah} {editor} onGaleri={() => (bukaGaleri = !bukaGaleri)} onPintasan={() => (bukaPintasan = true)} onShotlist={() => (bukaShotlist = true)} onSiapHp={diHp() ? undefined : () => (bukaSiapHp = true)} onEkspor={() => { editor?.pemutar?.jeda(); bukaEkspor = true; }} onTutup={() => tutup()} />
     <div class="slot" data-panel="pratinjau"><div class="badan">{@render isi('pratinjau')}</div></div>
     <div class="slot" data-panel="timeline"><div class="badan">{@render isi('timeline')}</div></div>
     <nav class="tab-bawah">
       {#each ['bahan', 'pengaturan'] as const as t (t)}
-        <button class:aktif={lembar === t} data-uji="tab-{t}" onclick={() => (lembar = lembar === t ? null : t)}>{t === 'bahan' ? '🎞' : '⚙'} {NAMA_PANEL[t]}</button>
+        <button class:aktif={lembar === t} data-uji="tab-{t}" aria-label={NAMA_PANEL[t]} onclick={() => (lembar = lembar === t ? null : t)}>{t === 'bahan' ? '🎞' : '⚙'}<span class="teks-tab"> {NAMA_PANEL[t]}</span></button>
       {/each}
-      <button onclick={() => (bukaGaleri = !bukaGaleri)}>✨ Efek</button>
+      <button aria-label="Galeri efek" onclick={() => (bukaGaleri = !bukaGaleri)}>✨<span class="teks-tab"> Efek</span></button>
     </nav>
     {#if lembar}
       <div class="lembar" role="dialog" aria-label={NAMA_PANEL[lembar]} data-uji="lembar-{lembar}">
@@ -562,8 +569,8 @@
               zoomRoda={(x, y, dy) => editor?.zoomKlipPratinjau(x, y, dy) ?? false}
             />
             <div class="kendali">
-              <button onclick={() => editor?.mainJeda()}>{editor.pemutar?.berjalan ? '⏸ Jeda (Spasi)' : '▶ Putar (Spasi)'}</button>
-              <button onclick={() => editor?.simpanFrame()} title="Simpan frame di playhead sebagai gambar PNG ukuran penuh, misalnya untuk thumbnail">📷 Simpan gambar (F)</button>
+              <button onclick={() => editor?.mainJeda()}>{label(editor.pemutar?.berjalan ? '⏸ Jeda (Spasi)' : '▶ Putar (Spasi)')}</button>
+              <button onclick={() => editor?.simpanFrame()} title="Simpan frame di playhead sebagai gambar PNG ukuran penuh, misalnya untuk thumbnail" aria-label="Simpan gambar">{tampilan.ringkas ? '📷' : '📷 Simpan gambar (F)'}</button>
             </div>
           </div>
         {/if}
@@ -677,8 +684,18 @@
   .pintasan table { border-collapse: collapse; width: 100%; font-size: 13px; }
   .pintasan td { padding: 4px 8px; border-bottom: 1px solid var(--garis); }
   .pintasan kbd { white-space: nowrap; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--garis); background: var(--latar); font: inherit; }
-  .editor.sentuh { grid-template-rows: auto minmax(180px, 38vh) minmax(0, 1fr) auto; }
-  .sentuh :global(button), .sentuh :global(select) { min-height: 44px; }
+  .editor.sentuh { height: 100dvh; grid-template-rows: auto minmax(150px, 34vh) minmax(0, 1fr) auto; }
+  .sentuh :global(button), .sentuh :global(select) { min-height: 40px; }
+  .sentuh .kendali { padding: 3px; }
+  /* Mendatar: [pratinjau | timeline | rel tab], bilah atas selebar layar. */
+  .editor.sentuh.datar { grid-template-columns: minmax(0, 40%) minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); }
+  .datar > :global(.bilah) { grid-column: 1 / -1; }
+  .datar > [data-panel='pratinjau'] { grid-column: 1; grid-row: 2; border-right: 1px solid var(--garis); }
+  .datar > [data-panel='timeline'] { grid-column: 2; grid-row: 2; }
+  .datar > .tab-bawah { grid-column: 3; grid-row: 2; flex-direction: column; padding: 4px; border-top: none; border-left: 1px solid var(--garis); }
+  .datar .tab-bawah button { flex: 1; min-width: 48px; padding: 0; }
+  .datar .teks-tab { display: none; }
+  .datar .lembar { top: 0; bottom: 0; left: auto; right: 58px; width: min(440px, 62vw); height: auto; border-radius: 14px 0 0 14px; border-top: none; border-left: 1px solid var(--garis); }
   .sentuh :global(.bilah) { overflow-x: auto; flex-wrap: nowrap; }
   .tab-bawah { position: relative; z-index: 36; display: flex; gap: 4px; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); background: var(--latar); border-top: 1px solid var(--garis); }
   .tab-bawah button { flex: 1; }

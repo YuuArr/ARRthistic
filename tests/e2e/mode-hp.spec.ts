@@ -76,7 +76,8 @@ test('fitur_laptop_disembunyikan_di_hp', async ({ page }) => {
   await expect(page.locator('[data-uji=tombol-thumbnail]')).toContainText('Kerjakan di laptop');
 
   await proyekHp(page);
-  await expect(page.locator('[data-uji=ekspor-laptop]')).toBeDisabled();
+  // Ekspor hanya di laptop: di HP tombolnya tidak ditampilkan.
+  await expect(page.getByRole('button', { name: /Ekspor/ })).toHaveCount(0);
   await expect(page.locator('[data-uji=tombol-siap-hp]')).toHaveCount(0);
   await page.keyboard.press('Control+e');
   await expect(page.getByRole('dialog', { name: 'Ekspor video' })).toHaveCount(0);
