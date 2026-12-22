@@ -7,6 +7,7 @@
   import { adalahPengganti } from '../inti/perintah';
   import type { Bahan } from '../inti/model';
   import { diHp } from '../platform';
+  import { tampilan } from './tampilan.svelte';
 
   let { editor }: { editor: Editor } = $props();
 
@@ -47,6 +48,7 @@
 <aside class="bahan">
   <div class="atas">
     <h2>Bahan</h2>
+    {#if tampilan.ringkas}<button class="kecil utama" onclick={() => editor.pilihDanImpor()}>＋ Masukkan file</button>{/if}
     <button class="kecil" data-uji="tombol-warna-solid" aria-expanded={bukaWarna} onclick={() => (bukaWarna = !bukaWarna)} title="Layar hitam atau warna solid lain, untuk dipakai di baris video mana saja">+ Warna solid</button>
   </div>
   {#if bukaWarna}
@@ -80,6 +82,10 @@
             >
               <span class="ikon">{IKON_JENIS[b.jenis]}</span>
               <span class="nama">{namaBerkas(b.path)}</span>
+              {#if tampilan.ringkas && !b.hilang}
+                <button class="ke-timeline" aria-label="Taruh {namaBerkas(b.path)} di timeline" title="Taruh di playhead" data-uji="taruh-bahan"
+                  onpointerdown={(e) => e.stopPropagation()} onclick={() => editor.tambahDiPlayhead(b.id)}>＋</button>
+              {/if}
               <button class="hapus" aria-label="Hapus bahan {namaBerkas(b.path)}" title="Hapus dari Bahan"
                 onpointerdown={(e) => e.stopPropagation()} onclick={() => minta(b.id)}>✕</button>
               {#if keterangan(b.id, b.jenis)}<span class="status">{keterangan(b.id, b.jenis)}</span>{/if}
@@ -136,6 +142,7 @@
   .status { grid-column: 2; font-size: 11px; color: var(--redup); }
   .merah, .hilang .nama { color: var(--galat); }
   .menunggu { color: var(--peringatan, #d9a400); }
+  .ke-timeline { min-width: 40px; padding: 0; font-size: 18px; background: var(--aksen); color: #fff; border: none; }
   .redup { color: var(--redup); }
   .cari { grid-column: 2; justify-self: start; min-height: 26px; margin-top: 4px; border-color: var(--galat); }
 </style>

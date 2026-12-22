@@ -1,10 +1,12 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
+  import type { TabGaleri } from './tampilan.svelte';
   import { tampilan } from './tampilan.svelte';
   // Galeri efek: kelompok, cari, favorit, pratinjau bergerak saat kursor di atas kartu.
   // Tab Suara: suara efek bawaan (Kenney, CC0), dengar dulu lalu klik untuk memasang di playhead.
   import { onDestroy } from 'svelte';
   import { cari } from '../efek/cari';
-  import type { DefEfek, Kelompok } from '../efek/format';
+  import type { DefEfek } from '../efek/format';
   import type { PratinjauEfek } from '../efek/pratinjau-efek';
   import type { Editor } from './editor.svelte';
   import { aturFavorit, bacaFavorit, bacaPakai } from './simpanan-lokal';
@@ -14,16 +16,18 @@
     editor: Editor;
     pratinjau: PratinjauEfek | null;
     onTutup: () => void;
+    /** Tab yang dibuka pertama (HP: tombol Teks/Transisi/Audio langsung ke tabnya). */
+    tabAwal?: TabGaleri;
   }
-  let { editor, pratinjau, onTutup }: Props = $props();
+  let { editor, pratinjau, onTutup, tabAwal = 'semua' }: Props = $props();
 
-  type Tab = 'semua' | Kelompok | 'saya' | 'suara';
+  type Tab = TabGaleri;
   const TAB: { id: Tab; label: string }[] = [
     { id: 'semua', label: 'Semua' }, { id: 'gerak', label: 'Gerak' }, { id: 'warna', label: 'Warna' },
     { id: 'tekstur', label: 'Tekstur & film' }, { id: 'fokus', label: 'Fokus & kabur' }, { id: 'transisi', label: 'Transisi' },
     { id: 'teks', label: 'Teks' }, { id: 'suara', label: 'Suara' }, { id: 'saya', label: 'Efek saya' },
   ];
-  let tab = $state<Tab>('semua');
+  let tab = $state<Tab>(untrack(() => tabAwal));
   let kueri = $state('');
   let favorit = $state(bacaFavorit());
   let hover = $state<string | null>(null);

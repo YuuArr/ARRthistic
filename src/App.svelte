@@ -30,7 +30,11 @@
   import { pasangPemilihHp, pemilih } from './ui/pemilih-hp.svelte';
   import { SesiProyek } from './ui/sesi-proyek';
   import { pakaiTataDatar, pakaiTataSentuh } from './ui/sentuh';
-  import { label, tampilan } from './ui/tampilan.svelte';
+  import { label, tampilan, type TabGaleri } from './ui/tampilan.svelte';
+  import BilahHp from './ui/BilahHp.svelte';
+  import { timecode } from './inti/waktu';
+  import { akhirProyek } from './inti/timeline';
+  import AlatHp from './ui/AlatHp.svelte';
   import { diHp } from './platform';
   import { muatKemampuan } from './ui/kemampuan';
   import Pengaturan from './ui/Pengaturan.svelte';
@@ -50,6 +54,7 @@
   let efekPenggunaDimuat = false;
   let pratinjauEfek = $state.raw<PratinjauEfek | null>(null);
   let bukaGaleri = $state(false);
+  let tabGaleri = $state<TabGaleri>('semua');
 
   let layar: Layar = $state('awal');
   let editor = $state.raw<Editor | null>(null);
@@ -490,15 +495,16 @@
 {#if layar === 'editor' && editor}
   {#if sentuh}
   <div class="editor sentuh" class:datar data-uji="tata-sentuh">
-    <Bilah bind:this={bilah} {editor} onGaleri={() => (bukaGaleri = !bukaGaleri)} onPintasan={() => (bukaPintasan = true)} onShotlist={() => (bukaShotlist = true)} onSiapHp={diHp() ? undefined : () => (bukaSiapHp = true)} onEkspor={() => { editor?.pemutar?.jeda(); bukaEkspor = true; }} onTutup={() => tutup()} />
+    <BilahHp {editor} onTutup={() => tutup()} />
     <div class="slot" data-panel="pratinjau"><div class="badan">{@render isi('pratinjau')}</div></div>
     <div class="slot" data-panel="timeline"><div class="badan">{@render isi('timeline')}</div></div>
-    <nav class="tab-bawah">
-      {#each ['bahan', 'pengaturan'] as const as t (t)}
-        <button class:aktif={lembar === t} data-uji="tab-{t}" aria-label={NAMA_PANEL[t]} onclick={() => (lembar = lembar === t ? null : t)}>{t === 'bahan' ? '🎞' : '⚙'}<span class="teks-tab"> {NAMA_PANEL[t]}</span></button>
-      {/each}
-      <button aria-label="Galeri efek" onclick={() => (bukaGaleri = !bukaGaleri)}>✨<span class="teks-tab"> Efek</span></button>
-    </nav>
+    <AlatHp {editor}
+      onMedia={() => (lembar = lembar === 'bahan' ? null : 'bahan')}
+      onGaleri={(t) => { lembar = null; tabGaleri = t; bukaGaleri = true; }}
+      onPengaturan={() => (lembar = lembar === 'pengaturan' ? null : 'pengaturan')}
+      onShotlist={() => (bukaShotlist = true)}
+      onSiapHp={diHp() ? undefined : () => (bukaSiapHp = true)}
+      onEkspor={diHp() ? undefined : () => { editor?.pemutar?.jeda(); bukaEkspor = true; }} />
     {#if lembar}
       <div class="lembar" role="dialog" aria-label={NAMA_PANEL[lembar]} data-uji="lembar-{lembar}">
         <div class="pegangan"><b>{NAMA_PANEL[lembar]}</b><button aria-label="Tutup {NAMA_PANEL[lembar]}" onclick={() => (lembar = null)}>✕</button></div>
@@ -568,15 +574,22 @@
               kotakKlip={kotakKlipPilih}
               zoomRoda={(x, y, dy) => editor?.zoomKlipPratinjau(x, y, dy) ?? false}
             />
+            {#if tampilan.ringkas}
+              <div class="kendali-hp">
+                <button class="putar-hp" onclick={() => editor?.mainJeda()} aria-label={editor.pemutar?.berjalan ? 'Jeda' : 'Putar'}>{editor.pemutar?.berjalan ? '⏸' : '▶'}</button>
+                <span class="waktu-hp" data-uji="waktu-hp">{timecode(editor.playhead, editor.proyek.fps)} / {timecode(akhirProyek(editor.proyek), editor.proyek.fps)}</span>
+              </div>
+            {:else}
             <div class="kendali">
               <button onclick={() => editor?.mainJeda()}>{label(editor.pemutar?.berjalan ? '⏸ Jeda (Spasi)' : '▶ Putar (Spasi)')}</button>
-              <button onclick={() => editor?.simpanFrame()} title="Simpan frame di playhead sebagai gambar PNG ukuran penuh, misalnya untuk thumbnail" aria-label="Simpan gambar">{tampilan.ringkas ? '📷' : '📷 Simpan gambar (F)'}</button>
+              <button onclick={() => editor?.simpanFrame()} title="Simpan frame di playhead sebagai gambar PNG ukuran penuh, misalnya untuk thumbnail">📷 Simpan gambar (F)</button>
             </div>
+            {/if}
           </div>
         {/if}
   {/snippet}
   {#if bukaGaleri}
-    <Galeri {editor} pratinjau={pratinjauEfek} onTutup={() => (bukaGaleri = false)} />
+    <Galeri {editor} pratinjau={pratinjauEfek} tabAwal={tabGaleri} onTutup={() => { bukaGaleri = false; tabGaleri = 'semua'; }} />
   {/if}
   {#if bukaPintasan}
     <div class="lapis" role="presentation" onclick={(e) => e.target === e.currentTarget && (bukaPintasan = false)}>
@@ -677,6 +690,9 @@
   .kendali { display: flex; justify-content: center; gap: 8px; padding: 6px; background: var(--latar); }
   .hantu { position: fixed; z-index: 50; pointer-events: none; padding: 4px 8px; border-radius: 6px; background: var(--aksen); color: #fff; font-size: 12px; }
   .pesan { position: fixed; z-index: 60; left: 50%; top: 56px; pointer-events: none; transform: translateX(-50%); max-width: 70vw; padding: 10px 16px; border-radius: 8px; background: #2c3e2f; border: 1px solid var(--ok); }
+  /* HP: pesan muncul di atas pratinjau, tidak menutupi timeline atau baris alat. */
+  :global(body:has(.sentuh)) .pesan { top: 52px; max-width: 86vw; font-size: 13px; }
+  :global(body:has(.sentuh.datar)) .pesan { left: 22%; max-width: 40vw; }
   .pesan.galat { background: #3e2c2c; border-color: var(--galat); }
   .lapis { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); }
   .pintasan { max-width: 520px; max-height: 85vh; overflow-y: auto; }
@@ -684,24 +700,21 @@
   .pintasan table { border-collapse: collapse; width: 100%; font-size: 13px; }
   .pintasan td { padding: 4px 8px; border-bottom: 1px solid var(--garis); }
   .pintasan kbd { white-space: nowrap; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--garis); background: var(--latar); font: inherit; }
-  .editor.sentuh { height: 100dvh; grid-template-rows: auto minmax(150px, 34vh) minmax(0, 1fr) auto; }
-  .sentuh :global(button), .sentuh :global(select) { min-height: 40px; }
-  .sentuh .kendali { padding: 3px; }
-  /* Mendatar: [pratinjau | timeline | rel tab], bilah atas selebar layar. */
-  .editor.sentuh.datar { grid-template-columns: minmax(0, 40%) minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); }
-  .datar > :global(.bilah) { grid-column: 1 / -1; }
+  /* HP tegak: bilah tipis, pratinjau, timeline, baris alat. Mendatar: pratinjau | timeline, baris alat selebar layar. */
+  .editor.sentuh { height: 100dvh; grid-template-rows: auto minmax(0, 44fr) minmax(0, 56fr) auto; }
+  .sentuh .slot { overflow: hidden; }
+  .editor.sentuh.datar { grid-template-columns: minmax(0, 44%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .datar > :global(.bilah-hp), .datar > :global(.alat-hp) { grid-column: 1 / -1; }
   .datar > [data-panel='pratinjau'] { grid-column: 1; grid-row: 2; border-right: 1px solid var(--garis); }
   .datar > [data-panel='timeline'] { grid-column: 2; grid-row: 2; }
-  .datar > .tab-bawah { grid-column: 3; grid-row: 2; flex-direction: column; padding: 4px; border-top: none; border-left: 1px solid var(--garis); }
-  .datar .tab-bawah button { flex: 1; min-width: 48px; padding: 0; }
-  .datar .teks-tab { display: none; }
-  .datar .lembar { top: 0; bottom: 0; left: auto; right: 58px; width: min(440px, 62vw); height: auto; border-radius: 14px 0 0 14px; border-top: none; border-left: 1px solid var(--garis); }
-  .sentuh :global(.bilah) { overflow-x: auto; flex-wrap: nowrap; }
-  .tab-bawah { position: relative; z-index: 36; display: flex; gap: 4px; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); background: var(--latar); border-top: 1px solid var(--garis); }
-  .tab-bawah button { flex: 1; }
-  .tab-bawah .aktif { background: var(--aksen); color: #fff; }
-  .lembar { position: fixed; left: 0; right: 0; bottom: calc(52px + env(safe-area-inset-bottom)); z-index: 35; display: flex; flex-direction: column; height: 62vh; border-radius: 14px 14px 0 0; background: var(--panel); border-top: 1px solid var(--garis); box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5); }
+  .sentuh .layar { position: relative; grid-template-rows: minmax(0, 1fr); }
+  .kendali-hp { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 8px; padding: 3px 12px 3px 3px; border-radius: 22px; background: rgba(0, 0, 0, 0.55); }
+  .putar-hp { min-width: 40px; min-height: 40px; padding: 0; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.15); color: #fff; font-size: 16px; }
+  .waktu-hp { font-size: 12px; color: #fff; font-variant-numeric: tabular-nums; }
+  .lembar { position: fixed; left: 0; right: 0; bottom: 64px; z-index: 35; display: flex; flex-direction: column; max-height: 62vh; height: 62vh; border-radius: 14px 14px 0 0; background: var(--panel); border-top: 1px solid var(--garis); box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5); }
   .lembar .pegangan { display: flex; align-items: center; justify-content: space-between; padding: 4px 12px; border-bottom: 1px solid var(--garis); }
+  .lembar .pegangan button { min-width: 40px; min-height: 40px; }
   .lembar .badan { overflow-y: auto; }
+  .datar .lembar { top: 0; bottom: 64px; left: auto; right: 0; width: min(440px, 62vw); height: auto; max-height: none; border-radius: 14px 0 0 14px; border-top: none; border-left: 1px solid var(--garis); }
   .dialog { padding: 20px; border-radius: 10px; background: var(--panel); border: 1px solid var(--garis); max-width: 440px; }
 </style>

@@ -38,6 +38,8 @@ First version.
 - Android APK (arm64, Android 8+), built by CI. Same editor as on the laptop; projects move between laptop and phone through a synced folder (Syncthing).
 - "📱 HP" on the laptop gathers a project into one folder: original files in `bahan/`, preview copies, waveforms and backups in `.arrthistic/`. Choose move or copy.
 - On the phone: in-app folder browser for opening and saving (Phone memory, Camera, Download, Movies), add videos and photos from the gallery (copied to `dari-hp/`; the laptop re-reads them with ffprobe), touch layout with preview on top, timeline below and Media/Settings as bottom sheets, pinch to zoom the timeline, long-press a clip for a menu, 44 px touch targets.
+- Roomier phone editor: slim top bar (close, name, undo/redo, save), play button and time on the preview, only Video 1 and rows with content shown, and one bottom tool row that changes with the selection (Media, Text, Effects, Transitions, Audio, More; or Split, Delete, Duplicate, Speed, Volume, Size, Effects, Adjust, Done) with small slider panels. Tap ＋ on a media item to place it at the playhead.
+- Pinch zooms only the timeline or the selected clip in the preview, never the whole app.
 - Landscape layout for phones held sideways (preview left, timeline right, tabs as a side rail, side sheets), icon-only top bar, no keyboard-shortcut hints on touch, full-screen effect gallery. The app ignores the system font size and keeps clear of the status bar, navigation bar, camera cut-out and keyboard.
 - Export, thumbnails, voice clean-up, freeze frame and AI stay on the laptop and say so.
 - Media that has not synced yet shows "⏳ menunggu sinkron"; the phone plays the 540p copy when the original is not there.

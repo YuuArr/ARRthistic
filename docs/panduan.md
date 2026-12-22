@@ -384,11 +384,17 @@ Proyek A/
 ### Bekerja di HP
 - **Buka proyek** membuka penjelajah folder. Pintasan *Memori HP, Kamera, Download, Movies* ada di atas. Folder terakhir diingat.
 - **Masukkan file** dari galeri: pilih beberapa video/foto lalu **Masukkan**. File disalin ke `dari-hp/` agar ikut ke laptop. Proyek baru diminta disimpan dulu; tiap proyek mendapat foldernya sendiri.
-- Tampilan HP tegak: pratinjau di atas, timeline di bawah. **🎞 Bahan** dan **⚙ Pengaturan** muncul sebagai lembar dari bawah.
-- HP diputar mendatar: pratinjau di kiri, timeline di kanan, tombol 🎞 ⚙ ✨ berjajar di tepi kanan. Lembar Bahan/Pengaturan muncul dari samping.
-- Bilah atas di HP memakai ikon: **＋** masukkan file, **📋** shotlist, **💾** simpan. Galeri efek menutupi layar penuh dan tertutup sendiri setelah efek dipilih.
+- Tampilan HP dibuat lega seperti aplikasi edit di HP:
+  - **Bilah atas** hanya berisi ✕ tutup, nama proyek, ↶ ↷ dan 💾 simpan.
+  - HP tegak: pratinjau di atas, timeline di bawah. HP mendatar: pratinjau di kiri, timeline di kanan.
+  - Tombol ▶ dan waktu ada di pojok pratinjau.
+  - Timeline hanya menampilkan **Video 1** dan baris yang sudah ada isinya. Baris lain muncul sendiri saat diberi isi. **＋ Video / ＋ Suara / ＋ Efek** di bawah timeline menambah baris.
+- **Baris alat di bawah** berubah sesuai pilihan:
+  - Tanpa pilihan: **＋ Media** (lembar Bahan: *＋ Masukkan file*, lalu ketuk **＋** pada bahan untuk menaruhnya di playhead), **T Teks**, **✨ Efek**, **⇄ Transisi**, **♪ Audio**, **⋯ Lainnya** (Shotlist, Simpan gambar, Rapat, Simpan sebagai, Pengaturan).
+  - Klip dipilih: **✂ Potong**, **🗑 Hapus**, **⧉ Duplikat**, **⏱ Kecepatan**, **🔊 Volume**, **🔍 Ukuran**, **✨ Efek**, **⚙ Atur** (semua pengaturan klip), **✓ Selesai**. Kecepatan, Volume dan Ukuran membuka panel kecil dengan penggeser.
+- Galeri efek menutupi layar penuh dan tertutup sendiri setelah efek dipilih.
 - Ukuran huruf di Setelan HP tidak memperbesar teks aplikasi, supaya tata letak tetap muat.
-- **Cubit** timeline dengan dua jari untuk zoom. **Tekan lama** klip untuk menu Potong, Duplikat, Salin, Hapus.
+- **Cubit** timeline dengan dua jari untuk zoom timeline; cubit pratinjau untuk memperbesar gambar klip terpilih. Halaman aplikasi tidak ikut membesar. **Tekan lama** klip untuk menu Potong, Duplikat, Salin, Hapus.
 - Bahan bertanda **⏳ menunggu sinkron** belum sampai di HP. Tunggu Syncthing, atau jalankan 📱 HP di laptop untuk proyek itu.
 - Video yang dimasukkan dari HP dibaca ulang dan dibuatkan salinan kecil saat proyek dibuka di laptop.
 

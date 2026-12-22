@@ -75,6 +75,11 @@
     tarik?.bergerak && tarik.baris && tarik.ids.includes(k.id) ? tarik.baris : (k.baris ?? asal);
 
   const daftarBaris = $derived(urutanBaris(p));
+  // HP: baris bawaan yang masih kosong disembunyikan supaya timeline lega; Video 1 dan baris tambahan selalu tampil.
+  const adaIsi = (b: Baris) =>
+    p.klip.some((k) => barisTampil(k, k.baris) === b) || p.teks.some((t) => barisTampil(t, 'teks') === b) ||
+    p.efek.some((e) => barisTampil(e, 'efek') === b) || p.transisi.some((t) => t.baris === b);
+  const barisTerlihat = $derived(tampilan.ringkas ? daftarBaris.filter((b) => b === 'video1' || barisTambahan(b) || adaIsi(b)) : daftarBaris);
   const jumlahTambahan = (j: 'video' | 'suara' | 'efek') => daftarBaris.filter((b) => jenisBaris(b) === j && barisTambahan(b)).length;
 
   /** Balok efek/teks per baris, lengkap dengan lajur kecilnya. */
@@ -347,7 +352,8 @@
   onpointerdown={(e) => { if (menuBaris && !(e.target as Element).closest?.('.menu-baris')) menuBaris = false; }} />
 
 <section class="timeline" data-uji="timeline">
-  <div class="alat" class:ringkas={tampilan.ringkas}>
+  {#if !tampilan.ringkas}
+  <div class="alat">
     <button onclick={() => editor.potong()}>{label(T.potong)}</button>
     <button onclick={() => editor.hapusPilihan()} disabled={!editor.pilihan}>{label(T.hapus)}</button>
     <button class:aktif={p.magnet} onclick={() => editor.lakukan(aturMagnet(!p.magnet))} title="Klip di Video 1 selalu rapat tanpa celah">{label(T.rapat)}</button>
@@ -370,6 +376,7 @@
     <button onclick={() => ubahZoom(1 / 1.5)} aria-label="Perkecil timeline">🔍 −</button>
     <button onclick={() => ubahZoom(1.5)} aria-label="Perbesar timeline">🔍 +</button>
   </div>
+  {/if}
   <div class="gulir" bind:this={gulir} bind:clientWidth={lebarTampak}>
     <div class="isi-gulir" style:width="{lebar + LEBAR_LABEL}px">
       <div class="baris-penggaris">
@@ -384,7 +391,7 @@
           {/each}
         </div>
       </div>
-      {#each daftarBaris as baris (baris)}
+      {#each barisTerlihat as baris (baris)}
         {@const mati = p.barisMati.includes(baris)}
         {@const jb = jenisBaris(baris)}
         {@const nama = labelBaris(baris)}
@@ -441,6 +448,13 @@
           </div>
         </div>
       {/each}
+      {#if tampilan.ringkas}
+        <div class="tambah-baris" style:width="{lebarTampak}px">
+          {#each [['video', '＋ Video'], ['suara', '＋ Suara'], ['efek', '＋ Efek']] as const as [j, teks] (j)}
+            <button disabled={jumlahTambahan(j) >= BATAS_BARIS_TAMBAHAN} data-uji="tambah-baris-{j}" onclick={() => editor.lakukan(tambahBaris(j))}>{teks}</button>
+          {/each}
+        </div>
+      {/if}
       <div class="playhead" style:left="{LEBAR_LABEL + x(editor.playhead)}px"></div>
     </div>
   </div>
@@ -518,6 +532,6 @@
   .menu-sentuh { position: fixed; z-index: 55; display: flex; flex-direction: column; min-width: 190px; padding: 4px; border-radius: 10px; background: var(--panel); border: 1px solid var(--garis); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
   .menu-sentuh button { min-height: 44px; text-align: left; border: none; background: none; }
   .menu-sentuh .bahaya { color: var(--galat); }
-  .alat.ringkas { flex-wrap: nowrap; overflow-x: auto; gap: 4px; padding: 3px 4px; }
-  .alat.ringkas :global(button) { flex: none; min-height: 40px; white-space: nowrap; padding: 0 10px; }
+  .tambah-baris { position: sticky; left: 0; display: flex; gap: 6px; padding: 6px 8px; box-sizing: border-box; }
+  .tambah-baris button { min-height: 32px; padding: 0 10px; font-size: 12px; color: var(--redup); background: none; border-style: dashed; }
 </style>

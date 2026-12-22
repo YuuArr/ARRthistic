@@ -34,6 +34,7 @@ import { rencanaFrame } from '../render/rencana';
 import { diDalam, FOLDER_BAHAN, FOLDER_DARI_HP, FOLDER_DATA, gabungPath, namaUnik, rencanaSiapHp } from '../inti/siap-hp';
 import { folderDari } from '../inti/model';
 import { bisa, TEKS_LAPTOP } from '../platform';
+import { tampilan } from './tampilan.svelte';
 import { bacaUkuranDiPeramban, infoDariUkuran, jenisDariNama } from '../media/info-hp';
 import { kotakKlip, zoomDiTitik } from '../inti/bingkai';
 import { keWav, sintesisKetik, waktuKetik } from '../suara/bunyi-ketik';
@@ -338,14 +339,14 @@ export class Editor {
       const path = `${await this.backend.folderBeku()}/warna-${namaWarna(warna).replace('#', '').toLowerCase()}-${lebar}x${tinggi}.png`;
       const ada = this.proyek.bahan.find((b) => b.path === path);
       if (ada) {
-        this.beritahu(`Warna ${namaWarna(warna)} sudah ada di Bahan. Seret ke baris video.`);
+        this.beritahu(`Warna ${namaWarna(warna)} sudah ada di Bahan. ${tampilan.ringkas ? 'Ketuk ＋ untuk menaruhnya di timeline.' : 'Seret ke baris video.'}`);
         return ada;
       }
       if (!(await this.backend.adaBerkas([path]))[0]) await this.tulisBerkas(path, await pngDari(lebar, tinggi, (ctx) => gambarSolid(ctx, lebar, tinggi, warna)));
       const b = bahanFoto(crypto.randomUUID(), path, lebar, tinggi);
       if (!this.lakukan(tambahBahan(b))) return null;
       this.aturStatus(b.id, { tahap: 'siap', persen: 100 });
-      this.beritahu(`Warna solid ${namaWarna(warna)} ditambahkan ke Bahan. Seret ke baris video mana saja.`);
+      this.beritahu(`Warna solid ${namaWarna(warna)} ditambahkan ke Bahan. ${tampilan.ringkas ? 'Ketuk ＋ untuk menaruhnya di timeline.' : 'Seret ke baris video mana saja.'}`);
       return b;
     } catch (e) {
       this.beritahu(`Warna solid gagal dibuat: ${e instanceof Error ? e.message : String(e)}`, true);
@@ -649,6 +650,15 @@ export class Editor {
   }
 
   /** Bahan dijatuhkan di timeline pada frame (dan baris bila tepat di atas baris). */
+  /** HP: ketuk ＋ di Bahan = taruh di playhead (suara ke Musik, lainnya ke Video 1). */
+  tambahDiPlayhead(bahanId: string) {
+    const b = this.proyek.bahan.find((x) => x.id === bahanId);
+    if (!b) return;
+    const sebelum = this.proyek.klip.length;
+    this.tambahKeTimeline(bahanId, this.playhead, { shift: false, alt: false }, b.jenis === 'audio' ? 'musik' : 'video1');
+    if (this.proyek.klip.length > sebelum) this.beritahu(`${namaBerkas(b.path)} ditaruh di timeline.`);
+  }
+
   tambahKeTimeline(bahanId: string, frame: number, mod: { shift: boolean; alt: boolean }, baris?: Baris) {
     const b = this.proyek.bahan.find((x) => x.id === bahanId);
     if (!b) return;

@@ -34,7 +34,7 @@ async function proyekHp(page: Page) {
 test('impor_hp_simpan_dulu_lalu_salin_ke_dari_hp', async ({ page }) => {
   await proyekHp(page);
   await expect(page.locator('[data-uji=tata-sentuh]')).toBeVisible();
-  await page.locator('[data-uji=tab-bahan]').click();
+  await page.locator('[data-uji=alat-media]').click();
   await page.getByRole('button', { name: /Masukkan file/ }).click();
   const dlg = page.locator('[data-uji=pemilih-hp]');
   await expect(dlg).toBeVisible();
@@ -89,7 +89,7 @@ test('fitur_laptop_disembunyikan_di_hp', async ({ page }) => {
     e.tambahKeTimeline(e.proyek.bahan[0].id, 0, { shift: false, alt: false }, 'video1');
     e.pilihan = { jenis: 'klip', ids: [e.proyek.klip[0].id] };
   });
-  await page.locator('[data-uji=tab-pengaturan]').click();
+  await page.locator('[data-uji=alat-pengaturan]').click();
   await expect(page.getByRole('button', { name: /Bekukan frame/ })).toBeDisabled();
   // Tidak ada FFmpeg yang dijalankan di HP.
   const dipanggil = await page.evaluate(async () => {
