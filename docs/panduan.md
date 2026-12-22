@@ -344,6 +344,57 @@ Thumbnail dibuat di layar sendiri, terpisah dari proyek video. Di layar awal kli
 
 Thumbnail tersimpan sendiri setiap ada perubahan. Semuanya muncul di **Thumbnail terakhir** di layar awal; klik untuk membuka lagi. Tombol ✕ menghapus thumbnail itu (ada pertanyaan dulu).
 
+## 12. Mengerjakan di HP
+
+ARRthistic juga ada untuk HP Android (APK). Proyek yang sama bisa dilanjutkan di HP lalu kembali ke laptop. Pemindahan berkas memakai **Syncthing** (gratis, tanpa akun, langsung laptop ↔ HP di Wi-Fi yang sama). Tidak perlu Google Drive.
+
+**Di HP bisa:** menyusun dan memotong klip, efek, transisi, teks, kecepatan, ukuran & posisi, memasukkan video dari galeri, dan menyimpan.
+**Hanya di laptop:** ekspor MP4, thumbnail, bersihkan suara, bekukan frame, AI. Tombolnya bertuliskan *Kerjakan di laptop*.
+
+### Memasang
+1. Unduh `arrthistic-hp.apk` dari halaman Releases (atau artefak **arrthistic-android** di GitHub Actions).
+2. Buka berkasnya di HP. Izinkan "Instal aplikasi tidak dikenal" untuk aplikasi pembukanya.
+3. Saat ARRthistic pertama dibuka, HP meminta **Akses semua file**. Izinkan. Tanpa izin ini folder proyek tidak bisa dibaca.
+4. Bila sebelumnya sudah memasang APK dari sumber lain, hapus dulu versi lama (tanda tangannya berbeda).
+
+### Menyiapkan sinkron (sekali saja)
+1. Laptop: pasang **Syncthing** (syncthing.net). HP: pasang **Syncthing-Fork** dari F-Droid atau Play Store.
+2. Hubungkan keduanya: di laptop **Add Remote Device**, pindai kode QR dari HP.
+3. Di laptop buat satu folder sinkron, misalnya `D:\Video\Sync`, lalu bagikan ke HP. Di HP pilih tempatnya, misalnya `Memori HP/Sync`.
+4. Hemat ruang HP: footage asli tidak perlu ikut ke HP. Di Syncthing-Fork, buka folder itu → **Ignore Patterns**, isi:
+   ```
+   **/bahan
+   ```
+   HP memakai salinan kecil 540p dari `.arrthistic/proxy`, jadi pratinjau tetap jalan.
+
+### Memindahkan proyek ke HP
+1. Di laptop, buka proyek lalu klik **📱 HP** di bilah atas.
+2. Pilih tempat proyek di dalam folder sinkron, lalu **Pindahkan** (file asli pindah ke `bahan/`) atau **Salin** (file asli tetap di tempatnya).
+3. Laptop membuat salinan kecil dan gelombang suara di `.arrthistic/`. Tunggu sampai semua bahan **siap**, lalu tunggu Syncthing selesai.
+
+Isi folder proyek:
+```
+Proyek A/
+  Proyek A.arrt
+  bahan/          footage asli (tidak perlu ada di HP)
+  dari-hp/        video yang dimasukkan dari HP
+  .arrthistic/    salinan kecil, gelombang suara, cadangan, kunci
+```
+
+### Bekerja di HP
+- **Buka proyek** membuka penjelajah folder. Pintasan *Memori HP, Kamera, Download, Movies* ada di atas. Folder terakhir diingat.
+- **Masukkan file** dari galeri: pilih beberapa video/foto lalu **Masukkan**. File disalin ke `dari-hp/` agar ikut ke laptop. Proyek baru diminta disimpan dulu; tiap proyek mendapat foldernya sendiri.
+- Tampilan HP: pratinjau di atas, timeline di bawah. **🎞 Bahan** dan **⚙ Pengaturan** muncul sebagai lembar dari bawah.
+- **Cubit** timeline dengan dua jari untuk zoom. **Tekan lama** klip untuk menu Potong, Duplikat, Salin, Hapus.
+- Bahan bertanda **⏳ menunggu sinkron** belum sampai di HP. Tunggu Syncthing, atau jalankan 📱 HP di laptop untuk proyek itu.
+- Video yang dimasukkan dari HP dibaca ulang dan dibuatkan salinan kecil saat proyek dibuka di laptop.
+
+### Dibuka di dua tempat
+- Saat proyek dibuka, ARRthistic menandainya **sedang dibuka di HP/laptop**. Bila perangkat lain membukanya, muncul pilihan **Buka hanya-lihat**: semua bisa dilihat, tapi tidak disimpan ke berkas. Tutup dulu di perangkat pertama.
+- Bila perangkat lain mati mendadak, tanda itu dianggap basi setelah 10 menit dan bisa **Ambil alih**.
+- Bila tetap diubah di dua tempat sebelum tersinkron, Syncthing membuat berkas `….sync-conflict-….arrt`. Saat proyek dibuka, ARRthistic menanyakan versi mana yang dipakai. Versi lain disimpan di `.arrthistic/cadangan`, tidak ada yang hilang.
+- Cadangan otomatis dibuat saat proyek dibuka dan tiap 10 menit (paling banyak 20, yang lama terhapus). Untuk memulihkan, salin berkas dari `.arrthistic/cadangan` ke samping berkas proyek lalu buka.
+
 ## Tata letak ruang kerja
 
 Keempat panel (Bahan, Pratinjau, Pengaturan, Timeline) bisa diatur sesuai selera. Tata letak tersimpan otomatis dan tetap sama saat aplikasi dibuka lagi.

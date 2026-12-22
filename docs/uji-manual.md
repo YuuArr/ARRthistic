@@ -88,6 +88,13 @@ Isi kolom **Hasil** dengan ✓ atau ✗. Tulis apa yang terjadi di **Catatan**, 
 | 71 | Pilih klip video, Ctrl + roda (atau cubit touchpad) di wajah orang di pratinjau sampai ±200 %, lalu seret gambar ke kiri. Ctrl+Z sekali | Zoom berpusat di kursor (wajah tetap di bawah kursor); gambar tajam; Ctrl+Z hanya mengurungkan seretan | | |
 | 72 | Ketik Zoom 60 % pada klip mode Isi penuh, lalu Utuh + latar blur; ekspor 1080p | Isi penuh: sisa layar hitam/baris bawah terlihat; Utuh + latar blur: latar blur penuh, gambar kecil di depannya; ekspor sama dengan pratinjau | | |
 | 73 | 📋 Salin efek dari klip ber-zoom, tempel ke klip berikutnya; lalu Reset ukuran & posisi | Klip tujuan ikut ber-zoom dan bergeser sama; Reset mengembalikan 100 % di tengah | | |
+| 74 | Laptop: buka proyek, klik 📱 HP, pilih folder Syncthing, Pindahkan | Bahan pindah ke `bahan/`, `.arrthistic/proxy` berisi salinan kecil, proyek tetap bisa diputar; tombol jadi 📱 ✓ HP | | |
+| 75 | Pasang APK di HP, buka, izinkan Akses semua file, jalankan Cek HP | Folder bisa ditulis-dibaca; video DCIM diputar dan melompat ke 50 % dalam < 1 detik | | |
+| 76 | HP: Buka proyek dari folder Sync (dengan `**/bahan` di Ignore Patterns) | Video tampil dari salinan kecil; tidak ada ⏳; Ekspor bertuliskan (laptop) | | |
+| 77 | HP: potong klip, tambah efek, masukkan 1 video dari Kamera, tutup. Laptop: buka proyek | Perubahan dari HP ada; video baru ada di `dari-hp/` dan dibuatkan salinan kecil; ekspor jalan | | |
+| 78 | Buka proyek yang sama di laptop dan HP | Perangkat kedua menampilkan "Proyek sedang dibuka" dengan nama perangkat pertama; Buka hanya-lihat tidak menimpa | | |
+| 79 | Ubah proyek di laptop dan HP saat Syncthing dijeda, lalu sinkronkan dan buka | Muncul pilihan versi; versi lain ada di `.arrthistic/cadangan` | | |
+| 80 | HP: cubit timeline, tekan lama klip → Duplikat; buka lembar Bahan dan Pengaturan | Zoom mengikuti jari; menu muncul setelah ±0,5 detik; lembar bisa ditutup | | |
 
 ## Bila ada ✗
 

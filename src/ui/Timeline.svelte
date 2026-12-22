@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { jarak, TekanLama, zoomCubit } from './sentuh';
   // Timeline: 7 baris tetap + baris tambahan (atas→bawah), penggaris, playhead, balok berwarna per jenis.
   // Tarik balok = geser (satu langkah urung saat dilepas), tarik tepi = pangkas, Ctrl+gulir = zoom.
   // Balok efek/teks yang bertumpuk waktunya ditaruh di lajur kecil bersusun agar semuanya terlihat.
@@ -258,6 +259,67 @@
     return () => el.removeEventListener('wheel', roda);
   });
 
+  // Layar sentuh: dua jari mencubit = zoom; tekan lama klip/balok = menu aksi.
+  let menuSentuh = $state<{ x: number; y: number } | null>(null);
+  $effect(() => {
+    const el = gulir;
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- pelacak jari, tidak perlu reaktif
+    const jari = new Map<number, { x: number; y: number }>();
+    let cubit: { jarak: number; zoom: number } | null = null;
+    let sasaran: { jenis: string; id: string } | null = null;
+    const tekan = new TekanLama((x, y) => {
+      if (!sasaran) return;
+      const { jenis, id } = sasaran;
+      if (!editor.pilihan?.ids.includes(id)) editor.pilihan = { jenis: jenis as NonNullable<typeof editor.pilihan>['jenis'], ids: [id] };
+      menuSentuh = { x, y };
+    });
+    const turun = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') return;
+      jari.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (jari.size === 2) {
+        tekan.batal();
+        const [a, b] = [...jari.values()];
+        cubit = { jarak: jarak(a, b), zoom };
+      } else {
+        const bl = (e.target as Element).closest?.<HTMLElement>('.balok[data-id]');
+        const uji = bl?.dataset.uji ?? '';
+        sasaran = bl ? { jenis: uji === 'klip' ? 'klip' : uji.replace('balok-', ''), id: bl.dataset.id! } : null;
+        if (sasaran) tekan.mulai(e.clientX, e.clientY);
+      }
+    };
+    const gerak = (e: PointerEvent) => {
+      if (!jari.has(e.pointerId)) return;
+      jari.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      tekan.gerak(e.clientX, e.clientY);
+      if (cubit && jari.size === 2) {
+        e.preventDefault();
+        const [a, b] = [...jari.values()];
+        const tengah = (a.x + b.x) / 2 - el.getBoundingClientRect().left;
+        void ubahZoom(zoomCubit(cubit.zoom, cubit.jarak, jarak(a, b)) / zoom, tengah);
+      }
+    };
+    const naik = (e: PointerEvent) => {
+      jari.delete(e.pointerId);
+      tekan.batal();
+      if (jari.size < 2) cubit = null;
+    };
+    el.addEventListener('pointerdown', turun, true);
+    el.addEventListener('pointermove', gerak, { capture: true, passive: false });
+    el.addEventListener('pointerup', naik, true);
+    el.addEventListener('pointercancel', naik, true);
+    return () => {
+      tekan.batal();
+      el.removeEventListener('pointerdown', turun, true);
+      el.removeEventListener('pointermove', gerak, true);
+      el.removeEventListener('pointerup', naik, true);
+      el.removeEventListener('pointercancel', naik, true);
+    };
+  });
+  function aksiSentuh(f: () => void) {
+    menuSentuh = null;
+    f();
+  }
+
   function gayaGelombang(bahanId: string, masuk: number, kecepatan: number): string {
     const path = editor.gelombang[bahanId];
     const b = bahanDari(bahanId);
@@ -376,6 +438,16 @@
   </div>
 </section>
 
+{#if menuSentuh}
+  <div class="lapis-menu" role="presentation" onpointerdown={() => (menuSentuh = null)}></div>
+  <div class="menu-sentuh" role="menu" data-uji="menu-sentuh" style:left="{Math.min(menuSentuh.x, innerWidth - 200)}px" style:top="{Math.max(8, menuSentuh.y - 200)}px">
+    <button role="menuitem" onclick={() => aksiSentuh(() => editor.potong())}>✂ Potong di playhead</button>
+    <button role="menuitem" onclick={() => aksiSentuh(() => editor.duplikatPilihan())}>⧉ Duplikat</button>
+    <button role="menuitem" onclick={() => aksiSentuh(() => editor.salin())}>📋 Salin</button>
+    <button role="menuitem" class="bahaya" onclick={() => aksiSentuh(() => editor.hapusPilihan())}>🗑 Hapus</button>
+  </div>
+{/if}
+
 <style>
   .timeline { display: flex; flex-direction: column; min-height: 0; min-width: 0; border-top: 1px solid var(--garis); background: var(--latar); }
   .alat { display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--garis); flex-wrap: wrap; }
@@ -432,4 +504,8 @@
     background: #ffd43b; clip-path: polygon(0 0, 100% 0, 50% 100%); cursor: pointer; z-index: 2;
   }
   .playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #ff4d4d; pointer-events: none; z-index: 3; }
+  .lapis-menu { position: fixed; inset: 0; z-index: 54; }
+  .menu-sentuh { position: fixed; z-index: 55; display: flex; flex-direction: column; min-width: 190px; padding: 4px; border-radius: 10px; background: var(--panel); border: 1px solid var(--garis); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+  .menu-sentuh button { min-height: 44px; text-align: left; border: none; background: none; }
+  .menu-sentuh .bahaya { color: var(--galat); }
 </style>

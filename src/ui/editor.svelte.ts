@@ -49,6 +49,8 @@ export class Editor {
   siapHp = $state(false);
   /** Proyek sedang dibuka di perangkat lain: semua bisa dilihat dan dicoba, tapi tidak disimpan ke berkas. */
   hanyaLihat = $state<string | null>(null);
+  /** Dipanggil sesudah proyek disimpan ke berkas baru (App mengambil kunci proyek siap HP). */
+  onPathBerubah: () => void = () => {};
   status = $state.raw<Record<string, StatusBahan>>({});
   pesan = $state.raw<{ teks: string; galat: boolean; id: number } | null>(null);
   /** Bahan yang sedang diseret ke timeline. */
@@ -1004,9 +1006,17 @@ export class Editor {
     }
     try {
       await this.backend.simpanProyek(path, keTeksProyek(this.proyek, path));
+      const pindah = path !== this.pathProyek;
       this.pathProyek = path;
       this.tersimpanDiVersi = this.versi;
       this.beritahu(`Proyek disimpan: ${namaBerkas(path)}`);
+      if (pindah) {
+        // Berkas baru: bukan lagi salinan hanya-lihat. Proyek yang dibuat di HP langsung siap HP.
+        this.hanyaLihat = null;
+        if (!bisa().ffmpeg) await this.backend.buatFolder(gabungPath(folderDari(path), FOLDER_DATA)).catch(() => {});
+        await this.periksaSiapHp();
+        this.onPathBerubah();
+      }
       return true;
     } catch (e) {
       this.beritahu(`Gagal menyimpan: ${e instanceof Error ? e.message : String(e)}`, true);

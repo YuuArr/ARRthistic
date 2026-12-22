@@ -72,6 +72,7 @@ More detail in [docs/arsitektur.md](docs/arsitektur.md).
 | **Proxy video for preview** | Phone footage (HEVC, 4K) is converted in the background to a small 540p H.264 copy, so the timeline stays smooth. Export always reads the original file. |
 | **FFmpeg as a sidecar** | It probes files, makes proxies and handles audio. The LGPL build keeps the licence simple. Video encoding runs in WebCodecs, using the GPU encoder when the laptop has one. |
 | **On-device AI with onnxruntime-web** | Cutting out a person runs in the app's own WebView (WebGPU, or WASM on the CPU), so pictures never leave the laptop and no account or API key is needed. The large model is downloaded once by Rust, which checks its size before keeping it; the small frame-scoring model ships with the app. |
+| **Same code on Android, sync by folder** | The phone app is the same Svelte editor built with Tauri Android. Projects travel as a plain folder through Syncthing (no account, no cloud). The phone edits against the 540p copies and leaves export, which needs FFmpeg, to the laptop. A lock file, automatic backups and a conflict picker keep two devices from silently overwriting each other. |
 | **Deterministic randomness** | Grain, glitch and dust use the frame number and a seed, so preview and export match exactly. |
 
 ## Install
@@ -81,6 +82,8 @@ More detail in [docs/arsitektur.md](docs/arsitektur.md).
 3. The installer adds WebView2 if your Windows does not have it.
 
 A Windows guide in Indonesian is in [docs/panduan.md](docs/panduan.md).
+
+**Android (companion):** download `arrthistic-hp.apk` from the `arrthistic-android` CI artifact or Releases and sideload it. Projects move between laptop and phone through a Syncthing folder; export stays on the laptop. See chapter 12 of the guide.
 
 ## Build from source
 
@@ -96,6 +99,12 @@ npm run ffmpeg
 
 ```bash
 npx tauri dev
+```
+
+Android APK (needs the Android SDK, NDK 27 and `rustup target add aarch64-linux-android`):
+
+```bash
+npx tauri android build --apk --target aarch64
 ```
 
 `npm run ffmpeg` downloads the LGPL FFmpeg 8.1 build from FFmpeg-Builds (formerly BtbN) on Windows, or links the system `ffmpeg` on Linux.
@@ -119,7 +128,7 @@ A manual test checklist for a real laptop is in [docs/uji-manual.md](docs/uji-ma
 
 ## Limitations
 
-- Windows 10/11 only. Output is MP4 (H.264 + AAC) at 1080p, 24/25/30 fps, in 9:16 or 16:9.
+- Windows 10/11, plus an Android companion app (no export on the phone). Output is MP4 (H.264 + AAC) at 1080p, 24/25/30 fps, in 9:16 or 16:9.
 - Animated effect values (start → end) come from the effect itself. There is no keyframe editor.
 - Audio tools are limited to volume, fades, mute, clean-up and ducking. There is no EQ or reverb.
 - Cutting a person out of a thumbnail needs a one-time download of about 175 MB per model. Without WebGPU it runs on the CPU and takes longer (roughly 10–30 s per picture).

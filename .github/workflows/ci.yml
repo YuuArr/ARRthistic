@@ -72,9 +72,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      # Runner Ubuntu sudah membawa Android SDK di $ANDROID_HOME; tinggal pasang NDK dan build-tools yang dipakai.
       - name: NDK
-        run: sdkmanager "ndk;27.2.12479018" "build-tools;34.0.0"
+        run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" "build-tools;34.0.0" "platform-tools" > /dev/null
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android

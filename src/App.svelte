@@ -29,6 +29,7 @@
   import PemilihHp from './ui/PemilihHp.svelte';
   import { pasangPemilihHp, pemilih } from './ui/pemilih-hp.svelte';
   import { SesiProyek } from './ui/sesi-proyek';
+  import { pakaiTataSentuh } from './ui/sentuh';
   import { diHp } from './platform';
   import { muatKemampuan } from './ui/kemampuan';
   import Pengaturan from './ui/Pengaturan.svelte';
@@ -162,6 +163,11 @@
     void sesi?.cadangkan();
   };
 
+  // Layar sentuh (HP atau jendela sempit): pratinjau di atas, timeline di bawah, Bahan/Pengaturan sebagai lembar.
+  let lebarLayar = $state(typeof window === 'undefined' ? 1366 : window.innerWidth);
+  const sentuh = $derived(pakaiTataSentuh(lebarLayar, diHp()));
+  let lembar = $state<'bahan' | 'pengaturan' | null>(null);
+
   // Proyek siap HP: kunci "sedang dibuka di …", cadangan, dan bentrok dari Syncthing.
   let sesi: SesiProyek | null = null;
   let tanya = $state.raw<{ judul: string; teks: string; pilihan: string[]; rincian?: string[]; jawab: (i: number) => void } | null>(null);
@@ -278,6 +284,7 @@
       const pe = pratinjauEfek;
       if (pe) ed.ujiShader = (d) => pe.uji(d);
       ed.buatAlatEkspor = () => buatAlatEkspor(backend, (x) => backend.urlDari(x));
+      ed.onPathBerubah = () => void kunciSetelahSiapHp();
       editor = ed;
       layar = 'editor';
       if (galatEfek.length) ed.beritahu(`${galatEfek.length} efek saya rusak dan dilewati.`, true);
@@ -471,9 +478,28 @@
   });
 </script>
 
-<svelte:window onkeydown={tombol} onpointermove={gerakPointer} />
+<svelte:window onkeydown={tombol} onpointermove={gerakPointer} bind:innerWidth={lebarLayar} />
 
 {#if layar === 'editor' && editor}
+  {#if sentuh}
+  <div class="editor sentuh" data-uji="tata-sentuh">
+    <Bilah bind:this={bilah} {editor} onGaleri={() => (bukaGaleri = !bukaGaleri)} onPintasan={() => (bukaPintasan = true)} onShotlist={() => (bukaShotlist = true)} onSiapHp={diHp() ? undefined : () => (bukaSiapHp = true)} onEkspor={() => { editor?.pemutar?.jeda(); bukaEkspor = true; }} onTutup={() => tutup()} />
+    <div class="slot" data-panel="pratinjau"><div class="badan">{@render isi('pratinjau')}</div></div>
+    <div class="slot" data-panel="timeline"><div class="badan">{@render isi('timeline')}</div></div>
+    <nav class="tab-bawah">
+      {#each ['bahan', 'pengaturan'] as const as t (t)}
+        <button class:aktif={lembar === t} data-uji="tab-{t}" onclick={() => (lembar = lembar === t ? null : t)}>{t === 'bahan' ? '🎞' : '⚙'} {NAMA_PANEL[t]}</button>
+      {/each}
+      <button onclick={() => (bukaGaleri = !bukaGaleri)}>✨ Efek</button>
+    </nav>
+    {#if lembar}
+      <div class="lembar" role="dialog" aria-label={NAMA_PANEL[lembar]} data-uji="lembar-{lembar}">
+        <div class="pegangan"><b>{NAMA_PANEL[lembar]}</b><button aria-label="Tutup {NAMA_PANEL[lembar]}" onclick={() => (lembar = null)}>✕</button></div>
+        <div class="badan">{@render isi(lembar)}</div>
+      </div>
+    {/if}
+  </div>
+  {:else}
   <div class="editor" class:menyeret={!!editor.seret || !!seretPanel} style:grid-template-rows={barisEditor}>
     <Bilah bind:this={bilah} {editor} onGaleri={() => (bukaGaleri = !bukaGaleri)} onPintasan={() => (bukaPintasan = true)} onShotlist={() => (bukaShotlist = true)} onSiapHp={diHp() ? undefined : () => (bukaSiapHp = true)} onEkspor={() => { editor?.pemutar?.jeda(); bukaEkspor = true; }} onTutup={() => tutup()}>
       {#snippet tambahan()}
@@ -500,12 +526,18 @@
     {/if}
   </div>
 
+  {/if}
+
   {#snippet slot(s: Slot)}
     {@const panel = tata.slot[s]}
     <div class="slot" data-panel={panel} data-slot={s} class:sasaran={seretPanel && sasaranPanel === panel && seretPanel !== panel}>
       <div class="kepala" role="button" tabindex="-1" aria-label="Seret panel {NAMA_PANEL[panel]} ke panel lain untuk bertukar tempat"
         title="Seret ke panel lain untuk bertukar tempat" onpointerdown={(e) => mulaiSeretPanel(e, panel)}>⠿ {NAMA_PANEL[panel]}</div>
-      <div class="badan">
+      <div class="badan">{@render isi(panel)}</div>
+    </div>
+  {/snippet}
+
+  {#snippet isi(panel: Panel)}
         {#if !editor}
           <!-- editor belum siap -->
         {:else if panel === 'bahan'}
@@ -535,8 +567,6 @@
             </div>
           </div>
         {/if}
-      </div>
-    </div>
   {/snippet}
   {#if bukaGaleri}
     <Galeri {editor} pratinjau={pratinjauEfek} onTutup={() => (bukaGaleri = false)} />
@@ -647,5 +677,14 @@
   .pintasan table { border-collapse: collapse; width: 100%; font-size: 13px; }
   .pintasan td { padding: 4px 8px; border-bottom: 1px solid var(--garis); }
   .pintasan kbd { white-space: nowrap; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--garis); background: var(--latar); font: inherit; }
+  .editor.sentuh { grid-template-rows: auto minmax(180px, 38vh) minmax(0, 1fr) auto; }
+  .sentuh :global(button), .sentuh :global(select) { min-height: 44px; }
+  .sentuh :global(.bilah) { overflow-x: auto; flex-wrap: nowrap; }
+  .tab-bawah { position: relative; z-index: 36; display: flex; gap: 4px; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); background: var(--latar); border-top: 1px solid var(--garis); }
+  .tab-bawah button { flex: 1; }
+  .tab-bawah .aktif { background: var(--aksen); color: #fff; }
+  .lembar { position: fixed; left: 0; right: 0; bottom: calc(52px + env(safe-area-inset-bottom)); z-index: 35; display: flex; flex-direction: column; height: 62vh; border-radius: 14px 14px 0 0; background: var(--panel); border-top: 1px solid var(--garis); box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5); }
+  .lembar .pegangan { display: flex; align-items: center; justify-content: space-between; padding: 4px 12px; border-bottom: 1px solid var(--garis); }
+  .lembar .badan { overflow-y: auto; }
   .dialog { padding: 20px; border-radius: 10px; background: var(--panel); border: 1px solid var(--garis); max-width: 440px; }
 </style>

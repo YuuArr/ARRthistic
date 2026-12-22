@@ -27,6 +27,11 @@ test('buka_proyek_terkunci_hanya_lihat', async ({ page }) => {
   // Simpan ditolak; kunci HP tidak ditimpa.
   expect(await page.evaluate(() => window.ARRT_UJI.editor!.simpan())).toBe(false);
   expect(JSON.parse(await page.evaluate((k) => String(window.ARRT_UJI.backend.berkas.get(k)), KUNCI)).perangkat).toBe('HP');
+  // Simpan sebagai salinan baru: tidak lagi hanya-lihat.
+  await page.evaluate(() => window.ARRT_UJI.backend.jawabanSimpan.push('palsu:/sync/Salinan/Salinan.arrt'));
+  expect(await page.evaluate(() => window.ARRT_UJI.editor!.simpan(true))).toBe(true);
+  await expect(page.locator('[data-uji=hanya-lihat]')).toHaveCount(0);
+  expect(await page.evaluate(() => window.ARRT_UJI.editor!.simpan())).toBe(true);
 });
 
 test('kunci_diambil_saat_buka_dan_dilepas_saat_tutup', async ({ page }) => {
