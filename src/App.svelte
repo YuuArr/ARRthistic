@@ -26,6 +26,8 @@
   import Shotlist from './ui/Shotlist.svelte';
   import SiapHp from './ui/SiapHp.svelte';
   import Tanya from './ui/Tanya.svelte';
+  import PemilihHp from './ui/PemilihHp.svelte';
+  import { pasangPemilihHp, pemilih } from './ui/pemilih-hp.svelte';
   import { SesiProyek } from './ui/sesi-proyek';
   import { diHp } from './platform';
   import { muatKemampuan } from './ui/kemampuan';
@@ -139,6 +141,7 @@
   }
 
 
+  if (diHp()) pasangPemilihHp(backend);
   if (!diAplikasi) {
     terapkanAwalUji(backend as BackendPalsu);
     pasangPintuUji(backend as BackendPalsu, () => editor);
@@ -609,6 +612,9 @@
   {/if}
 {/if}
 
+{#if pemilih.minta}
+  <PemilihHp {backend} />
+{/if}
 {#if tanya}
   <Tanya judul={tanya.judul} teks={tanya.teks} pilihan={tanya.pilihan} rincian={tanya.rincian} onPilih={tanya.jawab} />
 {/if}

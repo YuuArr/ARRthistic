@@ -31,9 +31,10 @@ import { gambarSolid, gambarUji, namaWarna, pngDari, rapikanWarna } from '../med
 import { batasTata, gayaBalokPada, geserUntukRata, pengukurKanvas, tataBalok, type ArahRata, type Batas, type Pengukur } from '../render/teks';
 import type { BalokTeks, Bingkai, Klip } from '../inti/model';
 import { rencanaFrame } from '../render/rencana';
-import { diDalam, FOLDER_BAHAN, FOLDER_DARI_HP, FOLDER_DATA, gabungPath, rencanaSiapHp } from '../inti/siap-hp';
+import { diDalam, FOLDER_BAHAN, FOLDER_DARI_HP, FOLDER_DATA, gabungPath, namaUnik, rencanaSiapHp } from '../inti/siap-hp';
 import { folderDari } from '../inti/model';
 import { bisa, TEKS_LAPTOP } from '../platform';
+import { bacaUkuranDiPeramban, infoDariUkuran, jenisDariNama } from '../media/info-hp';
 import { kotakKlip, zoomDiTitik } from '../inti/bingkai';
 import { keWav, sintesisKetik, waktuKetik } from '../suara/bunyi-ketik';
 
@@ -102,6 +103,47 @@ export class Editor {
       await this.backend.buatFolder(folder);
       return folder;
     };
+    if (!bisa().ffmpeg)
+      this.antrean.probeTanpaFfmpeg = async (path) => {
+        const jenis = jenisDariNama(path);
+        if (!jenis) throw new Error('Jenis file tidak dikenal.');
+        return { jenis, info: infoDariUkuran(jenis, await bacaUkuranDiPeramban(this.backend.urlDari(path), jenis)) };
+      };
+  }
+
+  /**
+   * HP: file dari luar folder proyek disalin dulu ke <proyek>/dari-hp/ (nama unik) supaya ikut tersinkron
+   * ke laptop. Proyek yang belum disimpan diminta disimpan dulu. null = batal.
+   */
+  async salinKeDariHp(paths: string[]): Promise<string[] | null> {
+    if (bisa().ffmpeg) return paths;
+    if (!this.pathProyek && !(await this.simpan())) {
+      this.beritahu('Simpan proyek dulu supaya file dari HP punya tempat di folder proyek.', true);
+      return null;
+    }
+    const folder = folderDari(this.pathProyek!);
+    const tujuan = gabungPath(folder, FOLDER_DARI_HP);
+    const luar = paths.filter((p) => !diDalam(folder, p));
+    if (!luar.length) return paths;
+    await this.backend.buatFolder(tujuan);
+    const ada = new Set((await this.backend.daftarFolder(tujuan)).map((x) => x.nama.toLowerCase()));
+    const hasil: string[] = [];
+    for (const p of paths) {
+      if (diDalam(folder, p)) {
+        hasil.push(p);
+        continue;
+      }
+      const nama = namaUnik(namaBerkas(p), ada);
+      ada.add(nama.toLowerCase());
+      const ke = gabungPath(tujuan, nama);
+      try {
+        await this.backend.salinBerkas(p, ke);
+        hasil.push(ke);
+      } catch (e) {
+        this.beritahu(`${namaBerkas(p)}: gagal disalin (${e instanceof Error ? e.message : String(e)})`, true);
+      }
+    }
+    return hasil;
   }
 
   /** <proyek>/.arrthistic bila proyek siap HP, selain itu null. */
@@ -371,10 +413,12 @@ export class Editor {
   }
 
   async impor(paths: string[]): Promise<Bahan[]> {
-    const bahan = await this.antrean.impor(paths);
+    const disalin = await this.salinKeDariHp(paths);
+    if (!disalin) return [];
+    const bahan = await this.antrean.impor(disalin);
     for (const b of bahan) {
       this.lakukan(tambahBahan(b));
-      this.aturStatus(b.id, { tahap: b.jenis === 'video' ? 'menyiapkan' : 'siap', persen: 0 });
+      this.aturStatus(b.id, { tahap: b.jenis === 'video' && bisa().ffmpeg ? 'menyiapkan' : 'siap', persen: 0 });
     }
     if (bahan.length) this.beritahu(`${bahan.length} file dimasukkan.`);
     for (const b of bahan) void this.buatGelombang(b);

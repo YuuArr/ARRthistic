@@ -20,6 +20,8 @@ export class AntreanImpor {
   private rantai: Promise<void> = Promise.resolve();
   /** Folder keluaran normalisasi/proxy. Proyek siap HP: <proyek>/.arrthistic/{kerja,proxy}; selain itu cache. */
   folderKeluaran: (langkah: LangkahImpor) => Promise<string> = () => this.backend.folderCache();
+  /** HP (tanpa FFmpeg): baca info lewat peramban, tanpa normalisasi/proxy. */
+  probeTanpaFfmpeg: ((path: string) => Promise<{ jenis: Bahan['jenis']; info: Bahan['info'] }>) | null = null;
   private readonly enc: string;
 
   constructor(
@@ -38,7 +40,7 @@ export class AntreanImpor {
         const { jenis, info } = await this.probe(path);
         const b: Bahan = { id: this.buatId(), path, jenis, info, pathKerja: null, pathProxy: null };
         hasil.push(b);
-        if (jenis === 'video') this.antrekan(b);
+        if (jenis === 'video' && !this.probeTanpaFfmpeg) this.antrekan(b);
       } catch (e) {
         this.onGagal(path, pesanDari(e));
       }
@@ -48,7 +50,7 @@ export class AntreanImpor {
 
   /** Buat ulang format kerja/salinan kecil untuk bahan video (mis. cache dibersihkan). */
   siapkanUlang(b: Bahan) {
-    if (b.jenis === 'video') this.antrekan({ ...b, pathKerja: null, pathProxy: null });
+    if (b.jenis === 'video' && !this.probeTanpaFfmpeg) this.antrekan({ ...b, pathKerja: null, pathProxy: null });
   }
 
   /** Baca jenis & info berkas tanpa mengantre apa pun (untuk mengganti berkas hilang). */
@@ -107,6 +109,7 @@ export class AntreanImpor {
   }
 
   private async probe(path: string) {
+    if (this.probeTanpaFfmpeg) return this.probeTanpaFfmpeg(path);
     const r = await this.backend.jalankanSidecar('ffprobe', argsProbe(path));
     if (r.kode !== 0) throw new Error(`Berkas tidak bisa dibaca: ${path}`);
     return bacaProbe(r.stdout, path);
