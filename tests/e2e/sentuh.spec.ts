@@ -36,20 +36,17 @@ test('cubit_zoom_dan_tekan_lama_menu', async ({ page }) => {
   const klip = page.locator('[data-uji=klip]').first();
   const lebarAwal = (await klip.boundingBox())!.width;
 
-  // Cubit: dua jari menjauh di area timeline.
-  await page.evaluate(() => {
-    const g = document.querySelector('.gulir')!;
-    const r = g.getBoundingClientRect();
-    const y = r.top + r.height - 20;
-    const ev = (t: string, id: number, x: number) =>
-      g.dispatchEvent(new PointerEvent(t, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true, isPrimary: id === 1 }));
-    ev('pointerdown', 1, 150);
-    ev('pointerdown', 2, 200);
-    ev('pointermove', 2, 250);
-    ev('pointermove', 2, 300);
-    ev('pointerup', 2, 300);
-    ev('pointerup', 1, 150);
-  });
+  // Cubit: dua jari sungguhan (CDP) menjauh di area timeline.
+  const g = (await page.locator('.gulir').boundingBox())!;
+  const y = g.y + g.height - 30;
+  const cdp = await page.context().newCDPSession(page);
+  const sentuh = (type: string, xs: number[]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: xs.map((x, id) => ({ x, y, id })) });
+  await sentuh('touchStart', [g.x + 150, g.x + 200]);
+  for (const d of [70, 100, 130, 150]) await sentuh('touchMove', [g.x + 150, g.x + 150 + d]);
+  await sentuh('touchEnd', []);
+  // Halaman tidak ikut diperbesar.
+  expect(await page.evaluate(() => window.visualViewport?.scale ?? 1)).toBe(1);
   await expect.poll(async () => (await klip.boundingBox())!.width).toBeGreaterThan(lebarAwal * 2.5);
 
   // Tekan lama klip = menu aksi.

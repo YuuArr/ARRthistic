@@ -37,6 +37,10 @@ class MainActivity : TauriActivity() {
   // karena tata letak editor dihitung untuk ukuran normal.
   override fun onWebViewCreate(webView: WebView) {
     webView.settings.textZoom = 100
+    // Cubit tidak memperbesar seluruh halaman; zoom timeline dan pratinjau ditangani aplikasi.
+    webView.settings.setSupportZoom(false)
+    webView.settings.builtInZoomControls = false
+    webView.settings.displayZoomControls = false
   }
 
   override fun onResume() {

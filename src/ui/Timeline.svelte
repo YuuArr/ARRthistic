@@ -265,8 +265,6 @@
   let menuSentuh = $state<{ x: number; y: number } | null>(null);
   $effect(() => {
     const el = gulir;
-    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- pelacak jari, tidak perlu reaktif
-    const jari = new Map<number, { x: number; y: number }>();
     let cubit: { jarak: number; zoom: number } | null = null;
     let sasaran: { jenis: string; id: string } | null = null;
     const tekan = new TekanLama((x, y) => {
@@ -276,41 +274,49 @@
       menuSentuh = { x, y };
     });
     const turun = (e: PointerEvent) => {
-      if (e.pointerType !== 'touch') return;
-      jari.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (jari.size === 2) {
-        tekan.batal();
-        const [a, b] = [...jari.values()];
-        cubit = { jarak: jarak(a, b), zoom };
-      } else {
-        const bl = (e.target as Element).closest?.<HTMLElement>('.balok[data-id]');
-        const uji = bl?.dataset.uji ?? '';
-        sasaran = bl ? { jenis: uji === 'klip' ? 'klip' : uji.replace('balok-', ''), id: bl.dataset.id! } : null;
-        if (sasaran) tekan.mulai(e.clientX, e.clientY);
-      }
+      if (e.pointerType !== 'touch' || cubit) return;
+      const bl = (e.target as Element).closest?.<HTMLElement>('.balok[data-id]');
+      const uji = bl?.dataset.uji ?? '';
+      sasaran = bl ? { jenis: uji === 'klip' ? 'klip' : uji.replace('balok-', ''), id: bl.dataset.id! } : null;
+      if (sasaran) tekan.mulai(e.clientX, e.clientY);
     };
     const gerak = (e: PointerEvent) => {
-      if (!jari.has(e.pointerId)) return;
-      jari.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      tekan.gerak(e.clientX, e.clientY);
-      if (cubit && jari.size === 2) {
-        e.preventDefault();
-        const [a, b] = [...jari.values()];
-        const tengah = (a.x + b.x) / 2 - el.getBoundingClientRect().left;
-        void ubahZoom(zoomCubit(cubit.zoom, cubit.jarak, jarak(a, b)) / zoom, tengah);
-      }
+      if (e.pointerType === 'touch') tekan.gerak(e.clientX, e.clientY);
     };
-    const naik = (e: PointerEvent) => {
-      jari.delete(e.pointerId);
+    const naik = () => tekan.batal();
+    // Cubit memakai touch event: hanya preventDefault di sini yang mencegah WebView ikut memperbesar seluruh halaman.
+    const titik = (t: TouchList) => [0, 1].map((i) => ({ x: t[i].clientX, y: t[i].clientY }));
+    const sentuhMulai = (e: TouchEvent) => {
+      if (e.touches.length !== 2) return;
+      e.preventDefault();
       tekan.batal();
-      if (jari.size < 2) cubit = null;
+      const [a, b] = titik(e.touches);
+      cubit = { jarak: jarak(a, b), zoom };
     };
+    const sentuhGerak = (e: TouchEvent) => {
+      if (!cubit || e.touches.length !== 2) return;
+      e.preventDefault();
+      const [a, b] = titik(e.touches);
+      const tengah = (a.x + b.x) / 2 - el.getBoundingClientRect().left;
+      void ubahZoom(zoomCubit(cubit.zoom, cubit.jarak, jarak(a, b)) / zoom, tengah);
+    };
+    const sentuhSelesai = (e: TouchEvent) => {
+      if (e.touches.length < 2) cubit = null;
+    };
+    el.addEventListener('touchstart', sentuhMulai, { passive: false });
+    el.addEventListener('touchmove', sentuhGerak, { passive: false });
+    el.addEventListener('touchend', sentuhSelesai);
+    el.addEventListener('touchcancel', sentuhSelesai);
     el.addEventListener('pointerdown', turun, true);
     el.addEventListener('pointermove', gerak, { capture: true, passive: false });
     el.addEventListener('pointerup', naik, true);
     el.addEventListener('pointercancel', naik, true);
     return () => {
       tekan.batal();
+      el.removeEventListener('touchstart', sentuhMulai);
+      el.removeEventListener('touchmove', sentuhGerak);
+      el.removeEventListener('touchend', sentuhSelesai);
+      el.removeEventListener('touchcancel', sentuhSelesai);
       el.removeEventListener('pointerdown', turun, true);
       el.removeEventListener('pointermove', gerak, true);
       el.removeEventListener('pointerup', naik, true);
@@ -463,7 +469,8 @@
     background: var(--panel); border: 1px solid var(--garis); border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
   }
   .pilihan-baris button { text-align: left; white-space: nowrap; }
-  .gulir { overflow: auto; flex: 1; min-height: 0; }
+  /* pan-x pan-y: geser dengan jari tetap jalan, cubit tidak memperbesar halaman. */
+  .gulir { overflow: auto; flex: 1; min-height: 0; touch-action: pan-x pan-y; }
   .isi-gulir { position: relative; }
   .baris, .baris-penggaris { display: flex; height: 34px; }
   .baris-penggaris { height: 22px; position: sticky; top: 0; z-index: 5; background: var(--latar); }

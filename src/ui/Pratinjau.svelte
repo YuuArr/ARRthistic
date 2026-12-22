@@ -139,6 +139,41 @@
     return () => k.removeEventListener('wheel', roda);
   });
 
+  // HP: cubit dua jari di pratinjau = zoom gambar klip terpilih (sama dengan Ctrl+roda), bukan zoom halaman.
+  $effect(() => {
+    const k = kanvas;
+    if (!k || !zoomRoda) return;
+    let jarakLalu = 0;
+    const ukur = (t: TouchList) => {
+      const r = k.getBoundingClientRect();
+      const [a, b] = [t[0], t[1]];
+      return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: ((a.clientX + b.clientX) / 2 - r.left) / r.width, y: ((a.clientY + b.clientY) / 2 - r.top) / r.height };
+    };
+    const mulai = (e: TouchEvent) => {
+      if (e.touches.length !== 2) return;
+      e.preventDefault();
+      jarakLalu = ukur(e.touches).d;
+    };
+    const gerak = (e: TouchEvent) => {
+      if (e.touches.length !== 2 || jarakLalu <= 0) return;
+      e.preventDefault();
+      const u = ukur(e.touches);
+      if (u.d > 0) zoomRoda(u.x, u.y, -Math.log(u.d / jarakLalu) / 0.002);
+      jarakLalu = u.d;
+    };
+    const selesai = (e: TouchEvent) => {
+      if (e.touches.length < 2) jarakLalu = 0;
+    };
+    k.addEventListener('touchstart', mulai, { passive: false });
+    k.addEventListener('touchmove', gerak, { passive: false });
+    k.addEventListener('touchend', selesai);
+    return () => {
+      k.removeEventListener('touchstart', mulai);
+      k.removeEventListener('touchmove', gerak);
+      k.removeEventListener('touchend', selesai);
+    };
+  });
+
   function klik(e: MouseEvent) {
     if (!onKlikTitik) return;
     const r = kanvas.getBoundingClientRect();
