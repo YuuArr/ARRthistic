@@ -2,6 +2,8 @@
 
 # ARRthistic
 
+Made by **Yudis Jalu Wicaksono** ([@YuuArr](https://github.com/YuuArr)).
+
 A lightweight video editor for Windows, built for beginners who make short story videos (Shorts, Reels, TikTok and long 16:9 videos). The interface is in Indonesian.
 
 ![ARRthistic editor with two clips, a colour effect and a text block on the timeline](docs/gambar/editor.png)

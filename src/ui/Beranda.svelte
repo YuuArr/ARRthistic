@@ -169,6 +169,7 @@
 
     <footer class="kaki muncul" style="--tunda: 240ms">
       <span>Tekan <kbd>?</kbd> di editor untuk daftar pintasan.</span>
+      <span class="pembuat" data-uji="pembuat">Dibuat oleh Yudis Jalu Wicaksono</span>
       {#if infoCache}
         <span>{infoCache} <button class="tautan" onclick={onBersihkanCache}>Bersihkan salinan kecil</button></span>
       {/if}
