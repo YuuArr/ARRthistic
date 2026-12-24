@@ -1,6 +1,6 @@
 [package]
 name = "arrthistic"
-version = "0.0.1"
+version = "0.1.0"
 description = "ARRthistic video editor"
 license = "MIT"
 edition = "2021"
