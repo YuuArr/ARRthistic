@@ -20,9 +20,14 @@ test('tata_hp_lega_dan_alat_berubah_sesuai_pilihan', async ({ page }) => {
   const prat = (await page.locator('.sentuh [data-panel=pratinjau]').boundingBox())!;
   const tl = (await page.locator('.sentuh [data-panel=timeline]').boundingBox())!;
   expect(prat.y).toBeLessThan(tl.y);
-  // Baris kosong disembunyikan; hanya Video 1.
-  await expect(page.locator('[data-uji^=baris-]')).toHaveCount(1);
+  // HP tegak: semua 7 baris bawaan tampil, tanpa geser ke samping.
+  await expect(page.locator('[data-uji^=baris-]')).toHaveCount(7);
   await expect(page.locator('[data-uji=baris-video1]')).toBeVisible();
+  // Timeline digeser ke samping: tombol ＋ baris tetap utuh di kiri.
+  await page.locator('.gulir').evaluate((g) => (g.scrollLeft = 120));
+  const tb = (await page.locator('.tambah-baris').boundingBox())!;
+  expect(tb.x).toBeGreaterThanOrEqual(0);
+  await page.locator('.gulir').evaluate((g) => (g.scrollLeft = 0));
   await expect(page.locator('.sentuh')).not.toContainText('(Ctrl+');
 
   await klipLewatBahan(page);
@@ -63,7 +68,7 @@ test('tata_hp_lega_dan_alat_berubah_sesuai_pilihan', async ({ page }) => {
 test('baris_baru_tetap_tampil_walau_kosong', async ({ page }) => {
   await proyekBaru(page, '9:16');
   await page.locator('[data-uji=tambah-baris-suara]').tap();
-  await expect(page.locator('[data-uji^=baris-]')).toHaveCount(2);
+  await expect(page.locator('[data-uji^=baris-]')).toHaveCount(8);
 });
 
 test('cubit_zoom_dan_tekan_lama_menu', async ({ page }) => {
@@ -110,6 +115,8 @@ test.describe('HP diputar mendatar', () => {
     const v1 = (await page.locator('[data-uji=baris-video1]').boundingBox())!;
     expect(v1.height).toBeGreaterThan(20);
     expect(v1.y + v1.height).toBeLessThanOrEqual(330);
+    // Mendatar: baris bawaan yang kosong disembunyikan supaya Video 1 muat.
+    await expect(page.locator('[data-uji^=baris-]')).toHaveCount(1);
     // Lembar Bahan dari samping, baris alat tetap bisa diketuk.
     await page.locator('[data-uji=alat-media]').tap();
     await expect(page.locator('[data-uji=lembar-bahan]')).toBeVisible();

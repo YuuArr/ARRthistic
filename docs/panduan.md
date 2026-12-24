@@ -388,7 +388,7 @@ Proyek A/
   - **Bilah atas** hanya berisi ✕ tutup, nama proyek, ↶ ↷ dan 💾 simpan.
   - HP tegak: pratinjau di atas, timeline di bawah. HP mendatar: pratinjau di kiri, timeline di kanan.
   - Tombol ▶ dan waktu ada di pojok pratinjau.
-  - Timeline hanya menampilkan **Video 1** dan baris yang sudah ada isinya. Baris lain muncul sendiri saat diberi isi. **＋ Video / ＋ Suara / ＋ Efek** di bawah timeline menambah baris.
+  - Timeline punya 7 baris bawaan: Teks, Efek, Overlay, Video 2, Video 1, Musik, Narasi. **＋ Video / ＋ Suara / ＋ Efek** di bawah timeline menambah baris. Saat HP mendatar, baris bawaan yang kosong disembunyikan supaya Video 1 tetap muat; baris itu muncul lagi begitu diberi isi.
 - **Baris alat di bawah** berubah sesuai pilihan:
   - Tanpa pilihan: **＋ Media** (lembar Bahan: *＋ Masukkan file*, lalu ketuk **＋** pada bahan untuk menaruhnya di playhead), **T Teks**, **✨ Efek**, **⇄ Transisi**, **♪ Audio**, **⋯ Lainnya** (Shotlist, Simpan gambar, Rapat, Simpan sebagai, Pengaturan).
   - Klip dipilih: **✂ Potong**, **🗑 Hapus**, **⧉ Duplikat**, **⏱ Kecepatan**, **🔊 Volume**, **🔍 Ukuran**, **✨ Efek**, **⚙ Atur** (semua pengaturan klip), **✓ Selesai**. Kecepatan, Volume dan Ukuran membuka panel kecil dengan penggeser.

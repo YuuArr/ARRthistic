@@ -79,7 +79,8 @@
   const adaIsi = (b: Baris) =>
     p.klip.some((k) => barisTampil(k, k.baris) === b) || p.teks.some((t) => barisTampil(t, 'teks') === b) ||
     p.efek.some((e) => barisTampil(e, 'efek') === b) || p.transisi.some((t) => t.baris === b);
-  const barisTerlihat = $derived(tampilan.ringkas ? daftarBaris.filter((b) => b === 'video1' || barisTambahan(b) || adaIsi(b)) : daftarBaris);
+  // HP mendatar sempit: baris bawaan yang kosong disembunyikan. HP tegak: semua baris tampil.
+  const barisTerlihat = $derived(tampilan.datar ? daftarBaris.filter((b) => b === 'video1' || barisTambahan(b) || adaIsi(b)) : daftarBaris);
   const jumlahTambahan = (j: 'video' | 'suara' | 'efek') => daftarBaris.filter((b) => jenisBaris(b) === j && barisTambahan(b)).length;
 
   /** Balok efek/teks per baris, lengkap dengan lajur kecilnya. */
@@ -449,7 +450,7 @@
         </div>
       {/each}
       {#if tampilan.ringkas}
-        <div class="tambah-baris" style:width="{lebarTampak}px">
+        <div class="tambah-baris">
           {#each [['video', '＋ Video'], ['suara', '＋ Suara'], ['efek', '＋ Efek']] as const as [j, teks] (j)}
             <button disabled={jumlahTambahan(j) >= BATAS_BARIS_TAMBAHAN} data-uji="tambah-baris-{j}" onclick={() => editor.lakukan(tambahBaris(j))}>{teks}</button>
           {/each}
@@ -485,7 +486,8 @@
   .pilihan-baris button { text-align: left; white-space: nowrap; }
   /* pan-x pan-y: geser dengan jari tetap jalan, cubit tidak memperbesar halaman. */
   .gulir { overflow: auto; flex: 1; min-height: 0; touch-action: pan-x pan-y; }
-  .isi-gulir { position: relative; }
+  /* clip (bukan hidden): label penggaris di ujung tidak menambah lebar gulir, sticky tetap jalan. */
+  .isi-gulir { position: relative; overflow-x: clip; }
   .baris, .baris-penggaris { display: flex; height: 34px; }
   .baris-penggaris { height: 22px; position: sticky; top: 0; z-index: 5; background: var(--latar); }
   .label {
@@ -532,6 +534,6 @@
   .menu-sentuh { position: fixed; z-index: 55; display: flex; flex-direction: column; min-width: 190px; padding: 4px; border-radius: 10px; background: var(--panel); border: 1px solid var(--garis); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
   .menu-sentuh button { min-height: 44px; text-align: left; border: none; background: none; }
   .menu-sentuh .bahaya { color: var(--galat); }
-  .tambah-baris { position: sticky; left: 0; display: flex; gap: 6px; padding: 6px 8px; box-sizing: border-box; }
+  .tambah-baris { position: sticky; left: 0; z-index: 4; width: fit-content; background: var(--latar); display: flex; gap: 6px; padding: 6px 8px; box-sizing: border-box; }
   .tambah-baris button { min-height: 32px; padding: 0 10px; font-size: 12px; color: var(--redup); background: none; border-style: dashed; }
 </style>

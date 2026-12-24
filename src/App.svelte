@@ -177,6 +177,7 @@
   const datar = $derived(sentuh && pakaiTataDatar(lebarLayar, tinggiLayar));
   $effect(() => {
     tampilan.ringkas = sentuh;
+    tampilan.datar = sentuh && datar;
   });
   let lembar = $state<'bahan' | 'pengaturan' | null>(null);
 
