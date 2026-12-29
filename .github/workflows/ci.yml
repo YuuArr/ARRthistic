@@ -116,3 +116,38 @@ jobs:
           name: arrthistic-android
           path: arrthistic-hp.apk
           if-no-files-found: error
+
+  # Rilis otomatis: saat versi di package.json belum punya Release, buat tag vX.Y.Z
+  # dan Release berisi installer Windows + APK, dengan catatan dari CHANGELOG.
+  rilis:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [uji, installer, android]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Cek versi
+        id: versi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" >/dev/null 2>&1; then echo "ada=1" >> "$GITHUB_OUTPUT"; else echo "ada=0" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.versi.outputs.ada == '0'
+        uses: actions/download-artifact@v5
+        with:
+          path: hasil
+      - name: Buat Release
+        if: steps.versi.outputs.ada == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.versi.outputs.v }}
+        run: |
+          cp hasil/arrthistic-android/arrthistic-hp.apk "ARRthistic_${V}_android.apk"
+          EXE=$(find hasil/arrthistic-installer -name '*-setup.exe' | head -1)
+          cp "$EXE" "ARRthistic_${V}_x64-setup.exe"
+          { sed "s/<versi>/${V}/g" .github/catatan-rilis.md; echo; awk -v v="## $V" 'index($0, v)==1{on=1; next} /^## /{if(on) exit} on' CHANGELOG.md; } > catatan.md
+          gh release create "v$V" --target "$GITHUB_SHA" --title "ARRthistic $V" --notes-file catatan.md \
+            "ARRthistic_${V}_x64-setup.exe" "ARRthistic_${V}_android.apk"

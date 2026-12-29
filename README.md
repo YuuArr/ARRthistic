@@ -85,7 +85,7 @@ More detail in [docs/arsitektur.md](docs/arsitektur.md).
 
 A Windows guide in Indonesian is in [docs/panduan.md](docs/panduan.md).
 
-**Android (companion):** download `arrthistic-hp.apk` from the `arrthistic-android` CI artifact or Releases and sideload it. Projects move between laptop and phone through a Syncthing folder; export stays on the laptop. See chapter 12 of the guide.
+**Android (companion):** download `ARRthistic_x.y.z_android.apk` from [Releases](https://github.com/YuuArr/ARRthistic/releases) and sideload it. Projects move between laptop and phone through a Syncthing folder; export stays on the laptop. See chapter 12 of the guide.
 
 ## Build from source
 
